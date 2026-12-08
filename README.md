@@ -8,7 +8,7 @@ Kota Surabaya menjadi pusat aktivitas kerja, pendidikan, perdagangan, dan layana
 
 Di lapangan, informasi mengenai karakteristik penduduk, pusat aktivitas masyarakat, dan ketersediaan layanan transportasi umum masih tersebar di berbagai sumber. Kondisi ini menyulitkan perencana maupun pemangku kepentingan untuk melihat wilayah mana yang memiliki kebutuhan mobilitas tinggi tetapi belum terlayani secara seimbang.
 
-Proyek ini disusun untuk memetakan potensi kebutuhan perjalanan, meninjau ketersediaan layanan angkutan umum, serta mengidentifikasi indikasi kesenjangan pelayanan di kawasan Surabaya, Sidoarjo, dan Gresik. Hasil analisis dirangkum ke dalam notebook Google Colab dan dashboard Looker Studio agar mudah dibaca untuk mendukung keputusan pengembangan layanan.
+Proyek ini disusun untuk memetakan potensi kebutuhan perjalanan, meninjau ketersediaan layanan angkutan umum, serta mengidentifikasi indikasi kesenjangan pelayanan di kawasan Surabaya, Sidoarjo, dan Gresik. Hasil analisis dirangkum ke dalam notebook Google Colab dan dashboard web (Vercel) agar mudah dibaca untuk mendukung keputusan pengembangan layanan.
 
 ## Link Penting
 
@@ -17,14 +17,14 @@ Proyek ini disusun untuk memetakan potensi kebutuhan perjalanan, meninjau keters
 | **Repositori GitHub** | https://github.com/naminai/FP-STI | Aktif |
 | **GitHub Project Board** | https://github.com/users/naminai/projects/4 | Aktif |
 | **Daftar Task (Issues)** | https://github.com/naminai/FP-STI/issues | Aktif |
-| **Dashboard Looker Studio** | `[LOOKER_STUDIO_URL]` | Belum tersedia |
+| **Dashboard Web (Vercel)** | `[VERCEL_DASHBOARD_URL]` | Belum tersedia |
 | **Google Colab** | `[GOOGLE_COLAB_URL]` | Belum tersedia |
 
 ## Anggota Kelompok
 
 | Anggota | Peran | Fokus Utama |
 |---|---|---|
-| **Donny** | Project Management & Dashboard Developer | Setup GitHub, manajemen proyek, integrasi dataset, pembuatan dashboard Looker Studio, final submission |
+| **Donny** | Project Management & Dashboard Developer | Setup GitHub, manajemen proyek, integrasi dataset, pembuatan dashboard web (Vercel), final submission |
 | **Zufar** | Dashboard UI/UX Designer | Perancangan tampilan dashboard, wireframe, layout, palet warna, tipografi, pemilihan visualisasi |
 | **Anjely** | Google Colab & Data Science Analyst | Penyusunan Google Colab, analisis CRISP-DM, pengolahan data, pemodelan, interpretasi, dan implikasi manajerial |
 
