@@ -1,0 +1,409 @@
+import React, { useMemo } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Scatter,
+  ScatterChart,
+  Tooltip,
+  XAxis,
+  YAxis,
+  ZAxis,
+} from 'recharts';
+import { MapTrifold } from '@phosphor-icons/react';
+import { formatDec, formatInt, getTierMeta } from '../utils/formatters.js';
+import { EmptyFilterState } from './StateViews.jsx';
+
+function ScatterTooltip({ active, payload }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const item = payload[0].payload;
+  const tierMeta = getTierMeta(item.priority_tier);
+
+  return (
+    <div className="bg-white border border-[#E5E2DC] rounded-lg p-3 shadow-sm text-xs max-w-[240px]">
+      <div className="font-bold text-[#111827]">{item.district}</div>
+      <div className="text-[#4B5563] mb-2">{item.regency_city}</div>
+      <div className="space-y-1 font-mono-num">
+        <div className="flex justify-between gap-3">
+          <span className="text-[#4B5563] font-sans">Tier:</span>
+          <span className="font-semibold" style={{ color: tierMeta.color }}>
+            {item.priority_tier}
+          </span>
+        </div>
+        <div className="flex justify-between gap-3">
+          <span className="text-[#4B5563] font-sans">Indeks Kebutuhan:</span>
+          <span className="font-semibold text-[#111827]">
+            {formatDec(item.potential_demand_index, 2)}
+          </span>
+        </div>
+        <div className="flex justify-between gap-3">
+          <span className="text-[#4B5563] font-sans">Indeks Layanan:</span>
+          <span className="font-semibold text-[#0F766E]">
+            {formatDec(item.transport_supply_index, 2)}
+          </span>
+        </div>
+        <div className="flex justify-between gap-3">
+          <span className="text-[#4B5563] font-sans">Service Gap:</span>
+          <span className="font-semibold" style={{ color: tierMeta.color }}>
+            {item.service_gap_index > 0 ? '+' : ''}
+            {formatDec(item.service_gap_index, 2)}
+          </span>
+        </div>
+        <div className="flex justify-between gap-3">
+          <span className="text-[#4B5563] font-sans">Populasi:</span>
+          <span className="text-[#111827]">{formatInt(item.population)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GapBarTooltip({ active, payload }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const item = payload[0].payload;
+  const tierMeta = getTierMeta(item.priority_tier);
+
+  return (
+    <div className="bg-white border border-[#E5E2DC] rounded-lg p-3 shadow-sm text-xs">
+      <div className="font-bold text-[#111827]">
+        #{item.priority_rank} {item.district}
+      </div>
+      <div className="text-[#4B5563] mb-2">{item.regency_city}</div>
+      <div className="space-y-1 font-mono-num">
+        <div className="flex justify-between gap-4">
+          <span className="text-[#4B5563] font-sans">Service Gap Index:</span>
+          <span className="font-semibold" style={{ color: tierMeta.color }}>
+            {item.service_gap_index > 0 ? '+' : ''}
+            {formatDec(item.service_gap_index, 2)}
+          </span>
+        </div>
+        <div className="flex justify-between gap-4">
+          <span className="text-[#4B5563] font-sans">Demand / Supply:</span>
+          <span className="text-[#111827]">
+            {formatDec(item.potential_demand_index, 1)} / {formatDec(item.transport_supply_index, 1)}
+          </span>
+        </div>
+        <div className="flex justify-between gap-4">
+          <span className="text-[#4B5563] font-sans">Simpul Utama:</span>
+          <span className="text-[#111827]">{formatInt(item.total_transit_nodes)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function TabComparisonView({
+  regencySummary,
+  kpis,
+  filteredKecamatan,
+  onInspectOnMap,
+  onResetFilters,
+}) {
+  const scatterGroups = useMemo(() => {
+    const groups = {
+      'Prioritas Tinggi': [],
+      'Prioritas Menengah': [],
+      'Relatif Terlayani': [],
+    };
+    for (const k of filteredKecamatan) {
+      if (groups[k.priority_tier]) {
+        groups[k.priority_tier].push(k);
+      }
+    }
+    return groups;
+  }, [filteredKecamatan]);
+
+  const top15Gap = useMemo(() => {
+    return [...filteredKecamatan]
+      .sort((a, b) => b.service_gap_index - a.service_gap_index)
+      .slice(0, 15)
+      .map((k) => ({
+        ...k,
+        label: `${k.district} (${k.regency_city.replace('Kabupaten ', 'Kab. ').replace('Kota ', '')})`,
+      }));
+  }, [filteredKecamatan]);
+
+  return (
+    <div className="space-y-6">
+      {/* Regency Summary Section */}
+      <section className="bg-white border border-[#E5E2DC] rounded-lg p-4 sm:p-5">
+        <div className="mb-4">
+          <h2 className="text-base font-semibold text-[#111827]">
+            Ringkasan Perbandingan Antar Wilayah Administratif
+          </h2>
+          <p className="text-xs text-[#4B5563] mt-0.5">
+            Agregasi resmi tingkat kota dan kabupaten untuk membandingkan kapasitas transit terhadap kepadatan penduduk.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr className="border-b border-[#E5E2DC] text-[#4B5563] text-xs">
+                <th className="py-2.5 pr-3 font-semibold">Kabupaten / Kota</th>
+                <th className="py-2.5 px-3 font-semibold text-right">Kec.</th>
+                <th className="py-2.5 px-3 font-semibold text-right">Populasi</th>
+                <th className="py-2.5 px-3 font-semibold text-right">Kepadatan (/km2)</th>
+                <th className="py-2.5 px-3 font-semibold text-right">Simpul Utama</th>
+                <th className="py-2.5 px-3 font-semibold text-right">Trans Jatim</th>
+                <th className="py-2.5 px-3 font-semibold text-right">Avg Demand</th>
+                <th className="py-2.5 px-3 font-semibold text-right">Avg Supply</th>
+                <th className="py-2.5 px-3 font-semibold text-right">Avg Gap</th>
+                <th className="py-2.5 pl-3 font-semibold text-right">Prioritas Tinggi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5E2DC]">
+              {regencySummary.map((reg) => (
+                <tr key={reg.regency_city} className="hover:bg-[#F7F6F2]">
+                  <td className="py-3 pr-3 font-semibold text-[#111827] whitespace-nowrap">
+                    {reg.regency_city}
+                  </td>
+                  <td className="py-3 px-3 text-right font-mono-num">
+                    {formatInt(reg.kecamatan_count)}
+                  </td>
+                  <td className="py-3 px-3 text-right font-mono-num">
+                    {formatInt(reg.total_population)}
+                  </td>
+                  <td className="py-3 px-3 text-right font-mono-num">
+                    {formatDec(reg.population_density, 2)}
+                  </td>
+                  <td className="py-3 px-3 text-right font-mono-num">
+                    {formatInt(reg.total_transit_nodes)}
+                  </td>
+                  <td className="py-3 px-3 text-right font-mono-num">
+                    {formatInt(reg.trans_jatim_stop_count)}
+                  </td>
+                  <td className="py-3 px-3 text-right font-mono-num">
+                    {formatDec(reg.avg_potential_demand_index, 2)}
+                  </td>
+                  <td className="py-3 px-3 text-right font-mono-num text-[#0F766E] font-medium">
+                    {formatDec(reg.avg_transport_supply_index, 2)}
+                  </td>
+                  <td className="py-3 px-3 text-right font-mono-num">
+                    {formatDec(reg.avg_service_gap_index, 2)}
+                  </td>
+                  <td className="py-3 pl-3 text-right font-mono-num font-semibold text-[#B91C1C]">
+                    {formatInt(reg.prioritas_tinggi_count)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Visual Demand vs Supply Bar Comparison per Regency */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5 pt-4 border-t border-[#E5E2DC]">
+          {regencySummary.map((reg) => (
+            <div
+              key={reg.regency_city}
+              className="p-3.5 rounded-md bg-[#F7F6F2] border border-[#E5E2DC] space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#111827]">{reg.regency_city}</span>
+                <span className="text-[11px] font-mono-num text-[#B91C1C] font-semibold">
+                  {formatInt(reg.prioritas_tinggi_count)}/{formatInt(reg.kecamatan_count)} Tinggi
+                </span>
+              </div>
+              <div className="space-y-1.5 text-xs">
+                <div>
+                  <div className="flex justify-between text-[11px] text-[#4B5563] mb-0.5">
+                    <span>Rata-rata Demand</span>
+                    <span className="font-mono-num font-medium text-[#111827]">
+                      {formatDec(reg.avg_potential_demand_index, 2)}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-white border border-[#E5E2DC] overflow-hidden">
+                    <div
+                      className="h-full bg-[#B45309]"
+                      style={{ width: `${Math.min(100, Math.max(0, reg.avg_potential_demand_index))}%` }}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-[11px] text-[#4B5563] mb-0.5">
+                    <span>Rata-rata Supply</span>
+                    <span className="font-mono-num font-medium text-[#0F766E]">
+                      {formatDec(reg.avg_transport_supply_index, 2)}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-white border border-[#E5E2DC] overflow-hidden">
+                    <div
+                      className="h-full bg-[#0F766E]"
+                      style={{ width: `${Math.min(100, Math.max(0, reg.avg_transport_supply_index))}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {filteredKecamatan.length === 0 ? (
+        <EmptyFilterState onReset={onResetFilters} />
+      ) : (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          {/* Scatter Quadrant */}
+          <section className="xl:col-span-6 bg-white border border-[#E5E2DC] rounded-lg p-4 sm:p-5">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
+              <div>
+                <h2 className="text-base font-semibold text-[#111827]">
+                  Kuadran Kebutuhan vs Pasokan Layanan
+                </h2>
+                <p className="text-xs text-[#4B5563] mt-0.5">
+                  Sumbu X: Potential Demand Index. Sumbu Y: Transport Supply Index. Garis putus-putus menandai rata-rata metropolitan. Klik titik untuk melihat kecamatan di peta.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 mb-3 text-xs">
+              {['Prioritas Tinggi', 'Prioritas Menengah', 'Relatif Terlayani'].map((tier) => {
+                const meta = getTierMeta(tier);
+                return (
+                  <span key={tier} className="inline-flex items-center gap-1.5 text-[#4B5563]">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: meta.color }}
+                      aria-hidden="true"
+                    />
+                    <span>{tier}</span>
+                  </span>
+                );
+              })}
+            </div>
+
+            <div className="w-full h-[360px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <ScatterChart margin={{ top: 12, right: 16, bottom: 20, left: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E2DC" />
+                  <XAxis
+                    type="number"
+                    dataKey="potential_demand_index"
+                    name="Potential Demand"
+                    domain={[0, 'auto']}
+                    tick={{ fontSize: 11, fill: '#4B5563' }}
+                    label={{
+                      value: 'Potential Demand Index',
+                      position: 'bottom',
+                      offset: 4,
+                      fontSize: 11,
+                      fill: '#4B5563',
+                    }}
+                  />
+                  <YAxis
+                    type="number"
+                    dataKey="transport_supply_index"
+                    name="Transport Supply"
+                    domain={[0, 'auto']}
+                    tick={{ fontSize: 11, fill: '#4B5563' }}
+                    width={42}
+                  />
+                  <ZAxis type="number" dataKey="population" range={[45, 220]} />
+                  <ReferenceLine
+                    x={kpis.avg_potential_demand_index}
+                    stroke="#9CA3AF"
+                    strokeDasharray="4 4"
+                  />
+                  <ReferenceLine
+                    y={kpis.avg_transport_supply_index}
+                    stroke="#9CA3AF"
+                    strokeDasharray="4 4"
+                  />
+                  <Tooltip content={<ScatterTooltip />} cursor={{ strokeDasharray: '3 3' }} />
+                  <Scatter
+                    name="Prioritas Tinggi"
+                    data={scatterGroups['Prioritas Tinggi']}
+                    fill="#B91C1C"
+                    fillOpacity={0.85}
+                    onClick={(point) => {
+                      if (point?.bps_region_code) onInspectOnMap(point.bps_region_code);
+                    }}
+                    className="cursor-pointer"
+                  />
+                  <Scatter
+                    name="Prioritas Menengah"
+                    data={scatterGroups['Prioritas Menengah']}
+                    fill="#B45309"
+                    fillOpacity={0.85}
+                    onClick={(point) => {
+                      if (point?.bps_region_code) onInspectOnMap(point.bps_region_code);
+                    }}
+                    className="cursor-pointer"
+                  />
+                  <Scatter
+                    name="Relatif Terlayani"
+                    data={scatterGroups['Relatif Terlayani']}
+                    fill="#047857"
+                    fillOpacity={0.85}
+                    onClick={(point) => {
+                      if (point?.bps_region_code) onInspectOnMap(point.bps_region_code);
+                    }}
+                    className="cursor-pointer"
+                  />
+                </ScatterChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+
+          {/* Top 15 Service Gap Horizontal Bar Chart */}
+          <section className="xl:col-span-6 bg-white border border-[#E5E2DC] rounded-lg p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h2 className="text-base font-semibold text-[#111827]">
+                  15 Kecamatan dengan Kesenjangan Layanan Tertinggi
+                </h2>
+                <p className="text-xs text-[#4B5563] mt-0.5">
+                  Skor positif menandakan potensi kebutuhan melampaui pasokan transit saat ini. Klik batang grafik untuk membuka lokasi pada peta.
+                </p>
+              </div>
+              <MapTrifold size={18} className="text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
+            </div>
+
+            <div className="w-full h-[390px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={top15Gap}
+                  layout="vertical"
+                  margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E2DC" horizontal={false} />
+                  <XAxis
+                    type="number"
+                    tick={{ fontSize: 11, fill: '#4B5563' }}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="label"
+                    width={148}
+                    tick={{ fontSize: 11, fill: '#111827' }}
+                    interval={0}
+                  />
+                  <ReferenceLine x={0} stroke="#4B5563" />
+                  <Tooltip content={<GapBarTooltip />} />
+                  <Bar
+                    dataKey="service_gap_index"
+                    radius={[0, 3, 3, 0]}
+                    onClick={(entry) => {
+                      if (entry?.bps_region_code) onInspectOnMap(entry.bps_region_code);
+                    }}
+                    className="cursor-pointer"
+                  >
+                    {top15Gap.map((entry) => (
+                      <Cell
+                        key={entry.bps_region_code}
+                        fill={getTierMeta(entry.priority_tier).color}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}

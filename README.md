@@ -17,7 +17,7 @@ Proyek ini disusun untuk memetakan potensi kebutuhan perjalanan, meninjau keters
 | **Repositori GitHub** | https://github.com/naminai/FP-STI | Aktif |
 | **GitHub Project Board** | https://github.com/users/naminai/projects/4 | Aktif |
 | **Daftar Task (Issues)** | https://github.com/naminai/FP-STI/issues | Aktif |
-| **Dashboard Web (Vercel)** | `[VERCEL_DASHBOARD_URL]` | Belum tersedia |
+| **Dashboard Web (Vercel)** | `[VERCEL_DASHBOARD_URL]` | Aplikasi siap deploy di `dashboard/`, menunggu URL live |
 | **Google Colab** | `[GOOGLE_COLAB_URL]` | Belum tersedia |
 
 ## Anggota Kelompok

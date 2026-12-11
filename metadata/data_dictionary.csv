@@ -1,0 +1,30 @@
+column_name,data_type,unit,nullable,null_vs_zero_rule,source_dataset,formula_or_definition
+bps_region_code,string,code,false,Identifier; never null,bps_67_kecamatan_raw.csv / wilayah.id,Official Kemendagri/BPS 3-level kecamatan code (e.g. 35.78.01)
+adm3_pcode,string,code,false,Identifier; never null,surabaya_metro_kecamatan_raw.geojson,HDX COD-AB ADM3 P-Code
+regency_city,string,text,false,Categorical; never null,bps_67_kecamatan_raw.csv,"Kota Surabaya, Kabupaten Sidoarjo, or Kabupaten Gresik"
+district,string,text,false,Categorical; never null,bps_67_kecamatan_raw.csv,Official kecamatan name from BPS/Kemendagri
+reference_year,integer,year,false,Integer year; never null,bps_67_kecamatan_raw.csv,"BPS publication reference year (2024 for Sidoarjo, 2025 for Surabaya & Gresik)"
+population,integer,persons,false,Positive count; never null,bps_67_kecamatan_raw.csv,Official BPS kecamatan population
+area_km2,float,km2,false,Positive area; never null,bps_67_kecamatan_raw.csv,Official BPS kecamatan administrative area in square kilometers
+population_density,float,persons/km2,false,Positive density; never null,bps_67_kecamatan_raw.csv,Official BPS population density per km2
+centroid_lat,float,degrees,false,Geographic coordinate; never null,surabaya_metro_kecamatan_raw.geojson,Latitude of EPSG:32749 polygon centroid transformed to EPSG:4326
+centroid_lon,float,degrees,false,Geographic coordinate; never null,surabaya_metro_kecamatan_raw.geojson,Longitude of EPSG:32749 polygon centroid transformed to EPSG:4326
+school_count,integer,count,false,0 means zero mapped schools in OSM,education_osm.geojson,Unique OSM education facilities assigned 1:1 by EPSG:32749 representative point within kecamatan
+healthcare_facility_count,integer,count,false,0 means zero mapped health facilities in OSM,health_osm.geojson,Unique OSM healthcare facilities assigned 1:1 by EPSG:32749 representative point within kecamatan
+market_count,integer,count,false,0 means zero mapped markets/malls in OSM,markets_osm.geojson,Unique OSM markets/malls/supermarkets assigned 1:1 by EPSG:32749 representative point within kecamatan
+bus_stop_count,integer,count,false,0 means zero mapped bus stops in OSM,bus_stops_osm.geojson,Unique OSM bus stops/platforms/terminals assigned 1:1 within kecamatan
+trans_jatim_stop_count,integer,count,false,0 means no Trans Jatim JTM1 shelter inside kecamatan,trans_jatim_stops.geojson,Unique Trans Jatim Corridor 1 halts (deduplicated by sh_id) within kecamatan; kept separate from total_transit_nodes to avoid double counting
+railway_station_count,integer,count,false,0 means zero railway stations/halts inside kecamatan,railway_stations_osm.geojson,Unique OSM railway stations/halts within kecamatan
+total_transit_nodes,integer,count,false,0 means zero OSM bus stops and railway stations,bus_stops_osm.geojson + railway_stations_osm.geojson,bus_stop_count + railway_station_count (excludes trans_jatim_stop_count to prevent double counting)
+nearest_station_km,float,km,false,Positive distance; never null,railway_stations_osm.geojson + ADM3,Euclidean distance in EPSG:32749 from kecamatan centroid to nearest railway station in km
+nearest_bus_stop_km,float,km,false,Positive distance; never null,bus_stops_osm.geojson + ADM3,Euclidean distance in EPSG:32749 from kecamatan centroid to nearest bus stop in km
+stops_per_km2,float,nodes/km2,false,0.0 means zero transit nodes,Derived,total_transit_nodes / area_km2
+stops_per_10k_pop,float,nodes/10k_pop,false,0.0 means zero transit nodes,Derived,total_transit_nodes / (population / 10000.0)
+poi_density_per_km2,float,pois/km2,false,0.0 means zero mapped POIs,Derived,(school_count + healthcare_facility_count + market_count) / area_km2
+potential_demand_index,float,0-100 index,false,0.0-100.0; never null,Derived,"100 * mean(minmax(population), minmax(population_density), minmax(school_count), minmax(healthcare_facility_count), minmax(market_count))"
+transport_supply_index,float,0-100 index,false,0.0-100.0; never null,Derived,"100 * mean(minmax(total_transit_nodes), minmax(stops_per_km2), minmax(stops_per_10k_pop), 1 - minmax(nearest_bus_stop_km))"
+service_gap_index,float,index points,false,Signed difference; never null,Derived,"round(potential_demand_index - transport_supply_index, 2); positive values indicate demand exceeding relative supply"
+priority_rank,integer,rank 1..67,false,1..67; never null,Derived,"Rank descending by service_gap_index (tie-breakers: descending potential_demand_index, ascending bps_region_code)"
+priority_tier,string,tier,false,Categorical tertile; never null,Derived,"Prioritas Tinggi (rank 1-22), Prioritas Menengah (rank 23-44), Relatif Terlayani (rank 45-67)"
+actual_ridership_kecamatan,float,passengers,true,NULL (empty) means unmeasured at kecamatan granularity; NEVER 0 or fabricated,Unmeasured at ADM3,Intentionally NULL: Dinas Perhubungan Kota Surabaya ridership is corridor-aggregate only (see ridership_monthly.csv)
+demand_source_url,string,url,false,Source URL; never null,bps_67_kecamatan_raw.csv,Official BPS source URL(s) for kecamatan demographic data

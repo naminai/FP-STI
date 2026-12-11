@@ -1,0 +1,769 @@
+service_name,corridor,year_month,year,month_num,month_name,passengers,observation_status,scope,source_file
+Suroboyo Bus,R1,2018-01,2018,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-02,2018,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-03,2018,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-04,2018,4,April,33253.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-05,2018,5,Mei,28358.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-06,2018,6,Juni,43576.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-07,2018,7,Juli,58320.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-08,2018,8,Agustus,51161.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-09,2018,9,September,64843.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-10,2018,10,Oktober,65704.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-11,2018,11,November,62713.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2018-12,2018,12,Desember,69787.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-01,2019,1,Januari,60153.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-02,2019,2,Februari,61353.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-03,2019,3,Maret,66769.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-04,2019,4,April,72876.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-05,2019,5,Mei,62383.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-06,2019,6,Juni,63663.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-07,2019,7,Juli,73409.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-08,2019,8,Agustus,69440.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-09,2019,9,September,69314.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-10,2019,10,Oktober,80365.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-11,2019,11,November,78235.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2019-12,2019,12,Desember,89722.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-01,2020,1,Januari,87315.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-02,2020,2,Februari,83707.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-03,2020,3,Maret,63244.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-04,2020,4,April,27430.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-05,2020,5,Mei,18426.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-06,2020,6,Juni,28911.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-07,2020,7,Juli,36565.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-08,2020,8,Agustus,39439.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-09,2020,9,September,41448.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-10,2020,10,Oktober,40526.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-11,2020,11,November,43454.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2020-12,2020,12,Desember,48945.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-01,2021,1,Januari,58025.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-02,2021,2,Februari,58193.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-03,2021,3,Maret,69171.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-04,2021,4,April,67109.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-05,2021,5,Mei,66836.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-06,2021,6,Juni,72966.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-07,2021,7,Juli,17615.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-08,2021,8,Agustus,31375.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-09,2021,9,September,102754.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-10,2021,10,Oktober,126759.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-11,2021,11,November,115326.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2021-12,2021,12,Desember,140842.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-01,2022,1,Januari,127726.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-01,2022,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-02,2022,2,Februari,79060.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-02,2022,2,Februari,51111.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-03,2022,3,Maret,95439.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-03,2022,3,Maret,65905.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-04,2022,4,April,93488.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-04,2022,4,April,62985.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-05,2022,5,Mei,117942.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-05,2022,5,Mei,87991.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-06,2022,6,Juni,133739.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-06,2022,6,Juni,92532.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-07,2022,7,Juli,140217.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-07,2022,7,Juli,86737.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-08,2022,8,Agustus,140465.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-08,2022,8,Agustus,101383.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-09,2022,9,September,164482.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-09,2022,9,September,109956.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-10,2022,10,Oktober,174216.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-10,2022,10,Oktober,112357.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-11,2022,11,November,162496.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-11,2022,11,November,60305.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2022-12,2022,12,Desember,176459.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2022-12,2022,12,Desember,57739.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R1,2023-01,2023,1,Januari,161366.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-01,2023,1,Januari,49589.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-01,2023,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-02,2023,2,Februari,142342.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-02,2023,2,Februari,45594.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-02,2023,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-03,2023,3,Maret,154766.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-03,2023,3,Maret,45300.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-03,2023,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-04,2023,4,April,125701.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-04,2023,4,April,30705.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-04,2023,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-05,2023,5,Mei,156745.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-05,2023,5,Mei,40324.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-05,2023,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-06,2023,6,Juni,147575.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-06,2023,6,Juni,33386.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-06,2023,6,Juni,24916.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-06,2023,6,Juni,4587.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-06,2023,6,Juni,8209.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-06,2023,6,Juni,2134.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-06,2023,6,Juni,3463.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-06,2023,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-06,2023,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-06,2023,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-06,2023,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-06,2023,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-06,2023,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-07,2023,7,Juli,140285.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-07,2023,7,Juli,30948.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-07,2023,7,Juli,27010.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-07,2023,7,Juli,5114.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-07,2023,7,Juli,9925.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-07,2023,7,Juli,2037.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-07,2023,7,Juli,3681.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-07,2023,7,Juli,13584.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-07,2023,7,Juli,2714.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-07,2023,7,Juli,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-07,2023,7,Juli,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-07,2023,7,Juli,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-07,2023,7,Juli,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-08,2023,8,Agustus,139977.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-08,2023,8,Agustus,35054.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-08,2023,8,Agustus,27746.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-08,2023,8,Agustus,5637.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-08,2023,8,Agustus,13636.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-08,2023,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-08,2023,8,Agustus,4513.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-08,2023,8,Agustus,21690.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-08,2023,8,Agustus,6169.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-08,2023,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-08,2023,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-08,2023,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-08,2023,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-09,2023,9,September,146690.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-09,2023,9,September,40637.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-09,2023,9,September,29890.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-09,2023,9,September,6016.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-09,2023,9,September,17227.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-09,2023,9,September,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-09,2023,9,September,5127.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-09,2023,9,September,23533.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-09,2023,9,September,8519.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-09,2023,9,September,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-09,2023,9,September,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-09,2023,9,September,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-09,2023,9,September,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-10,2023,10,Oktober,160457.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-10,2023,10,Oktober,44211.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-10,2023,10,Oktober,35920.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-10,2023,10,Oktober,7304.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-10,2023,10,Oktober,19707.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-10,2023,10,Oktober,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-10,2023,10,Oktober,5916.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-10,2023,10,Oktober,26241.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-10,2023,10,Oktober,10253.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-10,2023,10,Oktober,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-10,2023,10,Oktober,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-10,2023,10,Oktober,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-10,2023,10,Oktober,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-11,2023,11,November,157531.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-11,2023,11,November,44523.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-11,2023,11,November,37973.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-11,2023,11,November,6657.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-11,2023,11,November,19066.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-11,2023,11,November,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-11,2023,11,November,5894.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-11,2023,11,November,28272.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-11,2023,11,November,9002.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-11,2023,11,November,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-11,2023,11,November,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-11,2023,11,November,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-11,2023,11,November,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2023-12,2023,12,Desember,168830.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2023-12,2023,12,Desember,45612.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2023-12,2023,12,Desember,43705.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2023-12,2023,12,Desember,6836.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2023-12,2023,12,Desember,20736.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2023-12,2023,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2023-12,2023,12,Desember,5768.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2023-12,2023,12,Desember,30078.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2023-12,2023,12,Desember,9378.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2023-12,2023,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2023-12,2023,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2023-12,2023,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2023-12,2023,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-01,2024,1,Januari,143577.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-01,2024,1,Januari,51117.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-01,2024,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-01,2024,1,Januari,38906.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-01,2024,1,Januari,6537.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-01,2024,1,Januari,19169.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-01,2024,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-01,2024,1,Januari,6126.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-01,2024,1,Januari,28098.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-01,2024,1,Januari,9306.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-01,2024,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-01,2024,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-01,2024,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-01,2024,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-02,2024,2,Februari,149785.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-02,2024,2,Februari,54249.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-02,2024,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-02,2024,2,Februari,38538.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-02,2024,2,Februari,6637.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-02,2024,2,Februari,19104.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-02,2024,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-02,2024,2,Februari,5652.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-02,2024,2,Februari,28503.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-02,2024,2,Februari,9660.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-02,2024,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-02,2024,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-02,2024,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-02,2024,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-03,2024,3,Maret,149043.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-03,2024,3,Maret,54077.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-03,2024,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-03,2024,3,Maret,39291.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-03,2024,3,Maret,6884.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-03,2024,3,Maret,19324.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-03,2024,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-03,2024,3,Maret,5665.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-03,2024,3,Maret,29159.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-03,2024,3,Maret,10562.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-03,2024,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-03,2024,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-03,2024,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-03,2024,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-04,2024,4,April,141746.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-04,2024,4,April,74719.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-04,2024,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-04,2024,4,April,40846.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-04,2024,4,April,6627.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-04,2024,4,April,16975.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-04,2024,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-04,2024,4,April,5506.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-04,2024,4,April,27004.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-04,2024,4,April,9763.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-04,2024,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-04,2024,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-04,2024,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-04,2024,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-05,2024,5,Mei,164578.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-05,2024,5,Mei,138342.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-05,2024,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-05,2024,5,Mei,44407.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-05,2024,5,Mei,8027.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-05,2024,5,Mei,21141.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-05,2024,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-05,2024,5,Mei,7019.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-05,2024,5,Mei,31051.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-05,2024,5,Mei,12119.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-05,2024,5,Mei,4240.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-05,2024,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-05,2024,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-05,2024,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-06,2024,6,Juni,164611.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-06,2024,6,Juni,155766.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-06,2024,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-06,2024,6,Juni,42788.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-06,2024,6,Juni,7455.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-06,2024,6,Juni,20332.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-06,2024,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-06,2024,6,Juni,6634.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-06,2024,6,Juni,28836.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-06,2024,6,Juni,11692.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-06,2024,6,Juni,4505.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-06,2024,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-06,2024,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-06,2024,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-07,2024,7,Juli,185416.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-07,2024,7,Juli,97890.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-07,2024,7,Juli,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-07,2024,7,Juli,46603.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-07,2024,7,Juli,8486.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-07,2024,7,Juli,22777.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-07,2024,7,Juli,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-07,2024,7,Juli,7349.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-07,2024,7,Juli,30726.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-07,2024,7,Juli,12703.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-07,2024,7,Juli,4619.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-07,2024,7,Juli,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-07,2024,7,Juli,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-07,2024,7,Juli,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-08,2024,8,Agustus,176918.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-08,2024,8,Agustus,103577.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-08,2024,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-08,2024,8,Agustus,43844.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-08,2024,8,Agustus,8872.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-08,2024,8,Agustus,23336.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-08,2024,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-08,2024,8,Agustus,7961.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-08,2024,8,Agustus,32499.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-08,2024,8,Agustus,13427.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-08,2024,8,Agustus,4448.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-08,2024,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-08,2024,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-08,2024,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-09,2024,9,September,177660.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-09,2024,9,September,110333.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-09,2024,9,September,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-09,2024,9,September,46916.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-09,2024,9,September,8746.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-09,2024,9,September,23402.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-09,2024,9,September,1650.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-09,2024,9,September,7665.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-09,2024,9,September,28664.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-09,2024,9,September,13777.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-09,2024,9,September,4566.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-09,2024,9,September,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-09,2024,9,September,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-09,2024,9,September,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-10,2024,10,Oktober,184002.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-10,2024,10,Oktober,119979.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-10,2024,10,Oktober,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-10,2024,10,Oktober,50236.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-10,2024,10,Oktober,8772.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-10,2024,10,Oktober,24638.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-10,2024,10,Oktober,12010.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-10,2024,10,Oktober,7317.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-10,2024,10,Oktober,22834.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-10,2024,10,Oktober,15193.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-10,2024,10,Oktober,4703.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-10,2024,10,Oktober,4695.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-10,2024,10,Oktober,601.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-10,2024,10,Oktober,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-11,2024,11,November,171131.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-11,2024,11,November,115381.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-11,2024,11,November,3020.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-11,2024,11,November,49134.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-11,2024,11,November,7529.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-11,2024,11,November,19763.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-11,2024,11,November,13292.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-11,2024,11,November,7469.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-11,2024,11,November,22369.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-11,2024,11,November,15247.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-11,2024,11,November,4342.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-11,2024,11,November,11145.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-11,2024,11,November,3228.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-11,2024,11,November,2907.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2024-12,2024,12,Desember,181790.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2024-12,2024,12,Desember,111248.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2024-12,2024,12,Desember,38237.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2024-12,2024,12,Desember,49342.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2024-12,2024,12,Desember,8338.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2024-12,2024,12,Desember,24250.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2024-12,2024,12,Desember,14359.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2024-12,2024,12,Desember,9106.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2024-12,2024,12,Desember,30760.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2024-12,2024,12,Desember,17373.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2024-12,2024,12,Desember,4552.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2024-12,2024,12,Desember,14944.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2024-12,2024,12,Desember,4332.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2024-12,2024,12,Desember,4070.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-01,2025,1,Januari,166443.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-01,2025,1,Januari,94383.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-01,2025,1,Januari,53270.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-01,2025,1,Januari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-01,2025,1,Januari,50565.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-01,2025,1,Januari,10283.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-01,2025,1,Januari,27540.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-01,2025,1,Januari,13297.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-01,2025,1,Januari,10227.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-01,2025,1,Januari,39558.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-01,2025,1,Januari,17330.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-01,2025,1,Januari,4571.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-01,2025,1,Januari,15795.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-01,2025,1,Januari,4564.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-01,2025,1,Januari,4690.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-02,2025,2,Februari,151116.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-02,2025,2,Februari,103719.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-02,2025,2,Februari,63270.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-02,2025,2,Februari,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-02,2025,2,Februari,48314.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-02,2025,2,Februari,10302.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-02,2025,2,Februari,26954.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-02,2025,2,Februari,13649.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-02,2025,2,Februari,10774.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-02,2025,2,Februari,39302.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-02,2025,2,Februari,17784.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-02,2025,2,Februari,4737.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-02,2025,2,Februari,16636.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-02,2025,2,Februari,4332.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-02,2025,2,Februari,3611.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-03,2025,3,Maret,138479.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-03,2025,3,Maret,107512.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-03,2025,3,Maret,61534.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-03,2025,3,Maret,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-03,2025,3,Maret,44077.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-03,2025,3,Maret,9179.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-03,2025,3,Maret,24833.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-03,2025,3,Maret,12994.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-03,2025,3,Maret,11966.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-03,2025,3,Maret,39342.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-03,2025,3,Maret,16705.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-03,2025,3,Maret,4248.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-03,2025,3,Maret,14497.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-03,2025,3,Maret,4824.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-03,2025,3,Maret,3379.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-04,2025,4,April,176886.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-04,2025,4,April,115610.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-04,2025,4,April,72830.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-04,2025,4,April,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-04,2025,4,April,46372.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-04,2025,4,April,9891.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-04,2025,4,April,26748.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-04,2025,4,April,12861.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-04,2025,4,April,12049.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-04,2025,4,April,43493.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-04,2025,4,April,16860.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-04,2025,4,April,4854.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-04,2025,4,April,15058.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-04,2025,4,April,4935.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-04,2025,4,April,4375.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-05,2025,5,Mei,175076.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-05,2025,5,Mei,136595.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-05,2025,5,Mei,79524.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-05,2025,5,Mei,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-05,2025,5,Mei,52304.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-05,2025,5,Mei,11199.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-05,2025,5,Mei,29956.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-05,2025,5,Mei,14859.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-05,2025,5,Mei,13703.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-05,2025,5,Mei,48326.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-05,2025,5,Mei,19382.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-05,2025,5,Mei,4809.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-05,2025,5,Mei,17471.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-05,2025,5,Mei,6026.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-05,2025,5,Mei,4396.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-06,2025,6,Juni,168251.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-06,2025,6,Juni,130183.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-06,2025,6,Juni,76602.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-06,2025,6,Juni,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-06,2025,6,Juni,47227.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-06,2025,6,Juni,10205.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-06,2025,6,Juni,28256.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-06,2025,6,Juni,14306.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-06,2025,6,Juni,13030.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-06,2025,6,Juni,46098.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-06,2025,6,Juni,19102.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-06,2025,6,Juni,4721.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-06,2025,6,Juni,17138.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-06,2025,6,Juni,6005.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-06,2025,6,Juni,4054.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-07,2025,7,Juli,173320.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-07,2025,7,Juli,143421.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-07,2025,7,Juli,77041.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-07,2025,7,Juli,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-07,2025,7,Juli,77665.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-07,2025,7,Juli,11547.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-07,2025,7,Juli,30620.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-07,2025,7,Juli,20939.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-07,2025,7,Juli,14541.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-07,2025,7,Juli,50600.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-07,2025,7,Juli,27676.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-07,2025,7,Juli,7934.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-07,2025,7,Juli,26291.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-07,2025,7,Juli,9313.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-07,2025,7,Juli,5261.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-08,2025,8,Agustus,170109.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-08,2025,8,Agustus,145616.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-08,2025,8,Agustus,86659.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-08,2025,8,Agustus,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-08,2025,8,Agustus,66679.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-08,2025,8,Agustus,11061.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-08,2025,8,Agustus,29192.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-08,2025,8,Agustus,19055.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-08,2025,8,Agustus,13514.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-08,2025,8,Agustus,48377.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-08,2025,8,Agustus,25342.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-08,2025,8,Agustus,6721.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-08,2025,8,Agustus,22653.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-08,2025,8,Agustus,8823.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-08,2025,8,Agustus,5348.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-09,2025,9,September,163997.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-09,2025,9,September,144065.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-09,2025,9,September,85072.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-09,2025,9,September,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-09,2025,9,September,45051.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-09,2025,9,September,10524.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-09,2025,9,September,29004.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-09,2025,9,September,14957.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-09,2025,9,September,13512.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-09,2025,9,September,47336.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-09,2025,9,September,19528.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-09,2025,9,September,4937.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-09,2025,9,September,17815.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-09,2025,9,September,7297.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-09,2025,9,September,3765.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-10,2025,10,Oktober,177828.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-10,2025,10,Oktober,164560.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-10,2025,10,Oktober,91880.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-10,2025,10,Oktober,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-10,2025,10,Oktober,48183.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-10,2025,10,Oktober,11980.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-10,2025,10,Oktober,31308.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-10,2025,10,Oktober,16302.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-10,2025,10,Oktober,14936.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-10,2025,10,Oktober,50528.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-10,2025,10,Oktober,21515.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-10,2025,10,Oktober,5353.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-10,2025,10,Oktober,20185.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-10,2025,10,Oktober,7503.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-10,2025,10,Oktober,4114.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-11,2025,11,November,175877.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-11,2025,11,November,154058.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-11,2025,11,November,88485.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-11,2025,11,November,43985.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-11,2025,11,November,23935.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-11,2025,11,November,11580.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-11,2025,11,November,29448.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-11,2025,11,November,17286.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-11,2025,11,November,14308.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-11,2025,11,November,48783.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-11,2025,11,November,19147.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-11,2025,11,November,6481.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-11,2025,11,November,23287.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-11,2025,11,November,8646.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-11,2025,11,November,5051.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2025-12,2025,12,Desember,186464.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2025-12,2025,12,Desember,151649.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2025-12,2025,12,Desember,80341.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2025-12,2025,12,Desember,81164.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 01,2025-12,2025,12,Desember,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 02,2025-12,2025,12,Desember,10574.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2025-12,2025,12,Desember,29935.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2025-12,2025,12,Desember,19850.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2025-12,2025,12,Desember,13252.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2025-12,2025,12,Desember,49295.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2025-12,2025,12,Desember,27120.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2025-12,2025,12,Desember,7626.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2025-12,2025,12,Desember,26873.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2025-12,2025,12,Desember,10410.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2025-12,2025,12,Desember,6315.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-01,2026,1,Januari,165137.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-01,2026,1,Januari,144487.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-01,2026,1,Januari,59663.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-01,2026,1,Januari,68833.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-01,2026,1,Januari,9502.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-01,2026,1,Januari,27668.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-01,2026,1,Januari,17359.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-01,2026,1,Januari,12620.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-01,2026,1,Januari,47489.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-01,2026,1,Januari,16639.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-01,2026,1,Januari,5425.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-01,2026,1,Januari,20372.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-01,2026,1,Januari,9196.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-01,2026,1,Januari,5247.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-01,2026,1,Januari,24525.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-01,2026,1,Januari,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-02,2026,2,Februari,147796.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-02,2026,2,Februari,147579.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-02,2026,2,Februari,72658.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-02,2026,2,Februari,81101.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-02,2026,2,Februari,8330.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-02,2026,2,Februari,25550.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-02,2026,2,Februari,15904.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-02,2026,2,Februari,12478.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-02,2026,2,Februari,43096.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-02,2026,2,Februari,19068.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-02,2026,2,Februari,5318.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-02,2026,2,Februari,20498.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-02,2026,2,Februari,8020.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-02,2026,2,Februari,4539.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-02,2026,2,Februari,26990.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-02,2026,2,Februari,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-03,2026,3,Maret,158909.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-03,2026,3,Maret,148712.571429,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-03,2026,3,Maret,66774.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-03,2026,3,Maret,89315.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-03,2026,3,Maret,8145.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-03,2026,3,Maret,25135.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-03,2026,3,Maret,16057.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-03,2026,3,Maret,12303.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-03,2026,3,Maret,43551.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-03,2026,3,Maret,20049.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-03,2026,3,Maret,4789.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-03,2026,3,Maret,21301.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-03,2026,3,Maret,7860.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-03,2026,3,Maret,5128.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-03,2026,3,Maret,22344.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-03,2026,3,Maret,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-04,2026,4,April,174686.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-04,2026,4,April,175208.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-04,2026,4,April,85807.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-04,2026,4,April,93976.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-04,2026,4,April,8667.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-04,2026,4,April,28055.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-04,2026,4,April,16070.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-04,2026,4,April,14297.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-04,2026,4,April,46599.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-04,2026,4,April,21942.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-04,2026,4,April,5203.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-04,2026,4,April,23081.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-04,2026,4,April,8516.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-04,2026,4,April,5914.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-04,2026,4,April,24655.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-04,2026,4,April,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-05,2026,5,Mei,172704.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-05,2026,5,Mei,179165.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-05,2026,5,Mei,86315.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-05,2026,5,Mei,94868.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-05,2026,5,Mei,8950.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-05,2026,5,Mei,29188.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-05,2026,5,Mei,16995.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-05,2026,5,Mei,14322.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-05,2026,5,Mei,48726.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-05,2026,5,Mei,23619.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-05,2026,5,Mei,5239.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-05,2026,5,Mei,24417.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-05,2026,5,Mei,9148.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-05,2026,5,Mei,6494.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-05,2026,5,Mei,24216.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-05,2026,5,Mei,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-06,2026,6,Juni,173460.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-06,2026,6,Juni,153936.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-06,2026,6,Juni,79640.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-06,2026,6,Juni,90456.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-06,2026,6,Juni,8971.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-06,2026,6,Juni,28559.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-06,2026,6,Juni,17159.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-06,2026,6,Juni,13388.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-06,2026,6,Juni,49857.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-06,2026,6,Juni,23237.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-06,2026,6,Juni,5069.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-06,2026,6,Juni,24103.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-06,2026,6,Juni,9252.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-06,2026,6,Juni,6278.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-06,2026,6,Juni,24177.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-06,2026,6,Juni,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-07,2026,7,Juli,184411.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-07,2026,7,Juli,184735.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-07,2026,7,Juli,98781.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-07,2026,7,Juli,97952.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-07,2026,7,Juli,9127.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-07,2026,7,Juli,30536.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-07,2026,7,Juli,18457.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-07,2026,7,Juli,15690.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-07,2026,7,Juli,49140.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-07,2026,7,Juli,24445.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-07,2026,7,Juli,5185.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-07,2026,7,Juli,26900.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-07,2026,7,Juli,11272.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-07,2026,7,Juli,7189.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-07,2026,7,Juli,23466.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-07,2026,7,Juli,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-08,2026,8,Agustus,183162.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-08,2026,8,Agustus,194150.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-08,2026,8,Agustus,112284.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-08,2026,8,Agustus,94925.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-08,2026,8,Agustus,9471.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-08,2026,8,Agustus,30027.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-08,2026,8,Agustus,17366.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-08,2026,8,Agustus,15947.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-08,2026,8,Agustus,49424.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-08,2026,8,Agustus,24108.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-08,2026,8,Agustus,5143.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-08,2026,8,Agustus,27283.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-08,2026,8,Agustus,10902.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-08,2026,8,Agustus,7609.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-08,2026,8,Agustus,23243.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-08,2026,8,Agustus,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-09,2026,9,September,179098.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-09,2026,9,September,198358.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-09,2026,9,September,117598.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-09,2026,9,September,93510.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-09,2026,9,September,11368.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-09,2026,9,September,31441.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-09,2026,9,September,15319.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-09,2026,9,September,14910.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-09,2026,9,September,46599.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-09,2026,9,September,24412.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-09,2026,9,September,4846.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-09,2026,9,September,26926.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-09,2026,9,September,9744.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-09,2026,9,September,6857.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-09,2026,9,September,19538.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-09,2026,9,September,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-10,2026,10,Oktober,162516.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-10,2026,10,Oktober,207014.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-10,2026,10,Oktober,120011.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-10,2026,10,Oktober,99614.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-10,2026,10,Oktober,10488.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-10,2026,10,Oktober,32554.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-10,2026,10,Oktober,17307.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-10,2026,10,Oktober,16342.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-10,2026,10,Oktober,53347.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-10,2026,10,Oktober,23835.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-10,2026,10,Oktober,5769.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-10,2026,10,Oktober,22380.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-10,2026,10,Oktober,10692.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-10,2026,10,Oktober,7002.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-10,2026,10,Oktober,31519.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-10,2026,10,Oktober,0.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-11,2026,11,November,174592.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-11,2026,11,November,192870.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-11,2026,11,November,114193.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-11,2026,11,November,98111.0,observed,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-11,2026,11,November,9165.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-11,2026,11,November,31667.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-11,2026,11,November,17686.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-11,2026,11,November,15958.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-11,2026,11,November,67158.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-11,2026,11,November,21937.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-11,2026,11,November,5859.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-11,2026,11,November,33507.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-11,2026,11,November,10629.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-11,2026,11,November,7159.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-11,2026,11,November,29718.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-11,2026,11,November,2238.0,observed,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+Suroboyo Bus,R1,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R2,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R4,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+Suroboyo Bus,R5,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),Data PNP SB 2018-2026.xlsx
+WiraWiri Suroboyo,FD 02,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 03,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 04,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 05,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 06,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 07,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 08,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 09,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 10,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 11,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 12,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
+WiraWiri Suroboyo,FD 13,2026-12,2026,12,Desember,,not_operating_or_unreported,Kota Surabaya (Corridor Aggregate),DATA PNP WIRA-WIRI 2023-2026.xlsx
