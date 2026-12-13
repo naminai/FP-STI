@@ -1,0 +1,59 @@
+name: Sync Processed Data & Deploy Dashboard
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'data/processed/**'
+      - 'scripts/**'
+      - 'dashboard/**'
+      - '.github/workflows/sync-dashboard-data.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync processed JSON and GeoJSON to dashboard public/data
+        run: |
+          mkdir -p dashboard/public/data
+          cp -f data/processed/dashboard_data.json dashboard/public/data/dashboard_data.json
+          cp -f data/processed/administrative_boundaries.geojson dashboard/public/data/administrative_boundaries.geojson
+          cp -f data/processed/transport_stops.geojson dashboard/public/data/transport_stops.geojson
+
+      - name: Commit synced static data if changed
+        run: |
+          if [ -n "$(git status --porcelain dashboard/public/data)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add dashboard/public/data/dashboard_data.json \
+                    dashboard/public/data/administrative_boundaries.geojson \
+                    dashboard/public/data/transport_stops.geojson
+            git commit -m "chore(dashboard): sync public data bundle from data/processed [skip ci]"
+            git push
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Install and build dashboard
+        working-directory: dashboard
+        run: |
+          npm ci
+          npm run build
+
+      - name: Trigger Vercel Deploy Hook (optional if configured)
+        if: ${{ secrets.VERCEL_DEPLOY_HOOK_URL != '' }}
+        run: |
+          curl -fsS -X POST "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}"
