@@ -1,0 +1,129 @@
+const FILES = {
+  dashboard_data: 'data/processed/dashboard_data.json',
+  boundaries: 'data/processed/administrative_boundaries.geojson',
+  stops: 'data/processed/transport_stops.geojson',
+};
+
+function buildHeaders(token) {
+  const headers = {
+    'User-Agent': 'FP-STI-Vercel-Sync/1.0',
+    Accept: 'application/vnd.github+json',
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+async function fetchLatestDataCommit(owner, repo, branch, token) {
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
+    repo
+  )}/commits?path=data/processed&sha=${encodeURIComponent(branch)}&per_page=1`;
+  const resp = await fetch(url, { headers: buildHeaders(token) });
+  if (!resp.ok) {
+    const body = await resp.text().catch(() => '');
+    const err = new Error(`GitHub commits API HTTP ${resp.status}`);
+    err.status = resp.status;
+    err.detail = body.slice(0, 200);
+    throw err;
+  }
+  const commits = await resp.json();
+  const latest = Array.isArray(commits) && commits.length > 0 ? commits[0] : null;
+  return {
+    commitSha: latest?.sha ? String(latest.sha).slice(0, 7) : null,
+    fullSha: latest?.sha || null,
+    commitDate: latest?.commit?.committer?.date || latest?.commit?.author?.date || null,
+    commitMessage: latest?.commit?.message ? String(latest.commit.message).split('\n')[0] : null,
+  };
+}
+
+async function fetchRepoJsonFile(owner, repo, ref, filePath, token) {
+  const encodedPath = filePath
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/');
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
+    repo
+  )}/contents/${encodedPath}?ref=${encodeURIComponent(ref)}`;
+  const resp = await fetch(url, {
+    headers: {
+      ...buildHeaders(token),
+      Accept: 'application/vnd.github.raw+json',
+    },
+  });
+  if (!resp.ok) {
+    const err = new Error(`GitHub contents API HTTP ${resp.status} for ${filePath}`);
+    err.status = resp.status;
+    throw err;
+  }
+  return resp.json();
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const owner = process.env.GITHUB_OWNER || 'naminai';
+  const repo = process.env.GITHUB_REPO || 'FP-STI';
+  const branch = process.env.GITHUB_BRANCH || 'main';
+  const token = process.env.GITHUB_TOKEN || '';
+  const metaOnly = req.query?.meta === '1' || req.query?.meta === 'true';
+
+  try {
+    const commitMeta = await fetchLatestDataCommit(owner, repo, branch, token);
+    const ref = commitMeta.fullSha || branch;
+
+    if (metaOnly) {
+      res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
+      return res.status(200).json({
+        fallbackRequired: false,
+        sync: {
+          mode: 'github-live',
+          owner,
+          repo,
+          branch,
+          ...commitMeta,
+          checkedAt: new Date().toISOString(),
+        },
+      });
+    }
+
+    const [data, boundaries, stops] = await Promise.all([
+      fetchRepoJsonFile(owner, repo, ref, FILES.dashboard_data, token),
+      fetchRepoJsonFile(owner, repo, ref, FILES.boundaries, token),
+      fetchRepoJsonFile(owner, repo, ref, FILES.stops, token),
+    ]);
+
+    res.setHeader('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=60');
+    return res.status(200).json({
+      fallbackRequired: false,
+      data,
+      boundaries,
+      stops,
+      sync: {
+        mode: 'github-live',
+        owner,
+        repo,
+        branch,
+        ...commitMeta,
+        syncedAt: new Date().toISOString(),
+      },
+    });
+  } catch (err) {
+    // Graceful signal so client automatically uses bundled ./data/*.json when repo is private without GITHUB_TOKEN
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({
+      fallbackRequired: true,
+      reason: err?.message || 'GitHub live sync unavailable',
+      sync: {
+        mode: 'static-bundle',
+        owner,
+        repo,
+        branch,
+        checkedAt: new Date().toISOString(),
+      },
+    });
+  }
+}

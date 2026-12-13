@@ -23,38 +23,38 @@ function ScatterTooltip({ active, payload }) {
   const tierMeta = getTierMeta(item.priority_tier);
 
   return (
-    <div className="bg-white border border-[#E5E2DC] rounded-lg p-3 shadow-sm text-xs max-w-[240px]">
-      <div className="font-bold text-[#111827]">{item.district}</div>
-      <div className="text-[#4B5563] mb-2">{item.regency_city}</div>
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-sm text-xs max-w-[240px]">
+      <div className="font-bold text-[#0F172A]">{item.district}</div>
+      <div className="text-[#475569] mb-2">{item.regency_city}</div>
       <div className="space-y-1 font-mono-num">
         <div className="flex justify-between gap-3">
-          <span className="text-[#4B5563] font-sans">Tier:</span>
+          <span className="text-[#475569] font-sans">Tier:</span>
           <span className="font-semibold" style={{ color: tierMeta.color }}>
             {item.priority_tier}
           </span>
         </div>
         <div className="flex justify-between gap-3">
-          <span className="text-[#4B5563] font-sans">Indeks Kebutuhan:</span>
-          <span className="font-semibold text-[#111827]">
+          <span className="text-[#475569] font-sans">Indeks Kebutuhan:</span>
+          <span className="font-semibold text-[#0F172A]">
             {formatDec(item.potential_demand_index, 2)}
           </span>
         </div>
         <div className="flex justify-between gap-3">
-          <span className="text-[#4B5563] font-sans">Indeks Layanan:</span>
-          <span className="font-semibold text-[#0F766E]">
+          <span className="text-[#475569] font-sans">Indeks Layanan:</span>
+          <span className="font-semibold text-[#1D4ED8]">
             {formatDec(item.transport_supply_index, 2)}
           </span>
         </div>
         <div className="flex justify-between gap-3">
-          <span className="text-[#4B5563] font-sans">Service Gap:</span>
+          <span className="text-[#475569] font-sans">Service Gap:</span>
           <span className="font-semibold" style={{ color: tierMeta.color }}>
             {item.service_gap_index > 0 ? '+' : ''}
             {formatDec(item.service_gap_index, 2)}
           </span>
         </div>
         <div className="flex justify-between gap-3">
-          <span className="text-[#4B5563] font-sans">Populasi:</span>
-          <span className="text-[#111827]">{formatInt(item.population)}</span>
+          <span className="text-[#475569] font-sans">Populasi:</span>
+          <span className="text-[#0F172A]">{formatInt(item.population)}</span>
         </div>
       </div>
     </div>
@@ -67,28 +67,28 @@ function GapBarTooltip({ active, payload }) {
   const tierMeta = getTierMeta(item.priority_tier);
 
   return (
-    <div className="bg-white border border-[#E5E2DC] rounded-lg p-3 shadow-sm text-xs">
-      <div className="font-bold text-[#111827]">
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-sm text-xs">
+      <div className="font-bold text-[#0F172A]">
         #{item.priority_rank} {item.district}
       </div>
-      <div className="text-[#4B5563] mb-2">{item.regency_city}</div>
+      <div className="text-[#475569] mb-2">{item.regency_city}</div>
       <div className="space-y-1 font-mono-num">
         <div className="flex justify-between gap-4">
-          <span className="text-[#4B5563] font-sans">Service Gap Index:</span>
+          <span className="text-[#475569] font-sans">Service Gap Index:</span>
           <span className="font-semibold" style={{ color: tierMeta.color }}>
             {item.service_gap_index > 0 ? '+' : ''}
             {formatDec(item.service_gap_index, 2)}
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-[#4B5563] font-sans">Demand / Supply:</span>
-          <span className="text-[#111827]">
+          <span className="text-[#475569] font-sans">Demand / Supply:</span>
+          <span className="text-[#0F172A]">
             {formatDec(item.potential_demand_index, 1)} / {formatDec(item.transport_supply_index, 1)}
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-[#4B5563] font-sans">Simpul Utama:</span>
-          <span className="text-[#111827]">{formatInt(item.total_transit_nodes)}</span>
+          <span className="text-[#475569] font-sans">Simpul Utama:</span>
+          <span className="text-[#0F172A]">{formatInt(item.total_transit_nodes)}</span>
         </div>
       </div>
     </div>
@@ -129,12 +129,12 @@ export function TabComparisonView({
   return (
     <div className="space-y-6">
       {/* Regency Summary Section */}
-      <section className="bg-white border border-[#E5E2DC] rounded-lg p-4 sm:p-5">
+      <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 sm:p-5">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-[#111827]">
+          <h2 className="text-base font-semibold text-[#0F172A]">
             Ringkasan Perbandingan Antar Wilayah Administratif
           </h2>
-          <p className="text-xs text-[#4B5563] mt-0.5">
+          <p className="text-xs text-[#475569] mt-0.5">
             Agregasi resmi tingkat kota dan kabupaten untuk membandingkan kapasitas transit terhadap kepadatan penduduk.
           </p>
         </div>
@@ -142,7 +142,7 @@ export function TabComparisonView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-[#E5E2DC] text-[#4B5563] text-xs">
+              <tr className="border-b border-[#E2E8F0] text-[#475569] text-xs">
                 <th className="py-2.5 pr-3 font-semibold">Kabupaten / Kota</th>
                 <th className="py-2.5 px-3 font-semibold text-right">Kec.</th>
                 <th className="py-2.5 px-3 font-semibold text-right">Populasi</th>
@@ -155,10 +155,10 @@ export function TabComparisonView({
                 <th className="py-2.5 pl-3 font-semibold text-right">Prioritas Tinggi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E2DC]">
+            <tbody className="divide-y divide-[#E2E8F0]">
               {regencySummary.map((reg) => (
-                <tr key={reg.regency_city} className="hover:bg-[#F7F6F2]">
-                  <td className="py-3 pr-3 font-semibold text-[#111827] whitespace-nowrap">
+                <tr key={reg.regency_city} className="hover:bg-[#F8FAFC]">
+                  <td className="py-3 pr-3 font-semibold text-[#0F172A] whitespace-nowrap">
                     {reg.regency_city}
                   </td>
                   <td className="py-3 px-3 text-right font-mono-num">
@@ -179,13 +179,13 @@ export function TabComparisonView({
                   <td className="py-3 px-3 text-right font-mono-num">
                     {formatDec(reg.avg_potential_demand_index, 2)}
                   </td>
-                  <td className="py-3 px-3 text-right font-mono-num text-[#0F766E] font-medium">
+                  <td className="py-3 px-3 text-right font-mono-num text-[#1D4ED8] font-medium">
                     {formatDec(reg.avg_transport_supply_index, 2)}
                   </td>
                   <td className="py-3 px-3 text-right font-mono-num">
                     {formatDec(reg.avg_service_gap_index, 2)}
                   </td>
-                  <td className="py-3 pl-3 text-right font-mono-num font-semibold text-[#B91C1C]">
+                  <td className="py-3 pl-3 text-right font-mono-num font-semibold text-[#991B1B]">
                     {formatInt(reg.prioritas_tinggi_count)}
                   </td>
                 </tr>
@@ -195,43 +195,43 @@ export function TabComparisonView({
         </div>
 
         {/* Visual Demand vs Supply Bar Comparison per Regency */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5 pt-4 border-t border-[#E5E2DC]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5 pt-4 border-t border-[#E2E8F0]">
           {regencySummary.map((reg) => (
             <div
               key={reg.regency_city}
-              className="p-3.5 rounded-md bg-[#F7F6F2] border border-[#E5E2DC] space-y-2"
+              className="p-3.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#111827]">{reg.regency_city}</span>
-                <span className="text-[11px] font-mono-num text-[#B91C1C] font-semibold">
+                <span className="text-xs font-semibold text-[#0F172A]">{reg.regency_city}</span>
+                <span className="text-[11px] font-mono-num text-[#991B1B] font-semibold">
                   {formatInt(reg.prioritas_tinggi_count)}/{formatInt(reg.kecamatan_count)} Tinggi
                 </span>
               </div>
               <div className="space-y-1.5 text-xs">
                 <div>
-                  <div className="flex justify-between text-[11px] text-[#4B5563] mb-0.5">
+                  <div className="flex justify-between text-[11px] text-[#475569] mb-0.5">
                     <span>Rata-rata Demand</span>
-                    <span className="font-mono-num font-medium text-[#111827]">
+                    <span className="font-mono-num font-medium text-[#0F172A]">
                       {formatDec(reg.avg_potential_demand_index, 2)}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-white border border-[#E5E2DC] overflow-hidden">
+                  <div className="h-2 rounded-full bg-white border border-[#E2E8F0] overflow-hidden">
                     <div
-                      className="h-full bg-[#B45309]"
+                      className="h-full bg-[#92400E]"
                       style={{ width: `${Math.min(100, Math.max(0, reg.avg_potential_demand_index))}%` }}
                     />
                   </div>
                 </div>
                 <div>
-                  <div className="flex justify-between text-[11px] text-[#4B5563] mb-0.5">
+                  <div className="flex justify-between text-[11px] text-[#475569] mb-0.5">
                     <span>Rata-rata Supply</span>
-                    <span className="font-mono-num font-medium text-[#0F766E]">
+                    <span className="font-mono-num font-medium text-[#1D4ED8]">
                       {formatDec(reg.avg_transport_supply_index, 2)}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-white border border-[#E5E2DC] overflow-hidden">
+                  <div className="h-2 rounded-full bg-white border border-[#E2E8F0] overflow-hidden">
                     <div
-                      className="h-full bg-[#0F766E]"
+                      className="h-full bg-[#1D4ED8]"
                       style={{ width: `${Math.min(100, Math.max(0, reg.avg_transport_supply_index))}%` }}
                     />
                   </div>
@@ -247,13 +247,13 @@ export function TabComparisonView({
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
           {/* Scatter Quadrant */}
-          <section className="xl:col-span-6 bg-white border border-[#E5E2DC] rounded-lg p-4 sm:p-5">
+          <section className="xl:col-span-6 bg-white border border-[#E2E8F0] rounded-lg p-4 sm:p-5">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
               <div>
-                <h2 className="text-base font-semibold text-[#111827]">
+                <h2 className="text-base font-semibold text-[#0F172A]">
                   Kuadran Kebutuhan vs Pasokan Layanan
                 </h2>
-                <p className="text-xs text-[#4B5563] mt-0.5">
+                <p className="text-xs text-[#475569] mt-0.5">
                   Sumbu X: Potential Demand Index. Sumbu Y: Transport Supply Index. Garis putus-putus menandai rata-rata metropolitan. Klik titik untuk melihat kecamatan di peta.
                 </p>
               </div>
@@ -263,7 +263,7 @@ export function TabComparisonView({
               {['Prioritas Tinggi', 'Prioritas Menengah', 'Relatif Terlayani'].map((tier) => {
                 const meta = getTierMeta(tier);
                 return (
-                  <span key={tier} className="inline-flex items-center gap-1.5 text-[#4B5563]">
+                  <span key={tier} className="inline-flex items-center gap-1.5 text-[#475569]">
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: meta.color }}
@@ -278,19 +278,19 @@ export function TabComparisonView({
             <div className="w-full h-[360px]">
               <ResponsiveContainer width="100%" height="100%">
                 <ScatterChart margin={{ top: 12, right: 16, bottom: 20, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E2DC" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                   <XAxis
                     type="number"
                     dataKey="potential_demand_index"
                     name="Potential Demand"
                     domain={[0, 'auto']}
-                    tick={{ fontSize: 11, fill: '#4B5563' }}
+                    tick={{ fontSize: 11, fill: '#475569' }}
                     label={{
                       value: 'Potential Demand Index',
                       position: 'bottom',
                       offset: 4,
                       fontSize: 11,
-                      fill: '#4B5563',
+                      fill: '#475569',
                     }}
                   />
                   <YAxis
@@ -298,7 +298,7 @@ export function TabComparisonView({
                     dataKey="transport_supply_index"
                     name="Transport Supply"
                     domain={[0, 'auto']}
-                    tick={{ fontSize: 11, fill: '#4B5563' }}
+                    tick={{ fontSize: 11, fill: '#475569' }}
                     width={42}
                   />
                   <ZAxis type="number" dataKey="population" range={[45, 220]} />
@@ -316,7 +316,7 @@ export function TabComparisonView({
                   <Scatter
                     name="Prioritas Tinggi"
                     data={scatterGroups['Prioritas Tinggi']}
-                    fill="#B91C1C"
+                    fill="#991B1B"
                     fillOpacity={0.85}
                     onClick={(point) => {
                       if (point?.bps_region_code) onInspectOnMap(point.bps_region_code);
@@ -326,7 +326,7 @@ export function TabComparisonView({
                   <Scatter
                     name="Prioritas Menengah"
                     data={scatterGroups['Prioritas Menengah']}
-                    fill="#B45309"
+                    fill="#92400E"
                     fillOpacity={0.85}
                     onClick={(point) => {
                       if (point?.bps_region_code) onInspectOnMap(point.bps_region_code);
@@ -336,7 +336,7 @@ export function TabComparisonView({
                   <Scatter
                     name="Relatif Terlayani"
                     data={scatterGroups['Relatif Terlayani']}
-                    fill="#047857"
+                    fill="#065F46"
                     fillOpacity={0.85}
                     onClick={(point) => {
                       if (point?.bps_region_code) onInspectOnMap(point.bps_region_code);
@@ -349,17 +349,17 @@ export function TabComparisonView({
           </section>
 
           {/* Top 15 Service Gap Horizontal Bar Chart */}
-          <section className="xl:col-span-6 bg-white border border-[#E5E2DC] rounded-lg p-4 sm:p-5">
+          <section className="xl:col-span-6 bg-white border border-[#E2E8F0] rounded-lg p-4 sm:p-5">
             <div className="flex items-start justify-between gap-2 mb-3">
               <div>
-                <h2 className="text-base font-semibold text-[#111827]">
+                <h2 className="text-base font-semibold text-[#0F172A]">
                   15 Kecamatan dengan Kesenjangan Layanan Tertinggi
                 </h2>
-                <p className="text-xs text-[#4B5563] mt-0.5">
+                <p className="text-xs text-[#475569] mt-0.5">
                   Skor positif menandakan potensi kebutuhan melampaui pasokan transit saat ini. Klik batang grafik untuk membuka lokasi pada peta.
                 </p>
               </div>
-              <MapTrifold size={18} className="text-[#0F766E] shrink-0 mt-0.5" aria-hidden="true" />
+              <MapTrifold size={18} className="text-[#1D4ED8] shrink-0 mt-0.5" aria-hidden="true" />
             </div>
 
             <div className="w-full h-[390px]">
@@ -369,19 +369,19 @@ export function TabComparisonView({
                   layout="vertical"
                   margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E2DC" horizontal={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
                   <XAxis
                     type="number"
-                    tick={{ fontSize: 11, fill: '#4B5563' }}
+                    tick={{ fontSize: 11, fill: '#475569' }}
                   />
                   <YAxis
                     type="category"
                     dataKey="label"
                     width={148}
-                    tick={{ fontSize: 11, fill: '#111827' }}
+                    tick={{ fontSize: 11, fill: '#0F172A' }}
                     interval={0}
                   />
-                  <ReferenceLine x={0} stroke="#4B5563" />
+                  <ReferenceLine x={0} stroke="#475569" />
                   <Tooltip content={<GapBarTooltip />} />
                   <Bar
                     dataKey="service_gap_index"

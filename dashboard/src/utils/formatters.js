@@ -36,26 +36,26 @@ export function formatTimestampWib(isoString) {
 export function getTierMeta(tier) {
   if (tier === 'Prioritas Tinggi') {
     return {
-      color: '#B91C1C',
+      color: '#991B1B',
       bgClass: 'bg-[#FEF2F2]',
-      textClass: 'text-[#B91C1C]',
+      textClass: 'text-[#991B1B]',
       borderClass: 'border-[#FECACA]',
       shortLabel: 'Tinggi',
     };
   }
   if (tier === 'Prioritas Menengah') {
     return {
-      color: '#B45309',
+      color: '#92400E',
       bgClass: 'bg-[#FFFBEB]',
-      textClass: 'text-[#B45309]',
+      textClass: 'text-[#92400E]',
       borderClass: 'border-[#FDE68A]',
       shortLabel: 'Menengah',
     };
   }
   return {
-    color: '#047857',
+    color: '#065F46',
     bgClass: 'bg-[#ECFDF5]',
-    textClass: 'text-[#047857]',
+    textClass: 'text-[#065F46]',
     borderClass: 'border-[#A7F3D0]',
     shortLabel: 'Terlayani',
   };
@@ -63,7 +63,7 @@ export function getTierMeta(tier) {
 
 export function getChoroplethColor(layerKey, value) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
-    return '#E5E2DC';
+    return '#E2E8F0';
   }
   const num = Number(value);
 
@@ -113,8 +113,8 @@ export function getStopStyle(stopType) {
   }
   return {
     label: 'Halte / Titik Bus OSM',
-    color: '#0F766E',
-    fillColor: '#14B8A6',
+    color: '#1D4ED8',
+    fillColor: '#3B82F6',
     radius: 3.8,
   };
 }

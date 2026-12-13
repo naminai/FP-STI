@@ -9,12 +9,12 @@ import {
 export function LoadingState() {
   return (
     <div
-      className="min-h-screen bg-[#F7F6F2] flex items-center justify-center p-6"
+      className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6"
       role="status"
       aria-live="polite"
     >
-      <div className="max-w-md w-full bg-white border border-[#E5E2DC] rounded-lg p-8 text-center">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#F0FDFA] border border-[#CCFBF1] text-[#0F766E] mb-4">
+      <div className="max-w-md w-full bg-white border border-[#E2E8F0] rounded-lg p-8 text-center">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] mb-4">
           <CircleNotch size={24} weight="bold" className="animate-spin" aria-hidden="true" />
         </div>
         <h1 className="text-lg font-semibold text-[#111827] mb-2">
@@ -31,25 +31,25 @@ export function LoadingState() {
 export function ErrorState({ message, onRetry }) {
   return (
     <div
-      className="min-h-screen bg-[#F7F6F2] flex items-center justify-center p-6"
+      className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6"
       role="alert"
     >
       <div className="max-w-lg w-full bg-white border border-[#FECACA] rounded-lg p-8">
         <div className="flex items-start gap-4">
-          <div className="shrink-0 w-11 h-11 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#B91C1C]">
+          <div className="shrink-0 w-11 h-11 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#991B1B]">
             <WarningCircle size={24} weight="fill" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-semibold text-[#111827] mb-1">
+            <h1 className="text-lg font-semibold text-[#0F172A] mb-1">
               Gagal Memuat Dataset Dashboard
             </h1>
-            <p className="text-sm text-[#4B5563] mb-4 break-words">
+            <p className="text-sm text-[#475569] mb-4 break-words">
               {message || 'Berkas JSON atau GeoJSON tidak dapat diakses dari ./data/.'}
             </p>
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md bg-[#0F766E] text-white text-sm font-medium hover:bg-[#115E59] transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md bg-[#1D4ED8] text-white text-sm font-medium hover:bg-[#1E40AF] transition-colors"
             >
               <ArrowCounterClockwise size={18} weight="bold" aria-hidden="true" />
               <span>Coba Muat Ulang</span>
@@ -67,16 +67,16 @@ export function EmptyFilterState({
   onReset,
 }) {
   return (
-    <div className="bg-white border border-[#E5E2DC] rounded-lg p-8 text-center my-4">
-      <div className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[#F7F6F2] border border-[#E5E2DC] text-[#4B5563] mb-3">
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-8 text-center my-4">
+      <div className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] text-[#475569] mb-3">
         <Funnel size={22} weight="regular" aria-hidden="true" />
       </div>
-      <h3 className="text-base font-semibold text-[#111827] mb-1">{title}</h3>
-      <p className="text-sm text-[#4B5563] max-w-md mx-auto mb-5">{description}</p>
+      <h3 className="text-base font-semibold text-[#0F172A] mb-1">{title}</h3>
+      <p className="text-sm text-[#475569] max-w-md mx-auto mb-5">{description}</p>
       <button
         type="button"
         onClick={onReset}
-        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md bg-[#0F766E] text-white text-sm font-medium hover:bg-[#115E59] transition-colors"
+        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md bg-[#1D4ED8] text-white text-sm font-medium hover:bg-[#1E40AF] transition-colors"
       >
         <ArrowCounterClockwise size={18} weight="bold" aria-hidden="true" />
         <span>Reset Filter</span>

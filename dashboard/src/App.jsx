@@ -11,7 +11,19 @@ import { TabSourcesView } from './components/TabSourcesView.jsx';
 import { formatTimestampWib } from './utils/formatters.js';
 
 export default function App() {
-  const { status, data, boundaries, stops, error, retry } = useDashboardData();
+  const {
+    status,
+    isRefreshing,
+    data,
+    boundaries,
+    stops,
+    sync,
+    autoSync,
+    setAutoSync,
+    refreshNow,
+    error,
+    retry,
+  } = useDashboardData();
 
   const [activeTab, setActiveTab] = useState('map');
   const [selectedRegency, setSelectedRegency] = useState('Semua');
@@ -85,11 +97,16 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-[#111827]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden">
       <HeaderNav
         metadata={data.metadata}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        sync={sync}
+        isRefreshing={isRefreshing}
+        autoSync={autoSync}
+        onToggleAutoSync={() => setAutoSync((v) => !v)}
+        onRefresh={refreshNow}
       />
 
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
@@ -156,8 +173,8 @@ export default function App() {
         )}
       </main>
 
-      <footer className="bg-white border-t border-[#E5E2DC] mt-8">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#4B5563]">
+      <footer className="bg-white border-t border-[#E2E8F0] mt-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#475569]">
           <div>
             {data.metadata.project_title} ({data.metadata.geographic_scope})
           </div>

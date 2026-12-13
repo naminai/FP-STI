@@ -18,6 +18,7 @@ import {
   getTierMeta,
 } from '../utils/formatters.js';
 import { EmptyFilterState } from './StateViews.jsx';
+import { TierBadge } from './TierBadge.jsx';
 
 const LAYER_OPTIONS = [
   {
@@ -28,7 +29,7 @@ const LAYER_OPTIONS = [
       { color: '#DC2626', label: '0 s.d. +9,99 (Defisit Layanan)' },
       { color: '#D97706', label: '-10 s.d. -0,01 (Menengah)' },
       { color: '#0D9488', label: '-25 s.d. -10,01 (Terlayani)' },
-      { color: '#047857', label: '< -25 (Surplus Layanan)' },
+      { color: '#065F46', label: '< -25 (Surplus Layanan)' },
     ],
   },
   {
@@ -36,7 +37,7 @@ const LAYER_OPTIONS = [
     label: 'Potential Demand Index',
     legend: [
       { color: '#7F1D1D', label: '>= 50 (Kebutuhan Sangat Tinggi)' },
-      { color: '#B91C1C', label: '35 s.d. 49,99 (Tinggi)' },
+      { color: '#991B1B', label: '35 s.d. 49,99 (Tinggi)' },
       { color: '#D97706', label: '20 s.d. 34,99 (Menengah)' },
       { color: '#65A30D', label: '10 s.d. 19,99 (Rendah)' },
       { color: '#D6D3CD', label: '< 10 (Sangat Rendah)' },
@@ -47,10 +48,10 @@ const LAYER_OPTIONS = [
     label: 'Transport Supply Index',
     legend: [
       { color: '#065F46', label: '>= 60 (Layanan Tinggi)' },
-      { color: '#0F766E', label: '45 s.d. 59,99 (Memadai)' },
+      { color: '#1D4ED8', label: '45 s.d. 59,99 (Memadai)' },
       { color: '#14B8A6', label: '30 s.d. 44,99 (Menengah)' },
       { color: '#D97706', label: '15 s.d. 29,99 (Terbatas)' },
-      { color: '#B91C1C', label: '< 15 (Minim Layanan)' },
+      { color: '#991B1B', label: '< 15 (Minim Layanan)' },
     ],
   },
 ];
@@ -127,10 +128,20 @@ export function TabMapView({
       zoomControl: true,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      maxZoom: 18,
-    }).addTo(map);
+    L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri | Batas &amp; Simpul: OpenStreetMap &amp; HDX',
+        maxZoom: 18,
+      }
+    ).addTo(map);
+    L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 18,
+        pane: 'overlayPane',
+      }
+    ).addTo(map);
 
     canvasRendererRef.current = L.canvas({ padding: 0.5 });
     polygonLayerRef.current = L.layerGroup().addTo(map);
@@ -163,7 +174,7 @@ export function TabMapView({
 
         if (!isMatched) {
           return {
-            fillColor: '#E5E2DC',
+            fillColor: '#E2E8F0',
             fillOpacity: 0.25,
             color: '#9CA3AF',
             weight: 0.8,
@@ -174,7 +185,7 @@ export function TabMapView({
         return {
           fillColor: getChoroplethColor(activeLayer, val),
           fillOpacity: isSelected ? 0.88 : 0.72,
-          color: isSelected ? '#111827' : '#FFFFFF',
+          color: isSelected ? '#0F172A' : '#FFFFFF',
           weight: isSelected ? 2.8 : 1.2,
         };
       },
@@ -187,7 +198,7 @@ export function TabMapView({
         layer.bindTooltip(
           `<div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;">
             <strong>${escapeHtml(props.district)}</strong><br/>
-            <span style="color:#4B5563;">${escapeHtml(props.regency_city)}</span><br/>
+            <span style="color:#475569;">${escapeHtml(props.regency_city)}</span><br/>
             <span style="font-family:'IBM Plex Mono',monospace;">${escapeHtml(
               activeLayerMeta.label
             )}: ${escapeHtml(formattedVal)}</span>
@@ -261,12 +272,12 @@ export function TabMapView({
       });
 
       const corridorLine = p.corridor_or_network
-        ? `<div><span style="color:#4B5563;">Koridor:</span> ${escapeHtml(
+        ? `<div><span style="color:#475569;">Koridor:</span> ${escapeHtml(
             p.corridor_or_network
           )}</div>`
         : '';
       const operatorLine = p.operator
-        ? `<div><span style="color:#4B5563;">Operator:</span> ${escapeHtml(p.operator)}</div>`
+        ? `<div><span style="color:#475569;">Operator:</span> ${escapeHtml(p.operator)}</div>`
         : '';
 
       marker.bindPopup(
@@ -274,12 +285,12 @@ export function TabMapView({
           <div style="font-size:11px;font-weight:600;text-transform:uppercase;color:${style.color};margin-bottom:2px;">
             ${escapeHtml(style.label)}
           </div>
-          <div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:6px;">
+          <div style="font-size:13px;font-weight:700;color:#0F172A;margin-bottom:6px;">
             ${escapeHtml(p.stop_name || 'Tanpa Nama')}
           </div>
-          <div style="font-size:12px;color:#111827;">
-            <div><span style="color:#4B5563;">Kecamatan:</span> ${escapeHtml(p.district)}</div>
-            <div><span style="color:#4B5563;">Wilayah:</span> ${escapeHtml(p.regency_city)}</div>
+          <div style="font-size:12px;color:#0F172A;">
+            <div><span style="color:#475569;">Kecamatan:</span> ${escapeHtml(p.district)}</div>
+            <div><span style="color:#475569;">Wilayah:</span> ${escapeHtml(p.regency_city)}</div>
             ${corridorLine}
             ${operatorLine}
           </div>
@@ -329,23 +340,23 @@ export function TabMapView({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Map Canvas & Layer Controls */}
-        <div className="lg:col-span-8 bg-white border border-[#E5E2DC] rounded-lg overflow-hidden">
-          <div className="p-3 sm:p-4 border-b border-[#E5E2DC] space-y-3">
+        <div className="lg:col-span-8 bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
+          <div className="p-3 sm:p-4 border-b border-[#E2E8F0] space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
-                <h2 className="text-sm sm:text-base font-semibold text-[#111827]">
+                <h2 className="text-sm sm:text-base font-semibold text-[#0F172A]">
                   Peta Koroplet Kecamatan &amp; Simpul Transportasi
                 </h2>
-                <p className="text-xs text-[#4B5563]">
+                <p className="text-xs text-[#475569]">
                   Klik poligon kecamatan untuk inspeksi detail indikator kebutuhan dan layanan.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIncludeBaweanInBounds((v) => !v)}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-md border border-[#E5E2DC] bg-[#F7F6F2] text-xs font-medium text-[#111827] hover:bg-[#EFECE6] transition-colors shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9] transition-colors shrink-0"
               >
-                <Compass size={15} className="text-[#0F766E]" aria-hidden="true" />
+                <Compass size={15} className="text-[#1D4ED8]" aria-hidden="true" />
                 <span>
                   {includeBaweanInBounds
                     ? 'Fokus Daratan Metro'
@@ -367,8 +378,8 @@ export function TabMapView({
                       aria-pressed={isActive}
                       className={`min-h-[44px] px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                         isActive
-                          ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                          : 'bg-white text-[#111827] border-[#E5E2DC] hover:bg-[#F7F6F2]'
+                          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                          : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:bg-[#F8FAFC]'
                       }`}
                     >
                       {layer.label}
@@ -385,8 +396,8 @@ export function TabMapView({
                   aria-pressed={visibleStops.bus_stop}
                   className={`inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                     visibleStops.bus_stop
-                      ? 'bg-[#F0FDFA] text-[#0F766E] border-[#0F766E]'
-                      : 'bg-white text-[#4B5563] border-[#E5E2DC]'
+                      ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#1D4ED8]'
+                      : 'bg-white text-[#475569] border-[#E2E8F0]'
                   }`}
                 >
                   <Bus size={15} aria-hidden="true" />
@@ -398,8 +409,8 @@ export function TabMapView({
                   aria-pressed={visibleStops.trans_jatim}
                   className={`inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                     visibleStops.trans_jatim
-                      ? 'bg-[#FFFBEB] text-[#B45309] border-[#B45309]'
-                      : 'bg-white text-[#4B5563] border-[#E5E2DC]'
+                      ? 'bg-[#FFFBEB] text-[#92400E] border-[#92400E]'
+                      : 'bg-white text-[#475569] border-[#E2E8F0]'
                   }`}
                 >
                   <MapPin size={15} aria-hidden="true" />
@@ -411,8 +422,8 @@ export function TabMapView({
                   aria-pressed={visibleStops.railway_station}
                   className={`inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                     visibleStops.railway_station
-                      ? 'bg-[#F3F4F6] text-[#111827] border-[#111827]'
-                      : 'bg-white text-[#4B5563] border-[#E5E2DC]'
+                      ? 'bg-[#F3F4F6] text-[#0F172A] border-[#0F172A]'
+                      : 'bg-white text-[#475569] border-[#E2E8F0]'
                   }`}
                 >
                   <Train size={15} aria-hidden="true" />
@@ -429,15 +440,15 @@ export function TabMapView({
           />
 
           {/* Map Legend */}
-          <div className="p-3 sm:px-4 bg-[#F7F6F2] border-t border-[#E5E2DC]">
-            <div className="text-xs font-semibold text-[#111827] mb-1.5">
+          <div className="p-3 sm:px-4 bg-[#F8FAFC] border-t border-[#E2E8F0]">
+            <div className="text-xs font-semibold text-[#0F172A] mb-1.5">
               Legenda: {activeLayerMeta.label}
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1.5">
               {activeLayerMeta.legend.map((item) => (
-                <div key={item.label} className="inline-flex items-center gap-1.5 text-xs text-[#4B5563]">
+                <div key={item.label} className="inline-flex items-center gap-1.5 text-xs text-[#475569]">
                   <span
-                    className="w-3 h-3 rounded-sm border border-[#111827]/20 shrink-0"
+                    className="w-3 h-3 rounded-sm border border-[#0F172A]/20 shrink-0"
                     style={{ backgroundColor: item.color }}
                     aria-hidden="true"
                   />
@@ -451,28 +462,20 @@ export function TabMapView({
         {/* Live Kecamatan Inspector */}
         <aside
           aria-label="Inspektor detail kecamatan"
-          className="lg:col-span-4 bg-white border border-[#E5E2DC] rounded-lg p-4 sm:p-5"
+          className="lg:col-span-4 bg-white border border-[#E2E8F0] rounded-lg p-4 sm:p-5"
         >
           {selectedKec ? (
             <div className="space-y-4">
-              <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#E5E2DC]">
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="text-xs font-mono-num font-semibold text-[#4B5563]">
+                    <span className="text-xs font-mono-num font-semibold text-[#475569]">
                       Peringkat #{selectedKec.priority_rank}
                     </span>
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded border text-xs font-semibold ${
-                        getTierMeta(selectedKec.priority_tier).bgClass
-                      } ${getTierMeta(selectedKec.priority_tier).textClass} ${
-                        getTierMeta(selectedKec.priority_tier).borderClass
-                      }`}
-                    >
-                      {selectedKec.priority_tier}
-                    </span>
+                    <TierBadge tier={selectedKec.priority_tier} />
                   </div>
-                  <h3 className="text-lg font-bold text-[#111827]">{selectedKec.district}</h3>
-                  <p className="text-xs text-[#4B5563]">
+                  <h3 className="text-lg font-bold text-[#0F172A]">{selectedKec.district}</h3>
+                  <p className="text-xs text-[#475569]">
                     {selectedKec.regency_city} | Tahun Referensi {selectedKec.reference_year}
                   </p>
                 </div>
@@ -481,7 +484,7 @@ export function TabMapView({
                   type="button"
                   onClick={() => onSelectCode(null)}
                   aria-label="Tutup detail kecamatan"
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md border border-[#E5E2DC] text-[#4B5563] hover:text-[#111827] hover:bg-[#F7F6F2]"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
                 >
                   <X size={18} aria-hidden="true" />
                 </button>
@@ -491,7 +494,7 @@ export function TabMapView({
                 <button
                   type="button"
                   onClick={handleZoomToSelected}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-md border border-[#0F766E] bg-[#F0FDFA] text-xs font-medium text-[#0F766E] hover:bg-[#CCFBF1] transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-md border border-[#1D4ED8] bg-[#EFF6FF] text-xs font-medium text-[#1D4ED8] hover:bg-[#BFDBFE] transition-colors"
                 >
                   <Crosshair size={15} aria-hidden="true" />
                   <span>Fokus Peta ke Wilayah</span>
@@ -500,8 +503,8 @@ export function TabMapView({
 
               {/* Composite Index Scores */}
               <div className="grid grid-cols-3 gap-2">
-                <div className="p-2.5 rounded-md bg-[#F7F6F2] border border-[#E5E2DC]">
-                  <div className="text-[11px] text-[#4B5563]">Gap Index</div>
+                <div className="p-2.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="text-[11px] text-[#475569]">Gap Index</div>
                   <div
                     className="text-base font-bold font-mono-num mt-0.5"
                     style={{ color: getTierMeta(selectedKec.priority_tier).color }}
@@ -510,15 +513,15 @@ export function TabMapView({
                     {formatDec(selectedKec.service_gap_index, 2)}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-md bg-[#F7F6F2] border border-[#E5E2DC]">
-                  <div className="text-[11px] text-[#4B5563]">Demand</div>
-                  <div className="text-base font-bold font-mono-num text-[#111827] mt-0.5">
+                <div className="p-2.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="text-[11px] text-[#475569]">Demand</div>
+                  <div className="text-base font-bold font-mono-num text-[#0F172A] mt-0.5">
                     {formatDec(selectedKec.potential_demand_index, 2)}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-md bg-[#F7F6F2] border border-[#E5E2DC]">
-                  <div className="text-[11px] text-[#4B5563]">Supply</div>
-                  <div className="text-base font-bold font-mono-num text-[#0F766E] mt-0.5">
+                <div className="p-2.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="text-[11px] text-[#475569]">Supply</div>
+                  <div className="text-base font-bold font-mono-num text-[#1D4ED8] mt-0.5">
                     {formatDec(selectedKec.transport_supply_index, 2)}
                   </div>
                 </div>
@@ -527,90 +530,90 @@ export function TabMapView({
               {/* Detailed Metrics */}
               <div className="space-y-3 text-xs">
                 <div>
-                  <h4 className="font-semibold text-[#111827] mb-1.5">Demografi &amp; Luas</h4>
-                  <dl className="grid grid-cols-2 gap-y-1.5 gap-x-2 border-t border-[#E5E2DC] pt-1.5">
-                    <dt className="text-[#4B5563]">Populasi</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                  <h4 className="font-semibold text-[#0F172A] mb-1.5">Demografi &amp; Luas</h4>
+                  <dl className="grid grid-cols-2 gap-y-1.5 gap-x-2 border-t border-[#E2E8F0] pt-1.5">
+                    <dt className="text-[#475569]">Populasi</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatInt(selectedKec.population)} jiwa
                     </dd>
-                    <dt className="text-[#4B5563]">Luas Wilayah</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Luas Wilayah</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatDec(selectedKec.area_km2, 2)} km2
                     </dd>
-                    <dt className="text-[#4B5563]">Kepadatan</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Kepadatan</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatInt(selectedKec.population_density)} jiwa/km2
                     </dd>
                   </dl>
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-[#111827] mb-1.5">Pasokan Transit</h4>
-                  <dl className="grid grid-cols-2 gap-y-1.5 gap-x-2 border-t border-[#E5E2DC] pt-1.5">
-                    <dt className="text-[#4B5563]">Halte / Titik Bus OSM</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                  <h4 className="font-semibold text-[#0F172A] mb-1.5">Pasokan Transit</h4>
+                  <dl className="grid grid-cols-2 gap-y-1.5 gap-x-2 border-t border-[#E2E8F0] pt-1.5">
+                    <dt className="text-[#475569]">Halte / Titik Bus OSM</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatInt(selectedKec.bus_stop_count)}
                     </dd>
-                    <dt className="text-[#4B5563]">Stasiun Kereta Api</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Stasiun Kereta Api</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatInt(selectedKec.railway_station_count)}
                     </dd>
-                    <dt className="text-[#4B5563]">Halte Trans Jatim</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Halte Trans Jatim</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatInt(selectedKec.trans_jatim_stop_count)}
                     </dd>
-                    <dt className="text-[#4B5563]">Jarak Halte Terdekat</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Jarak Halte Terdekat</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatDec(selectedKec.nearest_bus_stop_km, 3)} km
                     </dd>
-                    <dt className="text-[#4B5563]">Jarak Stasiun Terdekat</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Jarak Stasiun Terdekat</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatDec(selectedKec.nearest_station_km, 3)} km
                     </dd>
-                    <dt className="text-[#4B5563]">Rasio Simpul / km2</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Rasio Simpul / km2</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatDec(selectedKec.stops_per_km2, 2)}
                     </dd>
-                    <dt className="text-[#4B5563]">Rasio Simpul / 10rb Jiwa</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Rasio Simpul / 10rb Jiwa</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatDec(selectedKec.stops_per_10k_pop, 3)}
                     </dd>
                   </dl>
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-[#111827] mb-1.5">Titik Tarikan Aktivitas (POI)</h4>
-                  <dl className="grid grid-cols-2 gap-y-1.5 gap-x-2 border-t border-[#E5E2DC] pt-1.5">
-                    <dt className="text-[#4B5563]">Sekolah / Pendidikan</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                  <h4 className="font-semibold text-[#0F172A] mb-1.5">Titik Tarikan Aktivitas (POI)</h4>
+                  <dl className="grid grid-cols-2 gap-y-1.5 gap-x-2 border-t border-[#E2E8F0] pt-1.5">
+                    <dt className="text-[#475569]">Sekolah / Pendidikan</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatInt(selectedKec.school_count)}
                     </dd>
-                    <dt className="text-[#4B5563]">Fasilitas Kesehatan</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Fasilitas Kesehatan</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatInt(selectedKec.healthcare_facility_count)}
                     </dd>
-                    <dt className="text-[#4B5563]">Pasar / Mal / Ritel</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Pasar / Mal / Ritel</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatInt(selectedKec.market_count)}
                     </dd>
-                    <dt className="text-[#4B5563]">Kepadatan POI / km2</dt>
-                    <dd className="text-right font-mono-num font-medium text-[#111827]">
+                    <dt className="text-[#475569]">Kepadatan POI / km2</dt>
+                    <dd className="text-right font-mono-num font-medium text-[#0F172A]">
                       {formatDec(selectedKec.poi_density_per_km2, 2)}
                     </dd>
                   </dl>
                 </div>
 
-                <div className="p-2.5 rounded-md bg-[#F7F6F2] border border-[#E5E2DC] space-y-1">
-                  <div className="flex items-center gap-1.5 font-medium text-[#111827]">
-                    <Info size={14} className="text-[#0F766E] shrink-0" aria-hidden="true" />
+                <div className="p-2.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                  <div className="flex items-center gap-1.5 font-medium text-[#0F172A]">
+                    <Info size={14} className="text-[#1D4ED8] shrink-0" aria-hidden="true" />
                     <span>Kode &amp; Catatan Penumpang</span>
                   </div>
-                  <div className="font-mono-num text-[#4B5563]">
+                  <div className="font-mono-num text-[#475569]">
                     BPS: {selectedKec.bps_region_code} | HDX: {selectedKec.adm3_pcode}
                   </div>
-                  <div className="text-[#4B5563]">
+                  <div className="text-[#475569]">
                     Penumpang aktual per kecamatan:{' '}
-                    <span className="font-mono-num font-medium text-[#111827]">
+                    <span className="font-mono-num font-medium text-[#0F172A]">
                       {selectedKec.actual_ridership_kecamatan === null
                         ? 'NULL (hanya agregat koridor kota)'
                         : formatInt(selectedKec.actual_ridership_kecamatan)}
@@ -620,7 +623,7 @@ export function TabMapView({
 
                 {sourceLinks.length > 0 && (
                   <div className="pt-1">
-                    <div className="font-semibold text-[#111827] mb-1">Tautan Sumber BPS</div>
+                    <div className="font-semibold text-[#0F172A] mb-1">Tautan Sumber BPS</div>
                     <div className="flex flex-col gap-1">
                       {sourceLinks.map((url, idx) => (
                         <a
@@ -628,7 +631,7 @@ export function TabMapView({
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[#0F766E] hover:underline break-all"
+                          className="inline-flex items-center gap-1 text-[#1D4ED8] hover:underline break-all"
                         >
                           <ArrowSquareOut size={13} className="shrink-0" aria-hidden="true" />
                           <span>Portal BPS Resmi #{idx + 1}</span>
@@ -641,16 +644,16 @@ export function TabMapView({
             </div>
           ) : (
             <div>
-              <h3 className="text-sm font-semibold text-[#111827] mb-1">
+              <h3 className="text-sm font-semibold text-[#0F172A] mb-1">
                 Inspektor Kecamatan
               </h3>
-              <p className="text-xs text-[#4B5563] mb-4 leading-relaxed">
+              <p className="text-xs text-[#475569] mb-4 leading-relaxed">
                 Pilih salah satu poligon pada peta atau pilih kecamatan prioritas di bawah ini untuk melihat rincian demografi, infrastruktur transit, dan skor kesenjangan.
               </p>
 
               {quickPickTop.length > 0 && (
                 <div className="space-y-2">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
                     Prioritas Tertinggi (Hasil Filter)
                   </div>
                   <div className="space-y-1.5">
@@ -661,13 +664,13 @@ export function TabMapView({
                           key={k.bps_region_code}
                           type="button"
                           onClick={() => onSelectCode(k.bps_region_code)}
-                          className="w-full min-h-[44px] px-3 py-2 rounded-md border border-[#E5E2DC] bg-[#F7F6F2] hover:bg-[#EFECE6] text-left flex items-center justify-between gap-2 transition-colors"
+                          className="w-full min-h-[44px] px-3 py-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-left flex items-center justify-between gap-2 transition-colors"
                         >
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-[#111827] truncate">
+                            <div className="text-xs font-semibold text-[#0F172A] truncate">
                               #{k.priority_rank} {k.district}
                             </div>
-                            <div className="text-[11px] text-[#4B5563] truncate">
+                            <div className="text-[11px] text-[#475569] truncate">
                               {k.regency_city}
                             </div>
                           </div>

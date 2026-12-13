@@ -26,6 +26,7 @@ import {
   getTierMeta,
 } from '../utils/formatters.js';
 import { EmptyFilterState } from './StateViews.jsx';
+import { TierBadge } from './TierBadge.jsx';
 
 const SORT_COLUMNS = [
   { key: 'priority_rank', label: 'Peringkat', align: 'left' },
@@ -47,29 +48,29 @@ function RidershipTooltip({ active, payload, label }) {
     : [];
 
   return (
-    <div className="bg-white border border-[#E5E2DC] rounded-lg p-3 shadow-sm text-xs max-w-[260px]">
-      <div className="font-bold text-[#111827] mb-1.5 font-mono-num">{label}</div>
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-sm text-xs max-w-[260px]">
+      <div className="font-bold text-[#0F172A] mb-1.5 font-mono-num">{label}</div>
       <div className="space-y-1 font-mono-num">
         <div className="flex justify-between gap-4">
-          <span className="text-[#4B5563] font-sans">Suroboyo Bus:</span>
-          <span className="font-semibold text-[#0F766E]">
+          <span className="text-[#475569] font-sans">Suroboyo Bus:</span>
+          <span className="font-semibold text-[#1D4ED8]">
             {row.suroboyo_bus_passengers !== null ? formatInt(row.suroboyo_bus_passengers) : 'Tidak ada data'}
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-[#4B5563] font-sans">WiraWiri Suroboyo:</span>
-          <span className="font-semibold text-[#B45309]">
+          <span className="text-[#475569] font-sans">WiraWiri Suroboyo:</span>
+          <span className="font-semibold text-[#92400E]">
             {row.wirawiri_passengers !== null ? formatInt(row.wirawiri_passengers) : 'Belum beroperasi'}
           </span>
         </div>
-        <div className="flex justify-between gap-4 border-t border-[#E5E2DC] pt-1">
-          <span className="text-[#111827] font-sans font-semibold">Total Penumpang:</span>
-          <span className="font-bold text-[#111827]">
+        <div className="flex justify-between gap-4 border-t border-[#E2E8F0] pt-1">
+          <span className="text-[#0F172A] font-sans font-semibold">Total Penumpang:</span>
+          <span className="font-bold text-[#0F172A]">
             {row.total_passengers !== null ? formatInt(row.total_passengers) : 'Tidak ada data'}
           </span>
         </div>
         {corridorEntries.length > 0 && (
-          <div className="pt-1 text-[11px] text-[#4B5563] font-sans">
+          <div className="pt-1 text-[11px] text-[#475569] font-sans">
             Koridor aktif terobservasi: {corridorEntries.length}
           </div>
         )}
@@ -131,13 +132,13 @@ export function TabDataRidershipView({
   return (
     <div className="space-y-6">
       {/* Table Section */}
-      <section className="bg-white border border-[#E5E2DC] rounded-lg p-4 sm:p-5">
+      <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-base font-semibold text-[#111827]">
+            <h2 className="text-base font-semibold text-[#0F172A]">
               Tabel Data Indikator Wilayah ({formatInt(sortedRows.length)} Kecamatan)
             </h2>
-            <p className="text-xs text-[#4B5563] mt-0.5">
+            <p className="text-xs text-[#475569] mt-0.5">
               Klik judul kolom untuk mengurutkan, atau unduh baris terfilter sebagai berkas CSV.
             </p>
           </div>
@@ -151,7 +152,7 @@ export function TabDataRidershipView({
               )
             }
             disabled={sortedRows.length === 0}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md bg-[#0F766E] text-white text-xs sm:text-sm font-medium hover:bg-[#115E59] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md bg-[#1D4ED8] text-white text-xs sm:text-sm font-medium hover:bg-[#1E40AF] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
           >
             <DownloadSimple size={17} weight="bold" aria-hidden="true" />
             <span>Unduh CSV ({formatInt(sortedRows.length)} Baris)</span>
@@ -161,9 +162,9 @@ export function TabDataRidershipView({
         {sortedRows.length === 0 ? (
           <EmptyFilterState onReset={onResetFilters} />
         ) : (
-          <div className="overflow-x-auto border border-[#E5E2DC] rounded-md">
+          <div className="overflow-x-auto border border-[#E2E8F0] rounded-md">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead className="bg-[#F7F6F2] border-b border-[#E5E2DC]">
+              <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
                 <tr>
                   {SORT_COLUMNS.map((col) => {
                     const isSorted = sortKey === col.key;
@@ -176,23 +177,23 @@ export function TabDataRidershipView({
                       <th
                         key={col.key}
                         aria-sort={ariaSort}
-                        className={`p-0 font-semibold text-[#4B5563] whitespace-nowrap ${
+                        className={`p-0 font-semibold text-[#475569] whitespace-nowrap ${
                           col.align === 'right' ? 'text-right' : 'text-left'
                         }`}
                       >
                         <button
                           type="button"
                           onClick={() => handleSort(col.key)}
-                          className={`w-full min-h-[44px] px-3 py-2 inline-flex items-center gap-1 hover:text-[#111827] hover:bg-[#EFECE6] transition-colors ${
+                          className={`w-full min-h-[44px] px-3 py-2 inline-flex items-center gap-1 hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors ${
                             col.align === 'right' ? 'justify-end' : 'justify-start'
                           }`}
                         >
                           <span>{col.label}</span>
                           {isSorted ? (
                             sortDir === 'asc' ? (
-                              <CaretUp size={13} weight="bold" className="text-[#0F766E]" aria-hidden="true" />
+                              <CaretUp size={13} weight="bold" className="text-[#1D4ED8]" aria-hidden="true" />
                             ) : (
-                              <CaretDown size={13} weight="bold" className="text-[#0F766E]" aria-hidden="true" />
+                              <CaretDown size={13} weight="bold" className="text-[#1D4ED8]" aria-hidden="true" />
                             )
                           ) : (
                             <CaretUpDown size={13} className="text-[#9CA3AF]" aria-hidden="true" />
@@ -201,29 +202,29 @@ export function TabDataRidershipView({
                       </th>
                     );
                   })}
-                  <th className="px-3 py-2 font-semibold text-[#4B5563] whitespace-nowrap">
+                  <th className="px-3 py-2 font-semibold text-[#475569] whitespace-nowrap">
                     Tier Prioritas
                   </th>
-                  <th className="px-3 py-2 font-semibold text-[#4B5563] text-right whitespace-nowrap">
+                  <th className="px-3 py-2 font-semibold text-[#475569] text-right whitespace-nowrap">
                     Aksi
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E2DC] bg-white">
+              <tbody className="divide-y divide-[#E2E8F0] bg-white">
                 {sortedRows.map((row) => {
                   const tierMeta = getTierMeta(row.priority_tier);
                   return (
-                    <tr key={row.bps_region_code} className="hover:bg-[#F7F6F2]">
-                      <td className="px-3 py-2.5 font-mono-num font-semibold text-[#111827]">
+                    <tr key={row.bps_region_code} className="hover:bg-[#F8FAFC]">
+                      <td className="px-3 py-2.5 font-mono-num font-semibold text-[#0F172A]">
                         #{row.priority_rank}
                       </td>
-                      <td className="px-3 py-2.5 font-medium text-[#111827] whitespace-nowrap">
+                      <td className="px-3 py-2.5 font-medium text-[#0F172A] whitespace-nowrap">
                         <div>{row.district}</div>
-                        <div className="text-[11px] font-mono-num text-[#4B5563]">
+                        <div className="text-[11px] font-mono-num text-[#475569]">
                           {row.bps_region_code}
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 text-[#4B5563] whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-[#475569] whitespace-nowrap">
                         {row.regency_city}
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono-num whitespace-nowrap">
@@ -238,7 +239,7 @@ export function TabDataRidershipView({
                       <td className="px-3 py-2.5 text-right font-mono-num whitespace-nowrap">
                         {formatDec(row.potential_demand_index, 2)}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-mono-num text-[#0F766E] font-medium whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-right font-mono-num text-[#1D4ED8] font-medium whitespace-nowrap">
                         {formatDec(row.transport_supply_index, 2)}
                       </td>
                       <td
@@ -249,17 +250,13 @@ export function TabDataRidershipView({
                         {formatDec(row.service_gap_index, 2)}
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded border text-xs font-medium ${tierMeta.bgClass} ${tierMeta.textClass} ${tierMeta.borderClass}`}
-                        >
-                          {row.priority_tier}
-                        </span>
+                        <TierBadge tier={row.priority_tier} />
                       </td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => onInspectOnMap(row.bps_region_code)}
-                          className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded border border-[#E5E2DC] bg-[#F7F6F2] text-xs font-medium text-[#0F766E] hover:bg-[#F0FDFA] hover:border-[#0F766E] transition-colors"
+                          className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-medium text-[#1D4ED8] hover:bg-[#EFF6FF] hover:border-[#1D4ED8] transition-colors"
                         >
                           <MapPin size={13} aria-hidden="true" />
                           <span>Peta</span>
@@ -275,15 +272,15 @@ export function TabDataRidershipView({
       </section>
 
       {/* Ridership Trend Chart Section */}
-      <section className="bg-white border border-[#E5E2DC] rounded-lg p-4 sm:p-5">
+      <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 sm:p-5">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-base font-semibold text-[#111827]">
+            <h2 className="text-base font-semibold text-[#0F172A]">
               Referensi Penumpang Aktual: Koridor Kota Surabaya (Bukan Data Per Kecamatan)
             </h2>
-            <p className="text-xs text-[#4B5563] mt-1 max-w-3xl leading-relaxed">
+            <p className="text-xs text-[#475569] mt-1 max-w-3xl leading-relaxed">
               Agregat resmi Dinas Perhubungan Kota Surabaya untuk layanan Suroboyo Bus (koridor R1, R2, R4, R5) dan WiraWiri Suroboyo (feeder FD 01 sampai FD 13). Kolom{' '}
-              <code className="font-mono-num bg-[#F7F6F2] px-1 py-0.5 rounded border border-[#E5E2DC]">
+              <code className="font-mono-num bg-[#F8FAFC] px-1 py-0.5 rounded border border-[#E2E8F0]">
                 actual_ridership_kecamatan
               </code>{' '}
               bernilai null karena pencatatan penumpang tersedia pada level koridor, bukan per kecamatan.
@@ -291,15 +288,15 @@ export function TabDataRidershipView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="inline-flex rounded-md border border-[#E5E2DC] bg-[#F7F6F2] p-0.5" role="group" aria-label="Granularitas waktu penumpang">
+            <div className="inline-flex rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-0.5" role="group" aria-label="Granularitas waktu penumpang">
               <button
                 type="button"
                 onClick={() => setGranularity('annual')}
                 aria-pressed={granularity === 'annual'}
                 className={`min-h-[40px] px-3 py-1.5 rounded text-xs font-medium transition-colors ${
                   granularity === 'annual'
-                    ? 'bg-white text-[#0F766E] shadow-sm'
-                    : 'text-[#4B5563] hover:text-[#111827]'
+                    ? 'bg-white text-[#1D4ED8] shadow-sm'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 Tahunan (2018-2026)
@@ -310,8 +307,8 @@ export function TabDataRidershipView({
                 aria-pressed={granularity === 'monthly'}
                 className={`min-h-[40px] px-3 py-1.5 rounded text-xs font-medium transition-colors ${
                   granularity === 'monthly'
-                    ? 'bg-white text-[#0F766E] shadow-sm'
-                    : 'text-[#4B5563] hover:text-[#111827]'
+                    ? 'bg-white text-[#1D4ED8] shadow-sm'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 Bulanan
@@ -323,7 +320,7 @@ export function TabDataRidershipView({
                 aria-label="Filter tahun penumpang bulanan"
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
-                className="min-h-[44px] px-3 py-1.5 rounded-md border border-[#E5E2DC] bg-white text-xs text-[#111827]"
+                className="min-h-[44px] px-3 py-1.5 rounded-md border border-[#E2E8F0] bg-white text-xs text-[#0F172A]"
               >
                 <option value="Semua">Semua Tahun</option>
                 {availableYears.map((yr) => (
@@ -336,8 +333,8 @@ export function TabDataRidershipView({
           </div>
         </div>
 
-        <div className="mb-4 p-3 rounded-md bg-[#FFFBEB] border border-[#FDE68A] flex items-start gap-2.5 text-xs text-[#111827]">
-          <Info size={16} className="text-[#B45309] shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="mb-4 p-3 rounded-md bg-[#FFFBEB] border border-[#FDE68A] flex items-start gap-2.5 text-xs text-[#0F172A]">
+          <Info size={16} className="text-[#92400E] shrink-0 mt-0.5" aria-hidden="true" />
           <span>
             Konteks cakupan: seri penumpang aktual ini hanya mencakup koridor operasional Kota Surabaya dan tidak mewakili Kabupaten Sidoarjo maupun Kabupaten Gresik.
           </span>
@@ -350,10 +347,10 @@ export function TabDataRidershipView({
                 data={ridershipAnnual}
                 margin={{ top: 10, right: 16, left: 10, bottom: 5 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E2DC" vertical={false} />
-                <XAxis dataKey="year" tick={{ fontSize: 12, fill: '#111827' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <XAxis dataKey="year" tick={{ fontSize: 12, fill: '#0F172A' }} />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#4B5563' }}
+                  tick={{ fontSize: 11, fill: '#475569' }}
                   tickFormatter={(v) => (v >= 1000000 ? `${(v / 1000000).toFixed(1)} Jt` : `${Math.round(v / 1000)} rb`)}
                   width={56}
                 />
@@ -363,14 +360,14 @@ export function TabDataRidershipView({
                   dataKey="suroboyo_bus_passengers"
                   name="Suroboyo Bus"
                   stackId="ridership"
-                  fill="#0F766E"
+                  fill="#1D4ED8"
                   radius={[0, 0, 0, 0]}
                 />
                 <Bar
                   dataKey="wirawiri_passengers"
                   name="WiraWiri Suroboyo"
                   stackId="ridership"
-                  fill="#B45309"
+                  fill="#92400E"
                   radius={[3, 3, 0, 0]}
                 />
               </BarChart>
@@ -379,14 +376,14 @@ export function TabDataRidershipView({
                 data={filteredMonthly}
                 margin={{ top: 10, right: 16, left: 10, bottom: 5 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E2DC" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis
                   dataKey="year_month"
-                  tick={{ fontSize: 11, fill: '#4B5563' }}
+                  tick={{ fontSize: 11, fill: '#475569' }}
                   minTickGap={24}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#4B5563' }}
+                  tick={{ fontSize: 11, fill: '#475569' }}
                   tickFormatter={(v) => `${Math.round(v / 1000)} rb`}
                   width={56}
                 />
@@ -396,7 +393,7 @@ export function TabDataRidershipView({
                   type="monotone"
                   dataKey="suroboyo_bus_passengers"
                   name="Suroboyo Bus"
-                  stroke="#0F766E"
+                  stroke="#1D4ED8"
                   strokeWidth={2}
                   dot={false}
                   connectNulls={false}
@@ -405,7 +402,7 @@ export function TabDataRidershipView({
                   type="monotone"
                   dataKey="wirawiri_passengers"
                   name="WiraWiri Suroboyo"
-                  stroke="#B45309"
+                  stroke="#92400E"
                   strokeWidth={2}
                   dot={false}
                   connectNulls={false}
@@ -414,7 +411,7 @@ export function TabDataRidershipView({
                   type="monotone"
                   dataKey="total_passengers"
                   name="Total Koridor Surabaya"
-                  stroke="#111827"
+                  stroke="#0F172A"
                   strokeWidth={1.8}
                   strokeDasharray="4 2"
                   dot={false}
