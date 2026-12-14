@@ -1,8 +1,8 @@
 {
   "project_title": "Surabaya Metropolitan Public Transport Intelligence",
-  "generated_at_utc": "2026-12-11T12:58:03Z",
-  "generated_at_wib": "2026-12-11T19:58:03+07:00",
-  "file_count": 26,
+  "generated_at_utc": "2026-12-14T12:45:13Z",
+  "generated_at_wib": "2026-12-14T19:45:13+07:00",
+  "file_count": 30,
   "files": [
     {
       "relative_path": "data/raw/demand/bps_67_kecamatan_raw.csv",
@@ -133,6 +133,30 @@
       "sha256_checksum": "3eec48870f53b63c765c0d6552fd6d4dbe7a241340a4ada70adf812977b5ac64"
     },
     {
+      "relative_path": "data/raw/supply/routes_osm_transjatim_k2_raw.json",
+      "category": "raw_supply",
+      "format": "JSON",
+      "byte_size": 113256,
+      "row_or_feature_count": 1066,
+      "sha256_checksum": "b86627d4f47fc9085eccf8f72db3c1093d7d34c28e077a992a067480fcebb71f"
+    },
+    {
+      "relative_path": "data/raw/supply/routes_surabaya_busmapsby_raw.json",
+      "category": "raw_supply",
+      "format": "JSON",
+      "byte_size": 677193,
+      "row_or_feature_count": 18,
+      "sha256_checksum": "069500a37253710a937c49204f023b853dd686830bbc48d40d6fe16225f73041"
+    },
+    {
+      "relative_path": "data/raw/supply/routes_transjatim_raw.json",
+      "category": "raw_supply",
+      "format": "JSON",
+      "byte_size": 26339,
+      "row_or_feature_count": 1,
+      "sha256_checksum": "c99aa7d34a8a1326195c21c169f881c06e26427850e4bdf9f8b399fdc196a155"
+    },
+    {
       "relative_path": "data/raw/supply/suroboyo_bus_wirawiri_ridership_raw.csv",
       "category": "raw_supply",
       "format": "CSV",
@@ -152,17 +176,17 @@
       "relative_path": "data/processed/administrative_boundaries.geojson",
       "category": "processed",
       "format": "GEOJSON",
-      "byte_size": 244055,
+      "byte_size": 248633,
       "row_or_feature_count": 67,
-      "sha256_checksum": "b6ffaad2b4f3580239cec88789f9a842a12b4a5c173a192244570cccc4c1ecf8"
+      "sha256_checksum": "7b9ea841352adff9117106b050f83d410558f588f5070a0ac6eee4d7ebde3c50"
     },
     {
       "relative_path": "data/processed/dashboard_data.json",
       "category": "processed",
       "format": "JSON",
-      "byte_size": 151915,
+      "byte_size": 176944,
       "row_or_feature_count": 67,
-      "sha256_checksum": "14e479293c424f5a1eecd001f481c029831389e229a9cbc2e3128c076a959b0e"
+      "sha256_checksum": "0445e0eb60594ef3b3a1d6c2a5772e8d3338e33e06f31c35d4c172176685cbe8"
     },
     {
       "relative_path": "data/processed/master_dataset.csv",
@@ -179,6 +203,14 @@
       "byte_size": 101170,
       "row_or_feature_count": 768,
       "sha256_checksum": "50888b008c4166df69e8c12f442c514f6c97aa1eb3b3647fc0046922b91fbcde"
+    },
+    {
+      "relative_path": "data/processed/transport_routes.geojson",
+      "category": "processed",
+      "format": "GEOJSON",
+      "byte_size": 99474,
+      "row_or_feature_count": 20,
+      "sha256_checksum": "0c16e27372941ba3e22eca780065697fa4eb522c6bc4d7ae0d0bcbee841cddea"
     },
     {
       "relative_path": "data/processed/transport_stops.geojson",
@@ -200,9 +232,9 @@
       "relative_path": "metadata/supply_source_registry.csv",
       "category": "metadata",
       "format": "CSV",
-      "byte_size": 7141,
-      "row_or_feature_count": 11,
-      "sha256_checksum": "6f3b07e9fdca39bb4eb8f6ac84d2fd18ec7feead8d4187385db50085a5ca6ada"
+      "byte_size": 8751,
+      "row_or_feature_count": 14,
+      "sha256_checksum": "74b23dfc49a9ee5c3ae1530006c57ff57fcb4a37c1927fcba875503f8e8fbbf9"
     },
     {
       "relative_path": "metadata/data_dictionary.csv",

@@ -2,6 +2,14 @@ const FILES = {
   dashboard_data: 'data/processed/dashboard_data.json',
   boundaries: 'data/processed/administrative_boundaries.geojson',
   stops: 'data/processed/transport_stops.geojson',
+  routes: 'data/processed/transport_routes.geojson',
+};
+
+const INTEGRATION_LINKS = {
+  repo: 'https://github.com/naminai/FP-STI',
+  project: 'https://github.com/users/naminai/projects/4',
+  colab: 'https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing',
+  dashboard: 'https://fp-sti.vercel.app',
 };
 
 function buildHeaders(token) {
@@ -85,15 +93,17 @@ export default async function handler(req, res) {
           repo,
           branch,
           ...commitMeta,
+          links: INTEGRATION_LINKS,
           checkedAt: new Date().toISOString(),
         },
       });
     }
 
-    const [data, boundaries, stops] = await Promise.all([
+    const [data, boundaries, stops, routes] = await Promise.all([
       fetchRepoJsonFile(owner, repo, ref, FILES.dashboard_data, token),
       fetchRepoJsonFile(owner, repo, ref, FILES.boundaries, token),
       fetchRepoJsonFile(owner, repo, ref, FILES.stops, token),
+      fetchRepoJsonFile(owner, repo, ref, FILES.routes, token).catch(() => null),
     ]);
 
     res.setHeader('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=60');
@@ -102,17 +112,19 @@ export default async function handler(req, res) {
       data,
       boundaries,
       stops,
+      routes,
       sync: {
         mode: 'github-live',
         owner,
         repo,
         branch,
         ...commitMeta,
+        links: INTEGRATION_LINKS,
         syncedAt: new Date().toISOString(),
       },
     });
   } catch (err) {
-    // Graceful signal so client automatically uses bundled ./data/*.json when repo is private without GITHUB_TOKEN
+    // Client falls back to bundled ./data/*.json when GitHub API is unreachable or rate-limited
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
       fallbackRequired: true,
@@ -122,6 +134,7 @@ export default async function handler(req, res) {
         owner,
         repo,
         branch,
+        links: INTEGRATION_LINKS,
         checkedAt: new Date().toISOString(),
       },
     });

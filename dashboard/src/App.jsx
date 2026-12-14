@@ -17,6 +17,7 @@ export default function App() {
     data,
     boundaries,
     stops,
+    routes,
     sync,
     autoSync,
     setAutoSync,
@@ -137,6 +138,7 @@ export default function App() {
           <TabMapView
             boundaries={boundaries}
             stops={stops}
+            routes={routes}
             filteredKecamatan={filteredKecamatan}
             allKecamatan={data.kecamatan}
             selectedCode={selectedCode}
@@ -149,6 +151,8 @@ export default function App() {
           <TabComparisonView
             regencySummary={data.regency_summary}
             kpis={data.kpis}
+            metadata={data.metadata}
+            crispDmModel={data.crisp_dm_model}
             filteredKecamatan={filteredKecamatan}
             onInspectOnMap={handleInspectOnMap}
             onResetFilters={handleResetFilters}
@@ -169,6 +173,8 @@ export default function App() {
           <TabSourcesView
             metadata={data.metadata}
             kecamatan={data.kecamatan}
+            sync={sync}
+            crispDmModel={data.crisp_dm_model}
           />
         )}
       </main>

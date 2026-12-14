@@ -2,6 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const POLL_INTERVAL_MS = 45000;
 const API_TIMEOUT_MS = 6000;
+const EMPTY_ROUTES = { type: 'FeatureCollection', features: [] };
+
+function normalizeRoutesGeoJson(routesJson) {
+  if (routesJson && Array.isArray(routesJson.features)) {
+    return routesJson;
+  }
+  return EMPTY_ROUTES;
+}
 
 function isValidPayload(dataJson, boundariesJson, stopsJson) {
   return Boolean(
@@ -16,10 +24,11 @@ function isValidPayload(dataJson, boundariesJson, stopsJson) {
 
 async function fetchStaticBundle(signal) {
   const bust = `?v=${Date.now()}`;
-  const [dataRes, boundariesRes, stopsRes] = await Promise.all([
+  const [dataRes, boundariesRes, stopsRes, routesRes] = await Promise.all([
     fetch(`./data/dashboard_data.json${bust}`, { signal, cache: 'no-store' }),
     fetch(`./data/administrative_boundaries.geojson${bust}`, { signal, cache: 'no-store' }),
     fetch(`./data/transport_stops.geojson${bust}`, { signal, cache: 'no-store' }),
+    fetch(`./data/transport_routes.geojson${bust}`, { signal, cache: 'no-store' }).catch(() => null),
   ]);
 
   if (!dataRes.ok) {
@@ -32,10 +41,11 @@ async function fetchStaticBundle(signal) {
     throw new Error(`Gagal memuat transport_stops.geojson (HTTP ${stopsRes.status})`);
   }
 
-  const [dataJson, boundariesJson, stopsJson] = await Promise.all([
+  const [dataJson, boundariesJson, stopsJson, routesJson] = await Promise.all([
     dataRes.json(),
     boundariesRes.json(),
     stopsRes.json(),
+    routesRes && routesRes.ok ? routesRes.json().catch(() => null) : Promise.resolve(null),
   ]);
 
   if (!isValidPayload(dataJson, boundariesJson, stopsJson)) {
@@ -46,6 +56,7 @@ async function fetchStaticBundle(signal) {
     data: dataJson,
     boundaries: boundariesJson,
     stops: stopsJson,
+    routes: normalizeRoutesGeoJson(routesJson),
     sync: {
       mode: 'static-bundle',
       commitSha: null,
@@ -81,6 +92,7 @@ async function fetchLiveFromGitHubApi(parentSignal) {
         data: payload.data,
         boundaries: payload.boundaries,
         stops: payload.stops,
+        routes: normalizeRoutesGeoJson(payload.routes),
         sync: payload.sync || { mode: 'github-live' },
       };
     }
@@ -102,6 +114,7 @@ export function useDashboardData() {
     data: null,
     boundaries: null,
     stops: null,
+    routes: EMPTY_ROUTES,
     sync: { mode: 'static-bundle', commitSha: null },
     error: null,
   });
@@ -138,6 +151,7 @@ export function useDashboardData() {
             data: liveResult.data,
             boundaries: liveResult.boundaries,
             stops: liveResult.stops,
+            routes: liveResult.routes,
             sync: liveResult.sync,
             error: null,
           });
@@ -152,8 +166,10 @@ export function useDashboardData() {
           data: bundleResult.data,
           boundaries: bundleResult.boundaries,
           stops: bundleResult.stops,
+          routes: bundleResult.routes,
           sync: {
             ...bundleResult.sync,
+            links: liveResult?.sync?.links || undefined,
             reason: liveResult?.reason || null,
           },
           error: null,
@@ -166,6 +182,7 @@ export function useDashboardData() {
           data: prev.data,
           boundaries: prev.boundaries,
           stops: prev.stops,
+          routes: prev.routes,
           sync: prev.sync,
           error: err.message || 'Terjadi kesalahan saat memuat dataset spasial dan statistik.',
         }));

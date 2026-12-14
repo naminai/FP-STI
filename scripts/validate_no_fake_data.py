@@ -26,13 +26,19 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from colab_github_sync import validate_colab_outputs
+
+BASE_DIR = SCRIPTS_DIR.parent
 RAW_DEMAND_DIR = BASE_DIR / "data" / "raw" / "demand"
 RAW_SPATIAL_DIR = BASE_DIR / "data" / "raw" / "spatial"
 RAW_SUPPLY_DIR = BASE_DIR / "data" / "raw" / "supply"
 PROCESSED_DIR = BASE_DIR / "data" / "processed"
 META_DIR = BASE_DIR / "metadata"
-SCRIPTS_DIR = BASE_DIR / "scripts"
+OUTPUTS_DIR = BASE_DIR / "outputs"
 
 
 def sha256_file(path: Path) -> str:
@@ -99,13 +105,35 @@ def check_manifest_and_registries(errors: list[str]) -> None:
             if row["access_status"] != "success" or not row["sha256_checksum"]:
                 continue
             fname = row["file_name"]
-            p = RAW_SPATIAL_DIR / fname if fname == "surabaya_metro_kecamatan_raw.geojson" else RAW_SUPPLY_DIR / fname
+            if "/" in fname:
+                p = BASE_DIR / fname
+            elif fname == "surabaya_metro_kecamatan_raw.geojson":
+                p = RAW_SPATIAL_DIR / fname
+            else:
+                p = RAW_SUPPLY_DIR / fname
             if not p.exists():
                 errors.append(f"Supply registry file missing: {p}")
                 continue
             actual_sha = sha256_file(p)
             if actual_sha != row["sha256_checksum"]:
                 errors.append(f"Supply registry SHA-256 mismatch for {fname}")
+
+    # Verify dashboard_data.json embedded sha256_manifest matches disk
+    dash_path = PROCESSED_DIR / "dashboard_data.json"
+    if dash_path.exists():
+        with open(dash_path, encoding="utf-8") as f:
+            dash = json.load(f)
+        dash_sha = dash.get("metadata", {}).get("sha256_manifest", {})
+        for folder in (RAW_DEMAND_DIR, RAW_SPATIAL_DIR, RAW_SUPPLY_DIR, PROCESSED_DIR):
+            for p in folder.iterdir():
+                if not p.is_file() or p.name.startswith(".") or p.name == "dashboard_data.json":
+                    continue
+                rel = p.relative_to(BASE_DIR).as_posix()
+                expected = dash_sha.get(rel)
+                if not expected:
+                    errors.append(f"File missing from dashboard_data.json sha256_manifest: {rel}")
+                elif expected != sha256_file(p):
+                    errors.append(f"dashboard_data.json sha256_manifest mismatch for {rel}")
 
 
 def check_bps_and_master_csv(errors: list[str]) -> pd.DataFrame | None:
@@ -353,6 +381,93 @@ def check_parity(master: pd.DataFrame, admin: gpd.GeoDataFrame, errors: list[str
         errors.append(f"Ridership annual sum mismatch: raw={expected_annual_sum} vs json={json_annual_sum}")
 
 
+def check_transport_routes(errors: list[str]) -> None:
+    routes_path = PROCESSED_DIR / "transport_routes.geojson"
+    if not routes_path.exists():
+        return
+
+    size_bytes = routes_path.stat().st_size
+    if size_bytes >= 1_500_000:
+        errors.append(f"transport_routes.geojson exceeds 1.5 MB ({size_bytes} bytes)")
+
+    try:
+        routes = gpd.read_file(routes_path)
+    except Exception as exc:
+        errors.append(f"Failed to read transport_routes.geojson: {exc}")
+        return
+
+    if str(routes.crs) != "EPSG:4326":
+        errors.append(f"transport_routes.geojson CRS is {routes.crs}, expected EPSG:4326")
+
+    if len(routes) < 18:
+        errors.append(f"transport_routes.geojson expected >= 18 routes, got {len(routes)}")
+
+    required_cols = (
+        "route_id",
+        "route_code",
+        "route_name",
+        "service_type",
+        "color",
+        "operating_hours",
+        "length_km",
+        "districts_crossed_count",
+        "districts_crossed",
+        "source_name",
+        "source_url",
+        "license_note",
+    )
+    missing_cols = [c for c in required_cols if c not in routes.columns]
+    if missing_cols:
+        errors.append(f"transport_routes.geojson missing required properties: {missing_cols}")
+
+    if not bool(routes.geometry.is_valid.all()):
+        errors.append("Invalid line geometry found in transport_routes.geojson")
+    if bool(routes.geometry.is_empty.any()):
+        errors.append("Empty line geometry found in transport_routes.geojson")
+    if not set(routes.geometry.geom_type.unique()).issubset({"LineString", "MultiLineString"}):
+        errors.append(f"Unexpected route geometry types: {routes.geometry.geom_type.unique()}")
+
+    rb = routes.geometry.bounds
+    out_bounds = routes[
+        (rb["miny"] < -8.2) | (rb["maxy"] > -5.5) | (rb["minx"] < 111.5) | (rb["maxx"] > 113.5)
+    ]
+    if len(out_bounds) > 0:
+        bad_codes = out_bounds["route_code"].tolist() if "route_code" in out_bounds.columns else len(out_bounds)
+        errors.append(f"Routes outside East Java bounds (lat -8.2..-5.5, lon 111.5..113.5): {bad_codes}")
+
+
+def check_colab_outputs(master: pd.DataFrame | None, errors: list[str]) -> None:
+    model_path = OUTPUTS_DIR / "model_results.csv"
+    priority_path = OUTPUTS_DIR / "regional_priority.csv"
+    summary_path = OUTPUTS_DIR / "crisp_dm_summary.json"
+
+    existing = [p for p in (model_path, priority_path, summary_path) if p.exists()]
+    if not existing:
+        return
+    if len(existing) != 3:
+        missing = [p.name for p in (model_path, priority_path, summary_path) if not p.exists()]
+        errors.append(f"Partial Colab outputs in outputs/; missing: {missing}")
+        return
+
+    if master is None:
+        errors.append("Cannot validate Colab outputs without valid master_dataset.csv")
+        return
+
+    model_df = pd.read_csv(model_path, dtype={"bps_region_code": str})
+    priority_df = pd.read_csv(priority_path, dtype={"bps_region_code": str})
+    with open(summary_path, encoding="utf-8") as f:
+        summary_dict = json.load(f)
+
+    result = validate_colab_outputs(
+        model_df=model_df,
+        priority_df=priority_df,
+        summary_dict=summary_dict,
+        reference_codes=master["bps_region_code"].astype(str).tolist(),
+        raise_on_error=False,
+    )
+    errors.extend(result["errors"])
+
+
 def check_forbidden_strings(errors: list[str]) -> None:
     # Construct patterns dynamically so the validator contains zero literal banned tokens.
     pju_tok = "p" + "j" + "u"
@@ -373,6 +488,9 @@ def check_forbidden_strings(errors: list[str]) -> None:
         META_DIR / "data_manifest.json",
         SCRIPTS_DIR / "build_master_dataset.py",
         SCRIPTS_DIR / "validate_no_fake_data.py",
+        SCRIPTS_DIR / "fetch_routes.py",
+        SCRIPTS_DIR / "colab_github_sync.py",
+        SCRIPTS_DIR / "merge_colab_outputs.py",
     ]
     for path in targets:
         if not path.is_file() or path.name.startswith("."):
@@ -388,6 +506,8 @@ def main() -> int:
     check_manifest_and_registries(errors)
     master = check_bps_and_master_csv(errors)
     admin = check_geometries(errors)
+    check_transport_routes(errors)
+    check_colab_outputs(master, errors)
     if master is not None and admin is not None:
         check_parity(master, admin, errors)
     check_forbidden_strings(errors)

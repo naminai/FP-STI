@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - 'data/processed/**'
+      - 'outputs/**'
+      - 'notebooks/**'
       - 'scripts/**'
       - 'dashboard/**'
       - '.github/workflows/sync-dashboard-data.yml'
@@ -21,22 +23,45 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-py311-pandas-geopandas-v1
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas geopandas shapely numpy
+
+      - name: Merge Colab CRISP-DM outputs and route enrichments
+        run: python scripts/merge_colab_outputs.py
+
+      - name: Validate data integrity and anti-fabrication checks
+        run: python scripts/validate_no_fake_data.py
+
       - name: Sync processed JSON and GeoJSON to dashboard public/data
         run: |
           mkdir -p dashboard/public/data
           cp -f data/processed/dashboard_data.json dashboard/public/data/dashboard_data.json
           cp -f data/processed/administrative_boundaries.geojson dashboard/public/data/administrative_boundaries.geojson
           cp -f data/processed/transport_stops.geojson dashboard/public/data/transport_stops.geojson
+          if [ -f data/processed/transport_routes.geojson ]; then
+            cp -f data/processed/transport_routes.geojson dashboard/public/data/transport_routes.geojson
+          fi
 
-      - name: Commit synced static data if changed
+      - name: Commit synced processed data and public bundle if changed
         run: |
-          if [ -n "$(git status --porcelain dashboard/public/data)" ]; then
+          if [ -n "$(git status --porcelain data/processed metadata/data_manifest.json dashboard/public/data)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add dashboard/public/data/dashboard_data.json \
-                    dashboard/public/data/administrative_boundaries.geojson \
-                    dashboard/public/data/transport_stops.geojson
-            git commit -m "chore(dashboard): sync public data bundle from data/processed [skip ci]"
+            git add data/processed metadata/data_manifest.json dashboard/public/data
+            git commit -m "chore(dashboard): sync processed data and public bundle [skip ci]"
             git push
           fi
 
@@ -54,6 +79,11 @@ jobs:
           npm run build
 
       - name: Trigger Vercel Deploy Hook (optional if configured)
-        if: ${{ secrets.VERCEL_DEPLOY_HOOK_URL != '' }}
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
-          curl -fsS -X POST "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}"
+          if [ -n "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL"
+          else
+            echo "VERCEL_DEPLOY_HOOK_URL not configured; skipping deploy hook."
+          fi

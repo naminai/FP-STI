@@ -18,7 +18,7 @@ Proyek ini disusun untuk memetakan potensi kebutuhan perjalanan, meninjau keters
 | **GitHub Project Board** | https://github.com/users/naminai/projects/4 | Aktif |
 | **Daftar Task (Issues)** | https://github.com/naminai/FP-STI/issues | Aktif |
 | **Dashboard Web (Vercel)** | https://fp-sti.vercel.app | Aktif |
-| **Google Colab** | [`[GOOGLE_COLAB_URL]`](https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing) | Aktif |
+| **Google Colab** | [Google Colab Notebook](https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing) | Aktif |
 
 ## Anggota Kelompok
 
@@ -38,6 +38,21 @@ Seluruh folder di bawah ini disiapkan agar setiap anggota dapat langsung mengung
 - `data/raw/` : Dataset mentah hasil pengumpulan awal (bersama)
 - `data/processed/` : Dataset bersih dan master dataset hasil integrasi (Donny)
 - `dashboard/` : Wireframe, panduan desain tampilan, dan aset pendukung dashboard (Zufar dan Donny)
-- `notebooks/` : Draft dan notebook analisis CRISP-DM (Anjely)
-- `outputs/` : Tabel ringkasan, grafik, dan keluaran hasil analisis (Anjely dan bersama)
+- `scripts/` : Skrip pengumpulan data BPS, halte/rute trayek, validasi, dan sinkronisasi Colab-GitHub
+- `notebooks/` : Notebook analisis CRISP-DM dan panduan sel Colab (`COLAB_INTEGRATION_SNIPPET.md`) (Anjely)
+- `outputs/` : Keluaran model CRISP-DM (`model_results.csv`, `regional_priority.csv`, `crisp_dm_summary.json`) (Anjely dan bersama)
 - `project_management/` : Catatan manajemen proyek dan dokumentasi pendukung (Donny dan bersama)
+
+## Alur Integrasi 3-Arah (Google Colab - GitHub - Vercel)
+
+```mermaid
+flowchart LR
+  C["Google Colab (notebooks/)"] -->|"1. Tarik data publik via colab_github_sync.py"| G["GitHub naminai/FP-STI (data/processed/)"]
+  C -->|"2. Push hasil CRISP-DM (outputs/)"| G
+  G -->|"3. Event CI: merge_colab_outputs.py & validate_no_fake_data.py"| A["GitHub Actions (sync-dashboard-data.yml)"]
+  A -->|"4. Sinkronkan dashboard/public/data/ & build"| V["Vercel Web (fp-sti.vercel.app)"]
+  G -.->|"5. Live fetch /api/transit-data"| V
+```
+
+- **Reproduksibilitas:** Repositori `naminai/FP-STI` bersifat publik sehingga Google Colab dapat menjalankan `Run All` dan menarik dataset olahan lewat `scripts/colab_github_sync.py` tanpa token. Panduan sel lengkap dan kontrak skema keluaran CRISP-DM tersedia pada [notebooks/COLAB_INTEGRATION_SNIPPET.md](notebooks/COLAB_INTEGRATION_SNIPPET.md), dan setiap pembaruan ke `main` diperiksa oleh `scripts/validate_no_fake_data.py` melalui `.github/workflows/sync-dashboard-data.yml`.
+- **Layer Trayek Aktif:** Peta dashboard memvisualisasikan jalur rute Suroboyo Bus, WiraWiri Suroboyo, dan Trans Jatim dari `data/processed/transport_routes.geojson` (dibangun oleh `scripts/fetch_routes.py`) beserta informasi trayek yang melintasi tiap kecamatan.

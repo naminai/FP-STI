@@ -5,11 +5,20 @@ import {
   Clock,
   CloudCheck,
   Database,
+  GitBranch,
   HardDrive,
+  Kanban,
   MapTrifold,
+  Notebook,
   Table,
 } from '@phosphor-icons/react';
 import { formatTimestampWib } from '../utils/formatters.js';
+
+const DEFAULT_LINKS = {
+  repo: 'https://github.com/naminai/FP-STI',
+  project: 'https://github.com/users/naminai/projects/4',
+  colab: 'https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing',
+};
 
 const TABS = [
   { id: 'map', label: 'Peta & Kesenjangan', icon: MapTrifold },
@@ -29,6 +38,12 @@ export function HeaderNav({
   onRefresh,
 }) {
   const isLiveGitHub = sync?.mode === 'github-live';
+  const links = {
+    repo: sync?.links?.repo || metadata?.integration_links?.github_repo || DEFAULT_LINKS.repo,
+    project:
+      sync?.links?.project || metadata?.integration_links?.github_project || DEFAULT_LINKS.project,
+    colab: sync?.links?.colab || metadata?.integration_links?.google_colab || DEFAULT_LINKS.colab,
+  };
 
   return (
     <header className="bg-white border-b border-[#E2E8F0]">
@@ -126,6 +141,42 @@ export function HeaderNav({
               />
               <span>{isRefreshing ? 'Memuat...' : 'Segarkan'}</span>
             </button>
+
+            <div
+              className="inline-flex flex-wrap items-center gap-1.5"
+              aria-label="Tautan cepat repositori dan notebook"
+            >
+              <a
+                href={links.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Buka repositori GitHub FP-STI"
+                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-md border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9] font-medium transition-colors"
+              >
+                <GitBranch size={14} className="text-[#1D4ED8] shrink-0" aria-hidden="true" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={links.project}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Buka GitHub Project 4"
+                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-md border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9] font-medium transition-colors"
+              >
+                <Kanban size={14} className="text-[#1D4ED8] shrink-0" aria-hidden="true" />
+                <span>Project</span>
+              </a>
+              <a
+                href={links.colab}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Buka notebook Google Colab CRISP-DM"
+                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-md border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9] font-medium transition-colors"
+              >
+                <Notebook size={14} className="text-[#92400E] shrink-0" aria-hidden="true" />
+                <span>Colab</span>
+              </a>
+            </div>
           </div>
         </div>
 

@@ -7,6 +7,7 @@ import {
   Crosshair,
   Info,
   MapPin,
+  Path,
   Train,
   X,
 } from '@phosphor-icons/react';
@@ -56,6 +57,8 @@ const LAYER_OPTIONS = [
   },
 ];
 
+const ROUTE_SERVICE_FILTERS = ['Semua', 'Suroboyo Bus', 'WiraWiri Suroboyo', 'Trans Jatim'];
+
 function escapeHtml(value) {
   if (value === null || value === undefined) return '';
   return String(value)
@@ -69,6 +72,7 @@ function escapeHtml(value) {
 export function TabMapView({
   boundaries,
   stops,
+  routes,
   filteredKecamatan,
   allKecamatan,
   selectedCode,
@@ -81,11 +85,15 @@ export function TabMapView({
     trans_jatim: true,
     railway_station: true,
   });
+  const [showRoutes, setShowRoutes] = useState(true);
+  const [routeServiceFilter, setRouteServiceFilter] = useState('Semua');
+  const [selectedRouteCode, setSelectedRouteCode] = useState('Semua');
   const [includeBaweanInBounds, setIncludeBaweanInBounds] = useState(false);
 
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const polygonLayerRef = useRef(null);
+  const routesLayerRef = useRef(null);
   const stopsLayerRef = useRef(null);
   const canvasRendererRef = useRef(null);
 
@@ -113,6 +121,41 @@ export function TabMapView({
     }
     return counts;
   }, [stops, filteredCodeSet]);
+
+  const allRouteFeatures = useMemo(
+    () => (Array.isArray(routes?.features) ? routes.features : []),
+    [routes]
+  );
+
+  const routeColorByCode = useMemo(() => {
+    const map = new Map();
+    for (const f of allRouteFeatures) {
+      const code = f.properties?.route_code;
+      if (code && f.properties?.color) {
+        map.set(code, f.properties.color);
+      }
+    }
+    return map;
+  }, [allRouteFeatures]);
+
+  const serviceRouteOptions = useMemo(() => {
+    return allRouteFeatures
+      .filter((f) => {
+        if (routeServiceFilter === 'Semua') return true;
+        return f.properties?.service_type === routeServiceFilter;
+      })
+      .sort((a, b) =>
+        String(a.properties?.route_code || '').localeCompare(
+          String(b.properties?.route_code || ''),
+          'id'
+        )
+      );
+  }, [allRouteFeatures, routeServiceFilter]);
+
+  const visibleRouteFeatures = useMemo(() => {
+    if (selectedRouteCode === 'Semua') return serviceRouteOptions;
+    return serviceRouteOptions.filter((f) => f.properties?.route_code === selectedRouteCode);
+  }, [serviceRouteOptions, selectedRouteCode]);
 
   const activeLayerMeta =
     LAYER_OPTIONS.find((l) => l.key === activeLayer) || LAYER_OPTIONS[0];
@@ -145,6 +188,7 @@ export function TabMapView({
 
     canvasRendererRef.current = L.canvas({ padding: 0.5 });
     polygonLayerRef.current = L.layerGroup().addTo(map);
+    routesLayerRef.current = L.layerGroup().addTo(map);
     stopsLayerRef.current = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
 
@@ -152,6 +196,7 @@ export function TabMapView({
       map.remove();
       mapInstanceRef.current = null;
       polygonLayerRef.current = null;
+      routesLayerRef.current = null;
       stopsLayerRef.current = null;
       canvasRendererRef.current = null;
     };
@@ -214,6 +259,74 @@ export function TabMapView({
 
     geoLayer.addTo(polyGroup);
   }, [boundaries, filteredCodeSet, activeLayer, activeLayerMeta.label, selectedCode, onSelectCode]);
+
+  // Render transit route polylines
+  useEffect(() => {
+    const routesGroup = routesLayerRef.current;
+    if (!routesGroup) return;
+
+    routesGroup.clearLayers();
+    if (!showRoutes || visibleRouteFeatures.length === 0) return;
+
+    const routesLayer = L.geoJSON(
+      { type: 'FeatureCollection', features: visibleRouteFeatures },
+      {
+        style: (feature) => {
+          const p = feature.properties || {};
+          const isFocused = selectedRouteCode !== 'Semua' && p.route_code === selectedRouteCode;
+          return {
+            color: p.color || '#1D4ED8',
+            weight: isFocused ? 4.5 : 3,
+            opacity: isFocused ? 0.96 : 0.84,
+          };
+        },
+        onEachFeature: (feature, layer) => {
+          const p = feature.properties || {};
+          const districtsText = Array.isArray(p.districts_crossed)
+            ? p.districts_crossed.join(', ')
+            : p.districts_crossed || 'Tidak tersedia';
+          const lengthText =
+            p.length_km !== null && p.length_km !== undefined
+              ? `${formatDec(p.length_km, 2)} km`
+              : 'Tidak tersedia';
+
+          layer.bindPopup(
+            `<div style="min-width:220px;max-width:280px;font-family:'Plus Jakarta Sans',sans-serif;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                <span style="display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;color:#FFFFFF;background-color:${escapeHtml(
+                  p.color || '#1D4ED8'
+                )};">
+                  ${escapeHtml(p.route_code || '-')}
+                </span>
+                <span style="font-size:11px;font-weight:600;color:#475569;">
+                  ${escapeHtml(p.service_type || 'Layanan Transit')}
+                </span>
+              </div>
+              <div style="font-size:13px;font-weight:700;color:#0F172A;margin-bottom:6px;">
+                ${escapeHtml(p.route_name || 'Koridor Tanpa Nama')}
+              </div>
+              <div style="font-size:12px;color:#0F172A;line-height:1.5;">
+                <div><span style="color:#475569;">Jam Operasional:</span> ${escapeHtml(
+                  p.operating_hours || 'Tidak tersedia'
+                )}</div>
+                <div><span style="color:#475569;">Panjang Rute:</span> <span style="font-family:'IBM Plex Mono',monospace;">${escapeHtml(
+                  lengthText
+                )}</span></div>
+                <div><span style="color:#475569;">Kecamatan Dilalui:</span> ${escapeHtml(
+                  districtsText
+                )}</div>
+                <div><span style="color:#475569;">Sumber:</span> ${escapeHtml(
+                  p.source_name || 'Data Publik'
+                )}</div>
+              </div>
+            </div>`
+          );
+        },
+      }
+    );
+
+    routesLayer.addTo(routesGroup);
+  }, [showRoutes, visibleRouteFeatures, selectedRouteCode]);
 
   // Fit bounds when filter or Bawean framing toggle changes
   useEffect(() => {
@@ -317,6 +430,22 @@ export function TabMapView({
   const toggleStopLayer = (typeKey) => {
     setVisibleStops((prev) => ({ ...prev, [typeKey]: !prev[typeKey] }));
   };
+
+  const handleRouteServiceChange = (serviceName) => {
+    setRouteServiceFilter(serviceName);
+    setSelectedRouteCode('Semua');
+  };
+
+  const servingCodes = useMemo(() => {
+    if (!selectedKec?.routes_serving_codes) return [];
+    if (Array.isArray(selectedKec.routes_serving_codes)) {
+      return selectedKec.routes_serving_codes.filter(Boolean);
+    }
+    return String(selectedKec.routes_serving_codes)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }, [selectedKec]);
 
   const quickPickTop = useMemo(() => {
     return [...filteredKecamatan]
@@ -429,8 +558,90 @@ export function TabMapView({
                   <Train size={15} aria-hidden="true" />
                   <span>Stasiun KA ({formatInt(stopCounts.railway_station)})</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setShowRoutes((v) => !v)}
+                  aria-pressed={showRoutes}
+                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+                    showRoutes
+                      ? 'bg-[#ECFDF5] text-[#065F46] border-[#065F46]'
+                      : 'bg-white text-[#475569] border-[#E2E8F0]'
+                  }`}
+                >
+                  <Path size={15} aria-hidden="true" />
+                  <span>Jalur Trayek ({formatInt(allRouteFeatures.length)})</span>
+                </button>
               </div>
             </div>
+
+            {/* Route Service & Corridor Filter Bar */}
+            {showRoutes && (
+              <div className="pt-2 border-t border-[#E2E8F0] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                {allRouteFeatures.length > 0 ? (
+                  <>
+                    <div
+                      className="flex flex-wrap items-center gap-1.5"
+                      role="group"
+                      aria-label="Filter operator jalur trayek"
+                    >
+                      <span className="text-xs font-medium text-[#475569] mr-1">
+                        Operator Trayek:
+                      </span>
+                      {ROUTE_SERVICE_FILTERS.map((serviceName) => {
+                        const isActive = routeServiceFilter === serviceName;
+                        return (
+                          <button
+                            key={serviceName}
+                            type="button"
+                            onClick={() => handleRouteServiceChange(serviceName)}
+                            aria-pressed={isActive}
+                            className={`min-h-[36px] px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                              isActive
+                                ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                                : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                            }`}
+                          >
+                            {serviceName}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <label
+                        htmlFor="corridor-select"
+                        className="text-xs font-medium text-[#475569] shrink-0"
+                      >
+                        Koridor:
+                      </label>
+                      <select
+                        id="corridor-select"
+                        value={selectedRouteCode}
+                        onChange={(e) => setSelectedRouteCode(e.target.value)}
+                        aria-label="Pilih koridor trayek"
+                        className="min-h-[36px] max-w-full sm:w-64 px-2.5 py-1 rounded-md border border-[#E2E8F0] bg-white text-xs text-[#0F172A]"
+                      >
+                        <option value="Semua">
+                          Semua Koridor ({formatInt(serviceRouteOptions.length)})
+                        </option>
+                        {serviceRouteOptions.map((f) => {
+                          const p = f.properties || {};
+                          return (
+                            <option key={p.route_id || p.route_code} value={p.route_code}>
+                              {p.route_code} - {p.route_name}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-xs text-[#475569]">
+                    Lapisan Jalur Trayek aktif, namun berkas transport_routes.geojson belum tersedia pada bundel data saat ini.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div
@@ -602,6 +813,103 @@ export function TabMapView({
                     </dd>
                   </dl>
                 </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <h4 className="font-semibold text-[#0F172A]">Trayek Melintas</h4>
+                    <span className="font-mono-num text-[11px] font-medium text-[#475569]">
+                      {selectedKec.routes_serving_count !== undefined &&
+                      selectedKec.routes_serving_count !== null
+                        ? `${formatInt(selectedKec.routes_serving_count)} koridor`
+                        : `${formatInt(servingCodes.length)} koridor`}
+                    </span>
+                  </div>
+                  <div className="border-t border-[#E2E8F0] pt-2">
+                    {servingCodes.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {servingCodes.map((code) => {
+                          const routeColor = routeColorByCode.get(code) || '#1D4ED8';
+                          const hasGeometry = routeColorByCode.has(code);
+                          const isSelectedRoute = showRoutes && selectedRouteCode === code;
+                          return hasGeometry ? (
+                            <button
+                              key={code}
+                              type="button"
+                              onClick={() => {
+                                if (isSelectedRoute) {
+                                  setSelectedRouteCode('Semua');
+                                } else {
+                                  setShowRoutes(true);
+                                  setRouteServiceFilter('Semua');
+                                  setSelectedRouteCode(code);
+                                }
+                              }}
+                              aria-pressed={isSelectedRoute}
+                              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] font-mono-num font-semibold transition-colors ${
+                                isSelectedRoute
+                                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                                  : 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0] hover:bg-[#F1F5F9]'
+                              }`}
+                              title="Klik untuk menyoroti koridor pada peta"
+                            >
+                              <span
+                                className="w-2 h-2 rounded-full shrink-0"
+                                style={{ backgroundColor: routeColor }}
+                                aria-hidden="true"
+                              />
+                              <span>{code}</span>
+                            </button>
+                          ) : (
+                            <span
+                              key={code}
+                              className="inline-flex items-center px-2 py-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-mono-num font-semibold text-[#0F172A]"
+                            >
+                              {code}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-[#475569]">
+                        {selectedKec.routes_serving_count === undefined
+                          ? 'Data lintasan trayek belum tersedia pada bundel aktif.'
+                          : 'Tidak ada koridor trayek terpetakan melintasi kecamatan ini.'}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {selectedKec.cluster_label && (
+                  <div className="p-2.5 rounded-md bg-[#EFF6FF] border border-[#BFDBFE] space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-semibold text-[#0F172A]">
+                        Segmentasi CRISP-DM
+                      </span>
+                      {selectedKec.cluster_id !== undefined && selectedKec.cluster_id !== null && (
+                        <span className="font-mono-num text-[11px] font-semibold text-[#1D4ED8]">
+                          Klaster {selectedKec.cluster_id}
+                        </span>
+                      )}
+                    </div>
+                    <div className="font-medium text-[#0F172A]">{selectedKec.cluster_label}</div>
+                    {selectedKec.final_priority_tier && (
+                      <div className="text-[#475569]">
+                        Prioritas Model:{' '}
+                        <span className="font-semibold text-[#0F172A]">
+                          {selectedKec.final_priority_tier}
+                          {selectedKec.final_priority_rank
+                            ? ` (#${selectedKec.final_priority_rank})`
+                            : ''}
+                        </span>
+                      </div>
+                    )}
+                    {selectedKec.recommended_intervention && (
+                      <div className="text-[#475569] leading-relaxed">
+                        Rekomendasi: {selectedKec.recommended_intervention}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="p-2.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
                   <div className="flex items-center gap-1.5 font-medium text-[#0F172A]">

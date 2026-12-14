@@ -2,14 +2,45 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowSquareOut,
   CheckCircle,
+  Clock,
   Database,
+  GitBranch,
+  Kanban,
+  Notebook,
+  Path,
+  ShareNetwork,
   ShieldCheck,
   WarningCircle,
 } from '@phosphor-icons/react';
 import { formatInt, formatTimestampWib } from '../utils/formatters.js';
 
-export function TabSourcesView({ metadata, kecamatan }) {
+const DEFAULT_INTEGRATION_LINKS = {
+  repo: 'https://github.com/naminai/FP-STI',
+  project: 'https://github.com/users/naminai/projects/4',
+  colab: 'https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing',
+};
+
+export function TabSourcesView({ metadata, kecamatan, sync, crispDmModel }) {
   const [manifestQuery, setManifestQuery] = useState('');
+
+  const integrationLinks = {
+    repo:
+      sync?.links?.repo ||
+      metadata?.integration_links?.github_repo ||
+      DEFAULT_INTEGRATION_LINKS.repo,
+    project:
+      sync?.links?.project ||
+      metadata?.integration_links?.github_project ||
+      DEFAULT_INTEGRATION_LINKS.project,
+    colab:
+      sync?.links?.colab ||
+      metadata?.integration_links?.google_colab ||
+      DEFAULT_INTEGRATION_LINKS.colab,
+  };
+  const isLiveSync = sync?.mode === 'github-live';
+  const isModelReady = crispDmModel?.status === 'ready';
+  const routesSummary = metadata?.routes_summary || null;
+  const serviceCounts = routesSummary?.by_service_type || null;
 
   const bpsPortals = useMemo(() => {
     const byRegency = new Map();
@@ -43,6 +74,149 @@ export function TabSourcesView({ metadata, kecamatan }) {
 
   return (
     <div className="space-y-6">
+      {/* 3-Way Integration Status Panel */}
+      <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-md bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#1D4ED8] shrink-0">
+              <ShareNetwork size={19} weight="bold" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-[#0F172A]">
+                Integrasi 3-Arah (Google Colab - GitHub - Vercel)
+              </h2>
+              <p className="text-xs text-[#475569] mt-0.5">
+                Alur sinkronisasi otomatis dari notebook pemodelan ke repositori publik GitHub dan runtime dashboard Vercel.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <a
+              href={integrationLinks.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-md border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9] font-medium transition-colors"
+            >
+              <GitBranch size={14} className="text-[#1D4ED8]" aria-hidden="true" />
+              <span>GitHub Repo</span>
+              <ArrowSquareOut size={13} aria-hidden="true" />
+            </a>
+            <a
+              href={integrationLinks.project}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-md border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9] font-medium transition-colors"
+            >
+              <Kanban size={14} className="text-[#1D4ED8]" aria-hidden="true" />
+              <span>Project #4</span>
+              <ArrowSquareOut size={13} aria-hidden="true" />
+            </a>
+            <a
+              href={integrationLinks.colab}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-md border border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] font-medium transition-colors"
+            >
+              <Notebook size={14} aria-hidden="true" />
+              <span>Google Colab</span>
+              <ArrowSquareOut size={13} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="p-3 rounded-md border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="text-[#475569] mb-1">Mode Sinkronisasi Data</div>
+            <div className="flex items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono-num font-semibold ${
+                  isLiveSync
+                    ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
+                    : 'bg-white text-[#0F172A] border-[#CBD5E1]'
+                }`}
+              >
+                {sync?.mode || 'static-bundle'}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-3 rounded-md border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="text-[#475569] mb-1">Commit Data Aktif (GitHub)</div>
+            <div className="font-mono-num font-semibold text-[#0F172A]">
+              {sync?.commitSha ? sync.commitSha : 'Bundel statis tersemat'}
+            </div>
+            {sync?.commitMessage && (
+              <div className="text-[11px] text-[#475569] truncate mt-0.5" title={sync.commitMessage}>
+                {sync.commitMessage}
+              </div>
+            )}
+          </div>
+
+          <div className="p-3 rounded-md border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="text-[#475569] mb-1">Status Model CRISP-DM</div>
+            <div className="flex items-center gap-1.5">
+              {isModelReady ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] font-semibold">
+                  <CheckCircle size={12} weight="fill" aria-hidden="true" />
+                  ready ({crispDmModel?.model_name || 'Model aktif'})
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] font-semibold">
+                  <Clock size={12} weight="fill" aria-hidden="true" />
+                  pending (menunggu outputs/)
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Trayek Attribution & Aggregate Fleet Context */}
+      <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 sm:p-5 space-y-3">
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#065F46] shrink-0">
+            <Path size={19} weight="bold" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-[#0F172A]">
+              Atribusi Jalur Trayek &amp; Konteks Agregat Armada
+            </h2>
+            <p className="text-xs text-[#475569] mt-0.5">
+              Keterbukaan sumber geometri koridor angkutan umum serta batasan publikasi jumlah armada per koridor.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div className="p-3.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+            <h3 className="font-semibold text-[#0F172A]">Sumber Geometri Jalur Trayek</h3>
+            <p className="text-[#475569] leading-relaxed">
+              Geometri rute koridor bersumber dari repositori publik <span className="font-mono-num text-[#0F172A]">DoubleA4/busmapsby</span> (Suroboyo Bus dan WiraWiri Suroboyo) serta <span className="font-mono-num text-[#0F172A]">famasya/jatim-bus-tracker</span> (Trans Jatim Koridor 1).
+            </p>
+            {serviceCounts && (
+              <div className="flex flex-wrap gap-1.5 pt-1 font-mono-num">
+                {Object.entries(serviceCounts).map(([svc, count]) => (
+                  <span
+                    key={svc}
+                    className="px-2 py-0.5 rounded bg-white border border-[#E2E8F0] text-[11px] text-[#0F172A]"
+                  >
+                    {svc}: {formatInt(count)} koridor
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="p-3.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+            <h3 className="font-semibold text-[#0F172A]">Konteks Agregat Armada &amp; Batasan Open API</h3>
+            <p className="text-[#475569] leading-relaxed">
+              Secara agregat publikasi resmi, armada Dishub Surabaya mencakup sekitar 80 unit bus trunk (Suroboyo Bus) dan 107 unit pengumpan (WiraWiri Suroboyo), sedangkan Trans Jatim mengoperasikan sekitar 14 unit operasional ditambah 1 unit cadangan (14+1) per koridor. Jumlah armada aktif per koridor tidak tersedia di Open API publik sehingga tidak dijadikan bobot perhitungan indeks tingkat kecamatan.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Methodological Caveats */}
       <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 sm:p-5">
         <div className="flex items-start gap-3 mb-4">
