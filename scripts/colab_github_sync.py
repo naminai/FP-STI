@@ -23,6 +23,7 @@ DEFAULT_OWNER = "naminai"
 DEFAULT_REPO = "FP-STI"
 DEFAULT_BRANCH = "main"
 DEFAULT_VERCEL_URL = "https://fp-sti.vercel.app"
+DEFAULT_BACKUP_VERCEL_URL = "https://dashboard-sti.vercel.app"
 
 TOKEN_PATTERNS = (
     re.compile(r"ghp_[A-Za-z0-9_]*"),
@@ -346,12 +347,24 @@ def push_file_to_github(
     raise RuntimeError(f"Failed to push {repo_path} after conflict retry.")
 
 
-def verify_vercel_sync(
-    vercel_url: str = DEFAULT_VERCEL_URL,
+def _sha_matches(commit_sha: Any, full_sha: Any, expected_sha: str) -> bool:
+    exp = str(expected_sha).strip()
+    if not exp:
+        return False
+    for candidate in (commit_sha, full_sha):
+        if not candidate:
+            continue
+        cand = str(candidate).strip()
+        if cand == exp or cand.startswith(exp) or exp.startswith(cand):
+            return True
+    return False
+
+
+def _query_vercel_target(
+    vercel_url: str,
     expected_sha: str | None = None,
     timeout: int = 20,
-) -> dict[str, Any]:
-    """Query the live Vercel /api/transit-data?meta=1 endpoint and report sync status."""
+) -> tuple[dict[str, Any], dict[str, Any]]:
     base = vercel_url.rstrip("/")
     url = f"{base}/api/transit-data?meta=1"
     req = urllib.request.Request(url, headers={"User-Agent": "FP-STI-Colab-Sync/1.0"})
@@ -361,18 +374,93 @@ def verify_vercel_sync(
     sync_meta = payload.get("sync") if isinstance(payload.get("sync"), dict) else {}
     mode = sync_meta.get("mode") if "mode" in sync_meta else payload.get("mode")
     commit_sha = sync_meta.get("commitSha") if "commitSha" in sync_meta else payload.get("commitSha")
-    sha_match: bool | None = None
-    if expected_sha:
-        sha_match = bool(commit_sha) and (
-            str(commit_sha) == str(expected_sha)
-            or str(commit_sha).startswith(str(expected_sha))
-            or str(expected_sha).startswith(str(commit_sha))
-        )
-        status_label = "MATCH" if sha_match else f"MISMATCH (expected {expected_sha})"
-    else:
-        status_label = "UNCHECKED"
+    full_sha = sync_meta.get("fullSha") if "fullSha" in sync_meta else payload.get("fullSha")
+    sha_match: bool | None = _sha_matches(commit_sha, full_sha, expected_sha) if expected_sha else None
+    status_label = (
+        ("MATCH" if sha_match else f"MISMATCH (expected {expected_sha})")
+        if expected_sha
+        else "UNCHECKED"
+    )
+    summary = {
+        "url": base,
+        "ok": True,
+        "mode": mode,
+        "commitSha": commit_sha,
+        "fullSha": full_sha,
+        "matched": sha_match,
+        "status": status_label,
+        "sync": sync_meta,
+    }
+    return payload, summary
 
-    print(f"Vercel sync: mode={mode} | commitSha={commit_sha} | status={status_label}")
-    if sha_match is not None:
-        payload["sha_match"] = sha_match
-    return payload
+
+def verify_vercel_sync(
+    vercel_url: str = DEFAULT_VERCEL_URL,
+    expected_sha: str | None = None,
+    backup_vercel_url: str | None = DEFAULT_BACKUP_VERCEL_URL,
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Query live Vercel /api/transit-data?meta=1 endpoints and report sync status."""
+    primary_payload, primary_summary = _query_vercel_target(
+        vercel_url=vercel_url,
+        expected_sha=expected_sha,
+        timeout=timeout,
+    )
+
+    backup_clean = backup_vercel_url.strip().rstrip("/") if isinstance(backup_vercel_url, str) else ""
+    check_backup = bool(backup_clean) and backup_clean != primary_summary["url"]
+
+    if not check_backup:
+        print(
+            f"Vercel sync: mode={primary_summary['mode']} | "
+            f"commitSha={primary_summary['commitSha']} | status={primary_summary['status']}"
+        )
+        result = dict(primary_payload)
+        result["mode"] = primary_summary["mode"]
+        result["commitSha"] = primary_summary["commitSha"]
+        result["matched"] = primary_summary["matched"]
+        result["primary"] = primary_summary
+        result["backup"] = None
+        if primary_summary["matched"] is not None:
+            result["sha_match"] = primary_summary["matched"]
+        return result
+
+    print(
+        f"Vercel sync [primary] ({primary_summary['url']}): "
+        f"mode={primary_summary['mode']} | commitSha={primary_summary['commitSha']} | "
+        f"status={primary_summary['status']}"
+    )
+
+    try:
+        _, backup_summary = _query_vercel_target(
+            vercel_url=backup_clean,
+            expected_sha=expected_sha,
+            timeout=timeout,
+        )
+        print(
+            f"Vercel sync [backup]  ({backup_summary['url']}): "
+            f"mode={backup_summary['mode']} | commitSha={backup_summary['commitSha']} | "
+            f"status={backup_summary['status']}"
+        )
+    except Exception as exc:
+        backup_summary = {
+            "url": backup_clean,
+            "ok": False,
+            "mode": None,
+            "commitSha": None,
+            "fullSha": None,
+            "matched": False if expected_sha else None,
+            "status": f"ERROR ({exc})",
+            "error": str(exc),
+        }
+        print(f"Vercel sync [backup]  ({backup_clean}): ERROR ({exc})")
+
+    result = dict(primary_payload)
+    result["mode"] = primary_summary["mode"]
+    result["commitSha"] = primary_summary["commitSha"]
+    result["matched"] = primary_summary["matched"]
+    result["primary"] = primary_summary
+    result["backup"] = backup_summary
+    if primary_summary["matched"] is not None:
+        result["sha_match"] = primary_summary["matched"]
+    return result

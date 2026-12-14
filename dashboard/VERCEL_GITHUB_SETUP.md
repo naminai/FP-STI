@@ -1,6 +1,15 @@
 # Panduan Deploy Vercel & Integrasi 3-Arah (`naminai/FP-STI`)
 
-Dashboard ini terhubung dalam alur integrasi 3-arah (**Google Colab -> GitHub -> Vercel**) sehingga perubahan data olahan maupun hasil pemodelan CRISP-DM pada repositori publik `naminai/FP-STI` otomatis tersinkronisasi ke web Vercel ([https://fp-sti.vercel.app](https://fp-sti.vercel.app)).
+Dashboard ini terhubung dalam alur integrasi 3-arah (**Google Colab -> GitHub -> Vercel**) dengan arsitektur dual-Vercel sehingga perubahan data olahan maupun hasil pemodelan CRISP-DM pada repositori publik `naminai/FP-STI` otomatis tersinkronisasi ke kedua endpoint web:
+- **Dashboard Utama (Zufar):** [https://fp-sti.vercel.app](https://fp-sti.vercel.app)
+- **Dashboard Backup (Donny / Team `STI-BERANI`):** [https://dashboard-sti.vercel.app](https://dashboard-sti.vercel.app)
+
+---
+
+## Arsitektur Dual-Vercel
+
+1. **Endpoint Utama (`https://fp-sti.vercel.app`)**: Project Vercel utama milik Zufar yang melayani runtime dashboard dan endpoint serverless `/api/transit-data`.
+2. **Endpoint Backup (`https://dashboard-sti.vercel.app`)**: Mirror produksi aktif milik Donny pada Vercel team `STI-BERANI`. Project ini terhubung langsung melalui **Vercel GitHub App** ke repositori `naminai/FP-STI` dengan **Root Directory** `dashboard/`, sehingga setiap `git push` ke branch `main` langsung memicu auto-deploy tanpa memerlukan secret deploy hook tambahan. Kedua deployment sama-sama menjalankan `/api/transit-data` untuk mengambil data terbaru dari `naminai/FP-STI`.
 
 ---
 

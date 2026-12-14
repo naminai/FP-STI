@@ -17,8 +17,11 @@ Proyek ini disusun untuk memetakan potensi kebutuhan perjalanan, meninjau keters
 | **Repositori GitHub** | https://github.com/naminai/FP-STI | Aktif |
 | **GitHub Project Board** | https://github.com/users/naminai/projects/4 | Aktif |
 | **Daftar Task (Issues)** | https://github.com/naminai/FP-STI/issues | Aktif |
-| **Dashboard Web (Vercel)** | https://fp-sti.vercel.app | Aktif |
+| **Dashboard Web (Vercel - Utama)** | https://fp-sti.vercel.app | Aktif |
+| **Dashboard Web (Vercel - Backup)** | https://dashboard-sti.vercel.app | Aktif (Auto-deploy Git) |
 | **Google Colab** | [Google Colab Notebook](https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing) | Aktif |
+
+Catatan: `dashboard-sti.vercel.app` adalah mirror backup milik Donny yang di-deploy otomatis langsung dari direktori `dashboard/` pada repositori `naminai/FP-STI`.
 
 ## Anggota Kelompok
 
@@ -50,8 +53,10 @@ flowchart LR
   C["Google Colab (notebooks/)"] -->|"1. Tarik data publik via colab_github_sync.py"| G["GitHub naminai/FP-STI (data/processed/)"]
   C -->|"2. Push hasil CRISP-DM (outputs/)"| G
   G -->|"3. Event CI: merge_colab_outputs.py & validate_no_fake_data.py"| A["GitHub Actions (sync-dashboard-data.yml)"]
-  A -->|"4. Sinkronkan dashboard/public/data/ & build"| V["Vercel Web (fp-sti.vercel.app)"]
+  A -->|"4. Sinkronkan dashboard/public/data/ & build"| V["Vercel Utama (fp-sti.vercel.app)"]
+  A -->|"4b. Auto-deploy Git (dashboard/)"| VB["Vercel Backup (dashboard-sti.vercel.app)"]
   G -.->|"5. Live fetch /api/transit-data"| V
+  G -.->|"5b. Live fetch /api/transit-data"| VB
 ```
 
 - **Reproduksibilitas:** Repositori `naminai/FP-STI` bersifat publik sehingga Google Colab dapat menjalankan `Run All` dan menarik dataset olahan lewat `scripts/colab_github_sync.py` tanpa token. Panduan sel lengkap dan kontrak skema keluaran CRISP-DM tersedia pada [notebooks/COLAB_INTEGRATION_SNIPPET.md](notebooks/COLAB_INTEGRATION_SNIPPET.md), dan setiap pembaruan ke `main` diperiksa oleh `scripts/validate_no_fake_data.py` melalui `.github/workflows/sync-dashboard-data.yml`.

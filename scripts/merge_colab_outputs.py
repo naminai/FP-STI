@@ -44,6 +44,7 @@ INTEGRATION_LINKS = {
     "github_project": "https://github.com/users/naminai/projects/4",
     "google_colab": GOOGLE_COLAB_URL,
     "vercel_dashboard": "https://fp-sti.vercel.app",
+    "vercel_dashboard_backup": "https://dashboard-sti.vercel.app",
 }
 
 COLAB_MERGE_FIELDS = (

@@ -10,6 +10,7 @@ const INTEGRATION_LINKS = {
   project: 'https://github.com/users/naminai/projects/4',
   colab: 'https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing',
   dashboard: 'https://fp-sti.vercel.app',
+  dashboardBackup: 'https://dashboard-sti.vercel.app',
 };
 
 function buildHeaders(token) {

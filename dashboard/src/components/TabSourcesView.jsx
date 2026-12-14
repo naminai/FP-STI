@@ -5,6 +5,7 @@ import {
   Clock,
   Database,
   GitBranch,
+  Globe,
   Kanban,
   Notebook,
   Path,
@@ -18,6 +19,8 @@ const DEFAULT_INTEGRATION_LINKS = {
   repo: 'https://github.com/naminai/FP-STI',
   project: 'https://github.com/users/naminai/projects/4',
   colab: 'https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing',
+  dashboard: 'https://fp-sti.vercel.app',
+  dashboardBackup: 'https://dashboard-sti.vercel.app',
 };
 
 export function TabSourcesView({ metadata, kecamatan, sync, crispDmModel }) {
@@ -36,6 +39,14 @@ export function TabSourcesView({ metadata, kecamatan, sync, crispDmModel }) {
       sync?.links?.colab ||
       metadata?.integration_links?.google_colab ||
       DEFAULT_INTEGRATION_LINKS.colab,
+    dashboard:
+      sync?.links?.dashboard ||
+      metadata?.integration_links?.vercel_dashboard ||
+      DEFAULT_INTEGRATION_LINKS.dashboard,
+    dashboardBackup:
+      sync?.links?.dashboardBackup ||
+      metadata?.integration_links?.vercel_dashboard_backup ||
+      DEFAULT_INTEGRATION_LINKS.dashboardBackup,
   };
   const isLiveSync = sync?.mode === 'github-live';
   const isModelReady = crispDmModel?.status === 'ready';
@@ -169,6 +180,52 @@ export function TabSourcesView({ metadata, kecamatan, sync, crispDmModel }) {
               )}
             </div>
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <a
+            href={integrationLinks.dashboard}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-3 min-h-[44px] p-3 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] hover:border-[#CBD5E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] transition-colors"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-md bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#1D4ED8] shrink-0">
+                <Globe size={16} weight="bold" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <div className="font-semibold text-[#0F172A] truncate">
+                  Dashboard Utama (fp-sti.vercel.app)
+                </div>
+                <div className="text-[11px] text-[#475569] truncate">
+                  Endpoint utama Vercel (Zufar), sinkronisasi /api/transit-data
+                </div>
+              </div>
+            </div>
+            <ArrowSquareOut size={15} className="text-[#475569] shrink-0" aria-hidden="true" />
+          </a>
+
+          <a
+            href={integrationLinks.dashboardBackup}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-3 min-h-[44px] p-3 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] hover:border-[#CBD5E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] transition-colors"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#065F46] shrink-0">
+                <Globe size={16} weight="bold" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <div className="font-semibold text-[#0F172A] truncate">
+                  Dashboard Backup (dashboard-sti.vercel.app)
+                </div>
+                <div className="text-[11px] text-[#475569] truncate">
+                  Mirror aktif Vercel (Donny / STI-BERANI), auto-deploy branch main
+                </div>
+              </div>
+            </div>
+            <ArrowSquareOut size={15} className="text-[#475569] shrink-0" aria-hidden="true" />
+          </a>
         </div>
       </section>
 

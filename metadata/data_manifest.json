@@ -1,7 +1,7 @@
 {
   "project_title": "Surabaya Metropolitan Public Transport Intelligence",
-  "generated_at_utc": "2026-12-14T12:45:13Z",
-  "generated_at_wib": "2026-12-14T19:45:13+07:00",
+  "generated_at_utc": "2026-12-14T21:38:19Z",
+  "generated_at_wib": "2026-12-15T04:38:19+07:00",
   "file_count": 30,
   "files": [
     {
@@ -184,9 +184,9 @@
       "relative_path": "data/processed/dashboard_data.json",
       "category": "processed",
       "format": "JSON",
-      "byte_size": 176944,
+      "byte_size": 177014,
       "row_or_feature_count": 67,
-      "sha256_checksum": "0445e0eb60594ef3b3a1d6c2a5772e8d3338e33e06f31c35d4c172176685cbe8"
+      "sha256_checksum": "2801cf4f3ed186dbaf34de7fe7f9a46d05d39e4f6a6f381626802f4021c4c3ed"
     },
     {
       "relative_path": "data/processed/master_dataset.csv",

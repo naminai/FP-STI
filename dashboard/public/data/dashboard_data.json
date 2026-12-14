@@ -5,8 +5,8 @@
     "total_kecamatan": 67,
     "crs_storage": "EPSG:4326",
     "crs_metric_calculation": "EPSG:32749",
-    "generated_at_utc": "2026-12-14T12:45:13Z",
-    "generated_at_wib": "2026-12-14T19:45:13+07:00",
+    "generated_at_utc": "2026-12-14T21:38:19Z",
+    "generated_at_wib": "2026-12-15T04:38:19+07:00",
     "deduplication_summary": {
       "education_osm": {
         "raw": 6091,
@@ -335,7 +335,8 @@
       "github_repo": "https://github.com/naminai/FP-STI",
       "github_project": "https://github.com/users/naminai/projects/4",
       "google_colab": "https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing",
-      "vercel_dashboard": "https://fp-sti.vercel.app"
+      "vercel_dashboard": "https://fp-sti.vercel.app",
+      "vercel_dashboard_backup": "https://dashboard-sti.vercel.app"
     }
   },
   "kpis": {

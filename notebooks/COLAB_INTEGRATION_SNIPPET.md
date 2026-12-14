@@ -15,7 +15,8 @@ Analisis pemetaan potensi kebutuhan perjalanan, ketersediaan infrastruktur angku
 
 - **Repositori GitHub:** [https://github.com/naminai/FP-STI](https://github.com/naminai/FP-STI)
 - **GitHub Project Board:** [https://github.com/users/naminai/projects/4](https://github.com/users/naminai/projects/4)
-- **Dashboard Web (Vercel):** [https://fp-sti.vercel.app](https://fp-sti.vercel.app)
+- **Dashboard Web (Vercel - Utama):** [https://fp-sti.vercel.app](https://fp-sti.vercel.app)
+- **Dashboard Web (Vercel - Backup):** [https://dashboard-sti.vercel.app](https://dashboard-sti.vercel.app)
 
 **Tim Penyusun:**
 - **Donny** - Project Management & Dashboard Developer
@@ -233,12 +234,13 @@ Setelah terunduh ke komputer:
 ## 5. Cell Verifikasi Sinkronisasi Vercel & Simpan Notebook ke GitHub
 
 ### A. Verifikasi Sinkronisasi Dashboard Vercel (`verify_vercel_sync()`)
-Setelah berkas `outputs/` masuk ke branch `main`, GitHub Actions akan menjalankan `merge_colab_outputs.py`, `validate_no_fake_data.py`, memperbarui `data/processed/` serta `dashboard/public/data/`, dan membangun ulang dashboard. Jalankan sel ini setelah sekitar 1-2 menit untuk memastikan API dashboard web membaca commit terbaru:
+Setelah berkas `outputs/` masuk ke branch `main`, GitHub Actions akan menjalankan `merge_colab_outputs.py`, `validate_no_fake_data.py`, memperbarui `data/processed/` serta `dashboard/public/data/`, dan membangun ulang dashboard. Jalankan sel ini setelah sekitar 1-2 menit untuk memastikan API dashboard utama (`https://fp-sti.vercel.app`) dan mirror backup (`https://dashboard-sti.vercel.app`) membaca commit terbaru:
 
 ```python
 verify_vercel_sync(
     vercel_url="https://fp-sti.vercel.app",
     expected_sha=last_commit_sha,
+    backup_vercel_url="https://dashboard-sti.vercel.app",
 )
 ```
 
