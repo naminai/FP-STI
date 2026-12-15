@@ -1,8 +1,15 @@
-const FILES = {
+const LEGACY_FILES = {
   dashboard_data: 'data/processed/dashboard_data.json',
   boundaries: 'data/processed/administrative_boundaries.geojson',
   stops: 'data/processed/transport_stops.geojson',
   routes: 'data/processed/transport_routes.geojson',
+};
+
+const SPTI_FILES = {
+  spti_data: 'data/processed/spti_dashboard_data.json',
+  boundaries: 'data/processed/surabaya_boundaries.geojson',
+  stops_assets: 'data/processed/surabaya_stops_assets.geojson',
+  routes: 'data/processed/surabaya_routes.geojson',
 };
 
 const INTEGRATION_LINKS = {
@@ -76,9 +83,11 @@ export default async function handler(req, res) {
 
   const owner = process.env.GITHUB_OWNER || 'naminai';
   const repo = process.env.GITHUB_REPO || 'FP-STI';
-  const branch = process.env.GITHUB_BRANCH || 'main';
+  const branch =
+    process.env.VERCEL_GIT_COMMIT_REF || process.env.GITHUB_BRANCH || 'main';
   const token = process.env.GITHUB_TOKEN || '';
   const metaOnly = req.query?.meta === '1' || req.query?.meta === 'true';
+  const isSpti = String(req.query?.mode || '').toLowerCase() === 'spti';
 
   try {
     const commitMeta = await fetchLatestDataCommit(owner, repo, branch, token);
@@ -88,8 +97,10 @@ export default async function handler(req, res) {
       res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
       return res.status(200).json({
         fallbackRequired: false,
+        datasetMode: isSpti ? 'spti' : 'legacy',
         sync: {
           mode: 'github-live',
+          datasetMode: isSpti ? 'spti' : 'legacy',
           owner,
           repo,
           branch,
@@ -100,11 +111,40 @@ export default async function handler(req, res) {
       });
     }
 
+    if (isSpti) {
+      const [spti, boundaries, stopsAssets, routes] = await Promise.all([
+        fetchRepoJsonFile(owner, repo, ref, SPTI_FILES.spti_data, token),
+        fetchRepoJsonFile(owner, repo, ref, SPTI_FILES.boundaries, token),
+        fetchRepoJsonFile(owner, repo, ref, SPTI_FILES.stops_assets, token),
+        fetchRepoJsonFile(owner, repo, ref, SPTI_FILES.routes, token).catch(() => null),
+      ]);
+
+      res.setHeader('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=60');
+      return res.status(200).json({
+        fallbackRequired: false,
+        datasetMode: 'spti',
+        spti,
+        boundaries,
+        stopsAssets,
+        routes,
+        sync: {
+          mode: 'github-live',
+          datasetMode: 'spti',
+          owner,
+          repo,
+          branch,
+          ...commitMeta,
+          links: INTEGRATION_LINKS,
+          syncedAt: new Date().toISOString(),
+        },
+      });
+    }
+
     const [data, boundaries, stops, routes] = await Promise.all([
-      fetchRepoJsonFile(owner, repo, ref, FILES.dashboard_data, token),
-      fetchRepoJsonFile(owner, repo, ref, FILES.boundaries, token),
-      fetchRepoJsonFile(owner, repo, ref, FILES.stops, token),
-      fetchRepoJsonFile(owner, repo, ref, FILES.routes, token).catch(() => null),
+      fetchRepoJsonFile(owner, repo, ref, LEGACY_FILES.dashboard_data, token),
+      fetchRepoJsonFile(owner, repo, ref, LEGACY_FILES.boundaries, token),
+      fetchRepoJsonFile(owner, repo, ref, LEGACY_FILES.stops, token),
+      fetchRepoJsonFile(owner, repo, ref, LEGACY_FILES.routes, token).catch(() => null),
     ]);
 
     res.setHeader('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=60');
@@ -129,9 +169,11 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
       fallbackRequired: true,
+      datasetMode: isSpti ? 'spti' : 'legacy',
       reason: err?.message || 'GitHub live sync unavailable',
       sync: {
         mode: 'static-bundle',
+        datasetMode: isSpti ? 'spti' : 'legacy',
         owner,
         repo,
         branch,
