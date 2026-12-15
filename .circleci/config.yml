@@ -1,0 +1,95 @@
+version: 2.1
+
+jobs:
+  rebuild-and-sync-data:
+    docker:
+      - image: cimg/python:3.11
+    resource_class: medium
+    steps:
+      - checkout
+
+      - run:
+          name: Check if data or scripts changed
+          command: |
+            if [ "${CIRCLE_BRANCH}" != "main" ]; then
+              echo "Skipping non-main branch: ${CIRCLE_BRANCH}"
+              circleci-agent step halt
+            fi
+            CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "data/")
+            echo "Changed files in latest commit:"
+            echo "${CHANGED}"
+            if ! echo "${CHANGED}" | grep -Eq '^(data/|scripts/|\.circleci/)'; then
+              echo "No data or script changes detected. Skipping dataset rebuild."
+              circleci-agent step halt
+            fi
+
+      - restore_cache:
+          keys:
+            - spti-venv-py311-v1-{{ checksum ".circleci/config.yml" }}
+            - spti-venv-py311-v1-
+
+      - run:
+          name: Install Python data pipeline dependencies
+          command: |
+            if [ ! -d ~/.spti-venv ]; then
+              python -m venv ~/.spti-venv
+            fi
+            . ~/.spti-venv/bin/activate
+            python -m pip install --upgrade pip
+            pip install pandas numpy geopandas shapely scikit-learn statsmodels
+
+      - save_cache:
+          key: spti-venv-py311-v1-{{ checksum ".circleci/config.yml" }}
+          paths:
+            - ~/.spti-venv
+
+      - run:
+          name: Rebuild SPTI processed dataset and dashboard public bundle
+          command: |
+            . ~/.spti-venv/bin/activate
+            python scripts/build_spti_dataset.py
+
+      - run:
+          name: Validate data integrity and byte-for-byte parity
+          command: |
+            . ~/.spti-venv/bin/activate
+            python scripts/validate_spti_data.py
+
+      - run:
+          name: Auto-commit and push updated processed data to GitHub main
+          command: |
+            git add data/ dashboard/public/data/ docs/data_sources/ metadata/
+            if [ -z "$(git diff --cached --name-only)" ]; then
+              echo "No processed data diff to commit. Dataset already up to date."
+              exit 0
+            fi
+
+            if [ -z "${GITHUB_PUSH_TOKEN}" ]; then
+              echo "WARN: Build & validation PASSED, but GITHUB_PUSH_TOKEN is not set yet in CircleCI Project Settings -> Environment Variables."
+              echo "Add GITHUB_PUSH_TOKEN (GitHub PAT with Contents: Read and write on naminai/FP-STI) to enable automatic push."
+              exit 0
+            fi
+
+            git config user.name "SPTI Auto-Sync Bot"
+            git config user.email "spti-bot@users.noreply.github.com"
+            git commit -m "data(spti): auto-rebuild and sync processed dataset via CircleCI [ci skip]"
+            git remote set-url origin "https://x-access-token:${GITHUB_PUSH_TOKEN}@github.com/naminai/FP-STI.git"
+            git push origin HEAD:main
+
+      - run:
+          name: Trigger optional Vercel Deploy Hook
+          command: |
+            if [ -n "${VERCEL_DEPLOY_HOOK_URL}" ]; then
+              curl -fsS -X POST "${VERCEL_DEPLOY_HOOK_URL}"
+              echo "Triggered Vercel Deploy Hook."
+            else
+              echo "VERCEL_DEPLOY_HOOK_URL not set; Vercel live API (/api/transit-data?mode=spti) will auto-sync from GitHub main."
+            fi
+
+workflows:
+  spti-auto-data-sync:
+    jobs:
+      - rebuild-and-sync-data:
+          filters:
+            branches:
+              only: main
