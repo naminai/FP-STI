@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { DEFAULT_INTEGRATION_LINKS, resolveIntegrationLinks } from '../utils/integrationLinks.js';
 
 const POLL_INTERVAL_MS = 60000;
 const API_TIMEOUT_MS = 6000;
@@ -60,6 +61,7 @@ async function fetchStaticSptiBundle(signal) {
       mode: 'static-bundle',
       datasetMode: 'spti',
       commitSha: null,
+      links: DEFAULT_INTEGRATION_LINKS,
       syncedAt: new Date().toISOString(),
     },
   };
@@ -120,7 +122,12 @@ export function useSptiData() {
     boundaries: null,
     stopsAssets: null,
     routes: EMPTY_GEOJSON,
-    sync: { mode: 'static-bundle', datasetMode: 'spti', commitSha: null },
+    sync: {
+      mode: 'static-bundle',
+      datasetMode: 'spti',
+      commitSha: null,
+      links: DEFAULT_INTEGRATION_LINKS,
+    },
     error: null,
   });
 
@@ -174,7 +181,7 @@ export function useSptiData() {
           routes: bundleResult.routes,
           sync: {
             ...bundleResult.sync,
-            links: liveResult?.sync?.links || undefined,
+            links: resolveIntegrationLinks(liveResult?.sync),
             reason: liveResult?.reason || null,
           },
           error: null,

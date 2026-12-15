@@ -1,16 +1,21 @@
 import React from 'react';
 import {
+  ArrowSquareOut,
   Bus,
   CaretLeft,
   CaretRight,
   ChartBar,
+  GitBranch,
+  Kanban,
   MapTrifold,
+  Notebook,
   Package,
   SlidersHorizontal,
   TrendUp,
   UsersThree,
   X,
 } from '@phosphor-icons/react';
+import { resolveIntegrationLinks } from '../utils/integrationLinks.js';
 
 export const SPTI_NAV_SECTIONS = [
   {
@@ -35,7 +40,14 @@ function SidebarContent({
   mobileOpen,
   onCloseMobile,
   latestPeriod,
+  sync,
 }) {
+  const links = resolveIntegrationLinks(sync);
+  const externalLinks = [
+    { id: 'colab', label: 'Google Colab', href: links.colab, icon: Notebook },
+    { id: 'github', label: 'Repositori GitHub', href: links.repo, icon: GitBranch },
+    { id: 'project', label: 'Project Board', href: links.project, icon: Kanban },
+  ];
   return (
     <div className="flex flex-col h-full bg-[#172B46] text-white select-none">
       <div className="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
@@ -133,6 +145,40 @@ function SidebarContent({
             </ul>
           </div>
         ))}
+
+        <div className="pt-3 border-t border-white/10">
+          {!collapsed && (
+            <div className="px-2.5 mb-2 text-[10px] font-semibold tracking-wider uppercase text-slate-400">
+              EKOSISTEM DATA
+            </div>
+          )}
+          <ul className="space-y-1">
+            {externalLinks.map((ext) => {
+              const Icon = ext.icon;
+              return (
+                <li key={ext.id}>
+                  <a
+                    href={ext.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={collapsed ? ext.label : undefined}
+                    className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[12px] font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors min-h-[40px] ${
+                      collapsed ? 'justify-center' : 'justify-between'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <Icon size={17} weight="regular" className="shrink-0" aria-hidden="true" />
+                      {!collapsed && <span className="truncate">{ext.label}</span>}
+                    </span>
+                    {!collapsed && (
+                      <ArrowSquareOut size={13} weight="bold" className="shrink-0 text-slate-400" aria-hidden="true" />
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </nav>
 
       {!collapsed && (
@@ -158,6 +204,7 @@ export function SptiSidebar({
   mobileOpen,
   onCloseMobile,
   latestPeriod,
+  sync,
 }) {
   return (
     <>
@@ -174,6 +221,7 @@ export function SptiSidebar({
             onToggleCollapse={onToggleCollapse}
             mobileOpen={false}
             latestPeriod={latestPeriod}
+            sync={sync}
           />
         </div>
       </aside>
@@ -198,6 +246,7 @@ export function SptiSidebar({
               mobileOpen={true}
               onCloseMobile={onCloseMobile}
               latestPeriod={latestPeriod}
+              sync={sync}
             />
           </div>
         </div>

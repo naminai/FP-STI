@@ -1,12 +1,18 @@
 import React from 'react';
 import {
+  ArrowSquareOut,
   ArrowsClockwise,
+  CloudCheck,
   Funnel,
+  GitBranch,
+  HardDrive,
   Info,
   List,
+  Notebook,
   X,
 } from '@phosphor-icons/react';
 import { formatTimestampWib } from '../utils/sptiFormatters.js';
+import { getCommitUrl, resolveIntegrationLinks } from '../utils/integrationLinks.js';
 
 const YEAR_OPTIONS = [
   { value: 'Semua', label: 'Semua Tahun' },
@@ -57,7 +63,11 @@ export function SptiTopBar({
   onRefresh,
   isRefreshing,
   metadata,
+  sync,
 }) {
+  const links = resolveIntegrationLinks(sync);
+  const commitUrl = getCommitUrl(sync);
+  const isLiveGitHub = sync?.mode === 'github-live';
   const updateFilter = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
   };
@@ -113,6 +123,57 @@ export function SptiTopBar({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={commitUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={
+                isLiveGitHub
+                  ? `Data live dari GitHub ${sync.owner}/${sync.repo}@${sync.branch}${sync.commitSha ? ` (${sync.commitSha})` : ''}`
+                  : 'Sumber repositori GitHub FP-STI'
+              }
+              className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                isLiveGitHub
+                  ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0] hover:bg-[#D1FAE5]'
+                  : 'bg-[#F4F6F9] text-[#172B46] border-[#CBD5E1] hover:bg-[#E2E8F0]'
+              }`}
+            >
+              {isLiveGitHub ? (
+                <CloudCheck size={14} weight="bold" className="shrink-0" aria-hidden="true" />
+              ) : (
+                <HardDrive size={14} weight="regular" className="shrink-0" aria-hidden="true" />
+              )}
+              <span className="tabular-nums">
+                {isLiveGitHub
+                  ? `GitHub Live${sync?.commitSha ? ` (${sync.commitSha})` : ''}`
+                  : 'GitHub Data'}
+              </span>
+            </a>
+
+            <a
+              href={links.colab}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Buka analisis CRISP-DM di Google Colab"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] transition-colors"
+            >
+              <Notebook size={14} weight="bold" className="shrink-0" aria-hidden="true" />
+              <span>Google Colab</span>
+              <ArrowSquareOut size={12} weight="bold" className="shrink-0" aria-hidden="true" />
+            </a>
+
+            <a
+              href={links.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Buka repositori sumber GitHub naminai/FP-STI"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-semibold text-[#172B46] hover:bg-[#F4F6F9] transition-colors"
+            >
+              <GitBranch size={14} weight="bold" className="text-[#315B91] shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">GitHub</span>
+              <ArrowSquareOut size={12} weight="bold" className="shrink-0" aria-hidden="true" />
+            </a>
+
             <button
               type="button"
               onClick={onRefresh}

@@ -5,6 +5,7 @@ import { SptiSidebar } from './components/SptiSidebar.jsx';
 import { SptiTopBar } from './components/SptiTopBar.jsx';
 import ExecutiveOverviewPage from './components/pages/ExecutiveOverviewPage.jsx';
 import { formatTimestampWib } from './utils/sptiFormatters.js';
+import { resolveIntegrationLinks } from './utils/integrationLinks.js';
 
 const GeospatialPage = lazy(() => import('./components/pages/GeospatialPage.jsx'));
 const RidershipAnalyticsPage = lazy(() => import('./components/pages/RidershipAnalyticsPage.jsx'));
@@ -161,6 +162,7 @@ export default function App() {
   }
 
   const pageMeta = PAGE_META[activePage] || PAGE_META.overview;
+  const integrationLinks = resolveIntegrationLinks(sync);
   const sharedPageProps = {
     spti,
     boundaries,
@@ -183,6 +185,7 @@ export default function App() {
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         latestPeriod={spti.metadata?.ridership_latest_month}
+        sync={sync}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -196,6 +199,7 @@ export default function App() {
           onRefresh={refreshNow}
           isRefreshing={isRefreshing}
           metadata={spti.metadata}
+          sync={sync}
           onNavigatePage={handleNavigatePage}
         />
 
@@ -212,9 +216,27 @@ export default function App() {
         </main>
 
         <footer className="bg-white border-t border-[#E2E8F0] mt-6">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#475569]">
-            <div>
-              Surabaya Public Transport Intelligence | Kota Surabaya (31 Kecamatan) | Suroboyo Bus &amp; WiraWiri Suroboyo
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs text-[#475569]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>Surabaya Public Transport Intelligence (31 Kecamatan)</span>
+              <span aria-hidden="true">|</span>
+              <a
+                href={integrationLinks.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#172B46] hover:text-[#1D4ED8] underline underline-offset-2"
+              >
+                GitHub: naminai/FP-STI
+              </a>
+              <span aria-hidden="true">|</span>
+              <a
+                href={integrationLinks.colab}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#1D4ED8] hover:text-[#172B46] underline underline-offset-2"
+              >
+                Google Colab (CRISP-DM)
+              </a>
             </div>
             <div className="tabular-nums">
               {spti.metadata?.crs_storage || 'EPSG:4326'} /{' '}
