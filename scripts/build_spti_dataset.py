@@ -2113,9 +2113,9 @@ def main() -> None:
             "integration_links": {
                 "github_repo": "https://github.com/naminai/FP-STI",
                 "github_project": "https://github.com/users/naminai/projects/4",
-                "google_colab": "https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing",
-                "vercel_dashboard": "https://fp-sti.vercel.app",
-                "vercel_dashboard_backup": "https://dashboard-sti.vercel.app",
+                "google_colab": "https://colab.research.google.com/github/naminai/FP-STI/blob/main/notebooks/FP_STI_CRISP_DM.ipynb",
+                "vercel_dashboard": "https://dashboard-sti.vercel.app",
+                "vercel_dashboard_backup": "https://fp-sti.vercel.app",
             },
             "data_caveats": [
                 "Cakupan KPI dan agregasi spasial terbatas pada 31 kecamatan Kota Surabaya (populasi 3.003.860 jiwa, luas 334,50 km2); data Sidoarjo dan Gresik dikecualikan.",

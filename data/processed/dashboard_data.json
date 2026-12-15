@@ -5,8 +5,8 @@
     "total_kecamatan": 67,
     "crs_storage": "EPSG:4326",
     "crs_metric_calculation": "EPSG:32749",
-    "generated_at_utc": "2026-12-14T21:38:19Z",
-    "generated_at_wib": "2026-12-15T04:38:19+07:00",
+    "generated_at_utc": "2026-12-15T14:30:37Z",
+    "generated_at_wib": "2026-12-15T21:30:37+07:00",
     "deduplication_summary": {
       "education_osm": {
         "raw": 6091,
@@ -294,6 +294,10 @@
       "data/processed/administrative_boundaries.geojson": "7b9ea841352adff9117106b050f83d410558f588f5070a0ac6eee4d7ebde3c50",
       "data/processed/master_dataset.csv": "2b1ad92733d32b25cca409ecfe3895b8bc3492b26b581525e325270c507bd2f7",
       "data/processed/ridership_monthly.csv": "50888b008c4166df69e8c12f442c514f6c97aa1eb3b3647fc0046922b91fbcde",
+      "data/processed/spti_dashboard_data.json": "30fb870332816455ce017e7ecbc966e856808e0e219072a8629be814bb01f78b",
+      "data/processed/surabaya_boundaries.geojson": "ecf089fab648ae9fa33780f9a1879413beb54c5956c828a4f740fd527ca06510",
+      "data/processed/surabaya_routes.geojson": "7095b6deb896026540c21b5279eff55f5e8bfc9dc9a686169a771fefeb56313f",
+      "data/processed/surabaya_stops_assets.geojson": "9c4f2c1c32fc84c81f91da371013342918e76a41076bed1c404032267efba55c",
       "data/processed/transport_routes.geojson": "0c16e27372941ba3e22eca780065697fa4eb522c6bc4d7ae0d0bcbee841cddea",
       "data/processed/transport_stops.geojson": "ad2ea8cd665081aec395c0cfbfb9c91b1c9834fc1e2c20a6b59a75a17e27140b"
     },
@@ -334,9 +338,9 @@
     "integration_links": {
       "github_repo": "https://github.com/naminai/FP-STI",
       "github_project": "https://github.com/users/naminai/projects/4",
-      "google_colab": "https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing",
-      "vercel_dashboard": "https://fp-sti.vercel.app",
-      "vercel_dashboard_backup": "https://dashboard-sti.vercel.app"
+      "google_colab": "https://colab.research.google.com/github/naminai/FP-STI/blob/main/notebooks/FP_STI_CRISP_DM.ipynb",
+      "vercel_dashboard": "https://dashboard-sti.vercel.app",
+      "vercel_dashboard_backup": "https://fp-sti.vercel.app"
     }
   },
   "kpis": {
@@ -5334,7 +5338,7 @@
   ],
   "crisp_dm_model": {
     "status": "pending",
-    "notebook_url": "https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing",
+    "notebook_url": "https://colab.research.google.com/github/naminai/FP-STI/blob/main/notebooks/FP_STI_CRISP_DM.ipynb",
     "expected_files": [
       "outputs/model_results.csv",
       "outputs/regional_priority.csv",

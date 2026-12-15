@@ -15,9 +15,9 @@ const SPTI_FILES = {
 const INTEGRATION_LINKS = {
   repo: 'https://github.com/naminai/FP-STI',
   project: 'https://github.com/users/naminai/projects/4',
-  colab: 'https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing',
-  dashboard: 'https://fp-sti.vercel.app',
-  dashboardBackup: 'https://dashboard-sti.vercel.app',
+  colab: 'https://colab.research.google.com/github/naminai/FP-STI/blob/main/notebooks/FP_STI_CRISP_DM.ipynb',
+  dashboard: 'https://dashboard-sti.vercel.app',
+  dashboardBackup: 'https://fp-sti.vercel.app',
 };
 
 function buildHeaders(token) {

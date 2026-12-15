@@ -22,8 +22,8 @@ from typing import Any
 DEFAULT_OWNER = "naminai"
 DEFAULT_REPO = "FP-STI"
 DEFAULT_BRANCH = "main"
-DEFAULT_VERCEL_URL = "https://fp-sti.vercel.app"
-DEFAULT_BACKUP_VERCEL_URL = "https://dashboard-sti.vercel.app"
+DEFAULT_VERCEL_URL = "https://dashboard-sti.vercel.app"
+DEFAULT_BACKUP_VERCEL_URL = "https://fp-sti.vercel.app"
 
 TOKEN_PATTERNS = (
     re.compile(r"ghp_[A-Za-z0-9_]*"),

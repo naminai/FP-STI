@@ -1,8 +1,8 @@
 {
   "project_title": "Surabaya Metropolitan Public Transport Intelligence",
-  "generated_at_utc": "2026-12-14T21:38:19Z",
-  "generated_at_wib": "2026-12-15T04:38:19+07:00",
-  "file_count": 30,
+  "generated_at_utc": "2026-12-15T14:30:37Z",
+  "generated_at_wib": "2026-12-15T21:30:37+07:00",
+  "file_count": 34,
   "files": [
     {
       "relative_path": "data/raw/demand/bps_67_kecamatan_raw.csv",
@@ -184,9 +184,9 @@
       "relative_path": "data/processed/dashboard_data.json",
       "category": "processed",
       "format": "JSON",
-      "byte_size": 177014,
+      "byte_size": 177517,
       "row_or_feature_count": 67,
-      "sha256_checksum": "2801cf4f3ed186dbaf34de7fe7f9a46d05d39e4f6a6f381626802f4021c4c3ed"
+      "sha256_checksum": "b033573a3806c2a023af267014f199d8f415b9395cb78f290e50abf46afd3368"
     },
     {
       "relative_path": "data/processed/master_dataset.csv",
@@ -203,6 +203,38 @@
       "byte_size": 101170,
       "row_or_feature_count": 768,
       "sha256_checksum": "50888b008c4166df69e8c12f442c514f6c97aa1eb3b3647fc0046922b91fbcde"
+    },
+    {
+      "relative_path": "data/processed/spti_dashboard_data.json",
+      "category": "processed",
+      "format": "JSON",
+      "byte_size": 1294130,
+      "row_or_feature_count": 23,
+      "sha256_checksum": "30fb870332816455ce017e7ecbc966e856808e0e219072a8629be814bb01f78b"
+    },
+    {
+      "relative_path": "data/processed/surabaya_boundaries.geojson",
+      "category": "processed",
+      "format": "GEOJSON",
+      "byte_size": 84973,
+      "row_or_feature_count": 31,
+      "sha256_checksum": "ecf089fab648ae9fa33780f9a1879413beb54c5956c828a4f740fd527ca06510"
+    },
+    {
+      "relative_path": "data/processed/surabaya_routes.geojson",
+      "category": "processed",
+      "format": "GEOJSON",
+      "byte_size": 93755,
+      "row_or_feature_count": 18,
+      "sha256_checksum": "7095b6deb896026540c21b5279eff55f5e8bfc9dc9a686169a771fefeb56313f"
+    },
+    {
+      "relative_path": "data/processed/surabaya_stops_assets.geojson",
+      "category": "processed",
+      "format": "GEOJSON",
+      "byte_size": 602192,
+      "row_or_feature_count": 765,
+      "sha256_checksum": "9c4f2c1c32fc84c81f91da371013342918e76a41076bed1c404032267efba55c"
     },
     {
       "relative_path": "data/processed/transport_routes.geojson",

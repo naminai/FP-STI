@@ -5,6 +5,9 @@ on:
     branches:
       - main
     paths:
+      - 'data/assumptions/**'
+      - 'data/estimated/**'
+      - 'data/metadata/**'
       - 'data/processed/**'
       - 'outputs/**'
       - 'notebooks/**'
@@ -54,6 +57,11 @@ jobs:
           if [ -f data/processed/transport_routes.geojson ]; then
             cp -f data/processed/transport_routes.geojson dashboard/public/data/transport_routes.geojson
           fi
+          cp -f data/processed/spti_dashboard_data.json dashboard/public/data/spti_dashboard_data.json
+          cp -f data/processed/surabaya_*.geojson dashboard/public/data/
+
+      - name: Validate SPTI data integrity and public parity
+        run: python scripts/validate_spti_data.py
 
       - name: Commit synced processed data and public bundle if changed
         run: |
