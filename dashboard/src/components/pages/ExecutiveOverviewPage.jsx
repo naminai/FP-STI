@@ -16,11 +16,8 @@ import {
 } from 'recharts';
 import {
   CaretRight,
-  ChartBar,
-  CheckCircle,
   MapTrifold,
   SlidersHorizontal,
-  TrendUp,
 } from '@phosphor-icons/react';
 import { DataStatusBadge, SptiKpiCard } from '../SptiKpiCard.jsx';
 import {
@@ -36,7 +33,6 @@ import {
   computeGrowthRates,
   filterFinancialMonthly,
   filterOperationalMonthly,
-  generateDynamicInsights,
   getFilteredFleetItems,
   getFilteredRidershipSeries,
   resolveEffectiveService,
@@ -101,6 +97,58 @@ function CorridorTooltip({ active, payload }) {
             : 'N/A'}
         </span>
       </div>
+    </div>
+  );
+}
+
+function BudgetAnnualTooltip({ active, payload, label }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const row = payload[0]?.payload;
+  if (!row) return null;
+  return (
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-md text-xs max-w-[300px] space-y-1.5 tabular-nums">
+      <div className="font-bold text-[#172B46] border-b border-[#E2E8F0] pb-1">
+        Tahun Anggaran {label}
+      </div>
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-[#475569]">Alokasi Anggaran APBD</span>
+          <span className="font-semibold text-[#0F172A]">
+            {formatIdrCompact(row.allocated_budget_idr)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-[#475569]">Kebutuhan Ideal</span>
+          <span className="font-semibold text-[#C65353]">
+            {formatIdrCompact(row.ideal_budget_idr)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-[#475569]">Pemenuhan</span>
+          <span className="font-semibold text-[#315B91]">
+            {formatPct(row.fulfillment_pct, 2)}
+          </span>
+        </div>
+      </div>
+      {(row.active_fleet_year !== undefined || row.active_corridors_year !== undefined) && (
+        <div className="pt-1.5 border-t border-[#E2E8F0] space-y-1">
+          <div className="text-[11px] font-semibold text-[#172B46]">
+            Rasionalisasi Kebutuhan Ideal
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[#475569]">Armada Aktif Tahunan</span>
+            <span className="font-semibold text-[#0F172A]">
+              {formatInt(row.active_fleet_year)} unit
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[#475569]">Koridor Aktif Tahunan</span>
+            <span className="font-semibold text-[#0F172A]">
+              {formatInt(row.active_corridors_year)} koridor
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -280,11 +328,6 @@ export default function ExecutiveOverviewPage({
     return rows;
   }, [latestAgg, finRows, opRows, corridorsMeta.corridors_count]);
 
-  const insights = useMemo(
-    () => generateDynamicInsights(spti, filters, monthlyAgg, ridershipSeries),
-    [spti, filters, monthlyAgg, ridershipSeries]
-  );
-
   const latestYmLabel = latestRidership
     ? formatYearMonthLabel(latestRidership.year_month)
     : 'N/A';
@@ -296,16 +339,19 @@ export default function ExecutiveOverviewPage({
 
   const activeFleetSub = useMemo(() => {
     if (effectiveService === 'Suroboyo Bus') {
-      return `4 koridor R1/R2/R4/R5 (${formatInt(latestAgg?.total_fleet ?? 65)} terdaftar)`;
+      return '4 koridor R1/R2/R4/R5';
     }
     if (effectiveService === 'WiraWiri Suroboyo') {
-      return `13 koridor FD 02 s.d. FD 14`;
+      return '13 koridor FD 02 s.d. FD 14';
     }
     if (latestAgg && latestAgg.year_month !== '2026-11') {
-      return `Periode ${formatYearMonthLabel(latestAgg.year_month)} | ${formatInt(latestAgg.total_fleet)} terdaftar`;
+      return `Periode ${formatYearMonthLabel(latestAgg.year_month)}`;
     }
     return `${formatInt(corridorsMeta.suroboyo_bus_active || 40)} Suroboyo Bus · ${formatInt(corridorsMeta.wirawiri_active || 140)} WiraWiri`;
   }, [effectiveService, latestAgg, corridorsMeta]);
+
+  const firstIdealBudgetIdr = budgetAnnual[0]?.ideal_budget_idr ?? 120622222222;
+  const targetIdeal2027Idr = budgetSummary.ideal_2027_idr ?? 660000000000;
 
   return (
     <div className="space-y-6">
@@ -314,7 +360,7 @@ export default function ExecutiveOverviewPage({
           <SptiKpiCard
             label="Monthly Ridership (Boardings)"
             value={latestRidership ? formatInt(latestRidership.selected_passengers) : 'N/A'}
-            subValue={`Periode ${latestYmLabel} | ${ridershipSeries.length} bln observasi`}
+            subValue={`Periode ${latestYmLabel} | ${ridershipSeries.length} bulan`}
             deltaLabel={momPct !== null ? `MoM ${formatPct(momPct, 2, true)}` : undefined}
             deltaDirection={momPct > 0 ? 'up' : momPct < 0 ? 'down' : 'neutral'}
             accentColor="#315B91"
@@ -416,7 +462,7 @@ export default function ExecutiveOverviewPage({
             variant="compact"
             label="Rencana Anggaran 2027"
             value={formatIdrCompact(budgetSummary.plan_2027_idr, 1)}
-            subValue={`+${formatDec(budgetSummary.yoy_2027_pct, 1)}% | Ideal ${formatIdrCompact(budgetSummary.ideal_2027_idr, 0)}`}
+            subValue={`${formatIdrCompact(budgetSummary.monthly_2027_idr ?? Number(budgetSummary.plan_2027_idr || 378000000000) / 12)}/bulan`}
             accentColor="#D09B4E"
           />
         </div>
@@ -538,7 +584,7 @@ export default function ExecutiveOverviewPage({
                 Alokasi Anggaran vs Kebutuhan Ideal 2022-2027
               </h2>
               <p className="text-xs text-[#475569]">
-                Perbandingan alokasi APBD terhadap kebutuhan ideal progresif Rp380 M (2022) hingga Rp660 M (2027); pemenuhan 2027 sebesar {formatDec(budgetSummary.fulfillment_2027_pct || 57.27, 2)}%
+                Perbandingan alokasi APBD terhadap kebutuhan ideal rasionalisasi armada &amp; koridor ({formatIdrCompact(firstIdealBudgetIdr)} pada 2022 hingga {formatIdrCompact(targetIdeal2027Idr)} pada 2027); pemenuhan 2027 sebesar {formatDec(budgetSummary.fulfillment_2027_pct || 57.27, 2)}%
               </p>
             </div>
           </div>
@@ -555,7 +601,7 @@ export default function ExecutiveOverviewPage({
                   tick={{ fontSize: 11, fill: '#475569' }}
                   tickFormatter={(v) => `Rp${Math.round(v / 1e9)}M`}
                 />
-                <Tooltip content={<CustomTooltip mode="idr" />} />
+                <Tooltip content={<BudgetAnnualTooltip />} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
                 <Bar
                   dataKey="allocated_budget_idr"
@@ -602,7 +648,7 @@ export default function ExecutiveOverviewPage({
                 Fare Revenue vs Operating Cost (BBM &amp; Pemeliharaan)
               </h2>
               <p className="text-xs text-[#475569]">
-                Pendapatan tiket Rp5.000/pax dibandingkan biaya operasional BBM &amp; pemeliharaan ({(filters.scenario || 'base').toUpperCase()})
+                Pendapatan tiket Rp5.000/pax dibandingkan biaya operasional BBM &amp; pemeliharaan
               </p>
             </div>
           </div>
@@ -694,10 +740,10 @@ export default function ExecutiveOverviewPage({
           <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
               <h2 className="text-sm font-bold text-[#172B46]">
-                Struktur Biaya Subsidi (BBM vs Pemeliharaan)
+                Struktur Biaya Operasional (BBM vs Pemeliharaan)
               </h2>
               <p className="text-xs text-[#475569]">
-                Komposisi bulanan biaya operasional subsidi langsung 12 bulan terakhir ({latestAgg ? formatYearMonthLabel(latestAgg.year_month) : 'N/A'}: BBM {formatDec(latestCostSplit.fuelPct, 1)}% | Maint {formatDec(latestCostSplit.maintPct, 1)}%)
+                Komposisi bulanan biaya operasional BBM &amp; pemeliharaan 12 bulan terakhir ({latestAgg ? formatYearMonthLabel(latestAgg.year_month) : 'N/A'}: BBM {formatDec(latestCostSplit.fuelPct, 1)}% | Maint {formatDec(latestCostSplit.maintPct, 1)}%)
               </p>
             </div>
           </div>
@@ -797,7 +843,7 @@ export default function ExecutiveOverviewPage({
               <thead>
                 <tr className="border-b border-[#E2E8F0] text-[#475569] text-left">
                   <th className="py-2 pr-3 font-semibold">Layanan</th>
-                  <th className="py-2 px-2 text-right font-semibold">Aktif / Terdaftar</th>
+                  <th className="py-2 px-2 text-right font-semibold">Armada Aktif</th>
                   <th className="py-2 px-2 text-right font-semibold">Koridor</th>
                   <th className="py-2 px-2 text-right font-semibold">Trips</th>
                   <th className="py-2 px-2 text-right font-semibold">Pax/Trip</th>
@@ -818,7 +864,7 @@ export default function ExecutiveOverviewPage({
                   >
                     <td className="py-2.5 pr-3 font-semibold">{row.service_name}</td>
                     <td className="py-2.5 px-2 text-right">
-                      {formatInt(row.active_fleet)} / {formatInt(row.total_fleet)}
+                      {formatInt(row.active_fleet)} unit
                     </td>
                     <td className="py-2.5 px-2 text-right">{formatInt(row.corridors_active)}</td>
                     <td className="py-2.5 px-2 text-right">{formatInt(row.total_trips)}</td>
@@ -854,58 +900,6 @@ export default function ExecutiveOverviewPage({
               <CaretRight size={12} weight="bold" />
             </button>
           </div>
-        </div>
-      </section>
-
-      <section aria-label="Dynamic Management Insights" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-bold text-[#172B46]">
-              Dynamic Management Insights
-            </h2>
-            <p className="text-xs text-[#475569]">
-              Ringkasan manajerial terstruktur dari data terfilter aktif (Observation, Interpretation, Recommended Follow-up)
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {insights.map((ins) => (
-            <article key={ins.id} className="spti-card p-4 sm:p-5 space-y-3">
-              <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#315B91]">
-                  {ins.category}
-                </span>
-                <h3 className="text-sm font-bold text-[#172B46] mt-0.5">{ins.title}</h3>
-              </div>
-
-              <div className="space-y-2 text-xs leading-relaxed">
-                <div className="p-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
-                  <span className="font-semibold text-[#172B46] flex items-center gap-1 mb-0.5">
-                    <ChartBar size={13} weight="bold" className="text-[#315B91]" />
-                    Observation
-                  </span>
-                  <p className="text-[#0F172A]">{ins.observation}</p>
-                </div>
-
-                <div>
-                  <span className="font-semibold text-[#172B46] flex items-center gap-1 mb-0.5">
-                    <TrendUp size={13} weight="bold" className="text-[#15978C]" />
-                    Interpretation
-                  </span>
-                  <p className="text-[#475569]">{ins.interpretation}</p>
-                </div>
-
-                <div>
-                  <span className="font-semibold text-[#172B46] flex items-center gap-1 mb-0.5">
-                    <CheckCircle size={13} weight="bold" className="text-[#315B91]" />
-                    Recommended Follow-up
-                  </span>
-                  <p className="text-[#0F172A]">{ins.follow_up}</p>
-                </div>
-              </div>
-            </article>
-          ))}
         </div>
       </section>
     </div>

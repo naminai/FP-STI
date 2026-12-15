@@ -5,7 +5,9 @@ import {
   Compass,
   Crosshair,
   MagnifyingGlass,
+  MapPin,
   MapTrifold,
+  Path,
   Stack,
   X,
 } from '@phosphor-icons/react';
@@ -100,19 +102,19 @@ const ASSET_STOP_STYLE = {
   Terminal: {
     color: '#172B46',
     fillColor: '#172B46',
-    radius: 6.5,
-    shortLabel: 'Terminal',
+    radius: 7,
+    shortLabel: 'Terminal (Hub Utama)',
   },
   'Halte Standar Bershelter': {
     color: '#315B91',
     fillColor: '#315B91',
-    radius: 5,
+    radius: 4.8,
     shortLabel: 'Halte Standar Bershelter',
   },
   'Bus Stop Sederhana': {
     color: '#15978C',
     fillColor: '#15978C',
-    radius: 3.8,
+    radius: 3.6,
     shortLabel: 'Bus Stop Sederhana',
   },
 };
@@ -134,6 +136,19 @@ function escapeHtml(val) {
     .replace(/'/g, '&#39;');
 }
 
+function createTerminalDivIcon(isSelected = false) {
+  const bg = isSelected ? '#C65353' : '#172B46';
+  const ring = isSelected ? '0 0 0 3px rgba(198,83,83,0.28)' : '0 2px 6px rgba(15,23,42,0.35)';
+  return L.divIcon({
+    className: 'spti-terminal-hub-icon',
+    html: `<div style="width:24px;height:24px;border-radius:9999px;background:${bg};border:2.5px solid #FFFFFF;box-shadow:${ring};display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-family:'Inter',sans-serif;font-size:11px;font-weight:800;line-height:1;">T</div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+    popupAnchor: [0, -14],
+    tooltipAnchor: [12, 0],
+  });
+}
+
 export default function GeospatialPage({
   spti,
   boundaries,
@@ -150,14 +165,24 @@ export default function GeospatialPage({
   const [stopClassFilter, setStopClassFilter] = useState('Semua');
   const [showBufferOverlay, setShowBufferOverlay] = useState(false);
   const [bufferRadiusM, setBufferRadiusM] = useState(400);
+  const [showProposedRoutes, setShowProposedRoutes] = useState(true);
+  const [selectedTerminalId, setSelectedTerminalId] = useState(null);
+  const [selectedRecRank, setSelectedRecRank] = useState(null);
 
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const polygonLayerRef = useRef(null);
   const bufferLayerRef = useRef(null);
   const routesLayerRef = useRef(null);
+  const proposedRoutesLayerRef = useRef(null);
   const stopsLayerRef = useRef(null);
+  const terminalsLayerRef = useRef(null);
   const canvasRendererRef = useRef(null);
+
+  const terminalMarkersRef = useRef(new Map());
+  const proposedPolylinesRef = useRef(new Map());
+  const pendingTerminalOpenRef = useRef(null);
+  const pendingRecOpenRef = useRef(null);
 
   const districts = useMemo(
     () => (Array.isArray(spti?.surabaya_districts) ? spti.surabaya_districts : []),
@@ -215,6 +240,39 @@ export default function GeospatialPage({
     });
   }, [allRoutes, filters.service, routeServiceFilter]);
 
+  const terminalHubs = useMemo(() => {
+    const features = Array.isArray(stopsAssets?.features) ? stopsAssets.features : [];
+    return features
+      .filter((f) => {
+        const p = f.properties || {};
+        if (p.stop_type && p.stop_type !== 'bus_stop_site') return false;
+        return p.asset_class === 'Terminal';
+      })
+      .map((f) => {
+        const p = f.properties || {};
+        const coords = f.geometry?.coordinates || [];
+        return {
+          site_id: p.site_id || p.stop_name,
+          stop_name: p.stop_name || 'Terminal',
+          district: p.district || 'N/A',
+          bps_region_code: p.bps_region_code || '',
+          lat: Number(coords[1] ?? p.lat),
+          lon: Number(coords[0] ?? p.lon),
+          feature: f,
+        };
+      })
+      .filter((t) => Number.isFinite(t.lat) && Number.isFinite(t.lon))
+      .sort((a, b) => String(a.stop_name).localeCompare(String(b.stop_name), 'id'));
+  }, [stopsAssets]);
+
+  const routeRecommendations = useMemo(
+    () =>
+      Array.isArray(spti?.route_expansion_recommendations)
+        ? spti.route_expansion_recommendations.slice(0, 5)
+        : [],
+    [spti]
+  );
+
   const stopCounts = useMemo(() => {
     const counts = {
       terminal: 0,
@@ -264,7 +322,9 @@ export default function GeospatialPage({
     polygonLayerRef.current = L.layerGroup().addTo(map);
     bufferLayerRef.current = L.layerGroup().addTo(map);
     routesLayerRef.current = L.layerGroup().addTo(map);
+    proposedRoutesLayerRef.current = L.layerGroup().addTo(map);
     stopsLayerRef.current = L.layerGroup().addTo(map);
+    terminalsLayerRef.current = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
 
     if (boundaries?.features?.length) {
@@ -281,8 +341,12 @@ export default function GeospatialPage({
       polygonLayerRef.current = null;
       bufferLayerRef.current = null;
       routesLayerRef.current = null;
+      proposedRoutesLayerRef.current = null;
       stopsLayerRef.current = null;
+      terminalsLayerRef.current = null;
       canvasRendererRef.current = null;
+      terminalMarkersRef.current.clear();
+      proposedPolylinesRef.current.clear();
     };
   }, []);
 
@@ -375,8 +439,18 @@ export default function GeospatialPage({
         },
         onEachFeature: (feature, rLayer) => {
           const p = feature.properties || {};
+          const unitsText =
+            p.active_units !== undefined && p.active_units !== null
+              ? `${formatInt(p.active_units)} unit`
+              : 'N/A';
+          const descHtml = p.route_description
+            ? `<p style="font-size:11.5px;color:#334155;line-height:1.45;margin:6px 0 8px 0;padding:6px 8px;border-radius:6px;background:#F8FAFC;border:1px solid #E2E8F0;">${escapeHtml(
+                p.route_description
+              )}</p>`
+            : '';
+
           rLayer.bindPopup(
-            `<div style="min-width:210px;font-family:'Inter',sans-serif;">
+            `<div style="min-width:240px;max-width:300px;font-family:'Inter',sans-serif;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
                 <span style="padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:${escapeHtml(
                   p.color || '#315B91'
@@ -388,10 +462,12 @@ export default function GeospatialPage({
               <div style="font-size:13px;font-weight:700;color:#172B46;margin-bottom:4px;">${escapeHtml(
                 p.route_name || ''
               )}</div>
-              <div style="font-size:12px;color:#475569;">
+              ${descHtml}
+              <div style="font-size:12px;color:#475569;line-height:1.5;">
                 <div>Panjang: <strong style="color:#0F172A;">${formatDec(p.length_km, 2)} km</strong></div>
-                <div>Jam Operasional: ${escapeHtml(p.operating_hours || 'N/A')}</div>
-                <div>Kecamatan: ${escapeHtml(p.districts_crossed || 'N/A')}</div>
+                <div>Jam Operasional: <strong style="color:#0F172A;">${escapeHtml(p.operating_hours || 'N/A')}</strong></div>
+                <div>Armada Aktif: <strong style="color:#0F172A;">${escapeHtml(unitsText)}</strong></div>
+                <div>Kecamatan Dilalui: <strong style="color:#0F172A;">${escapeHtml(p.districts_crossed || 'N/A')}</strong></div>
               </div>
             </div>`
           );
@@ -401,6 +477,86 @@ export default function GeospatialPage({
 
     layer.addTo(routesGroup);
   }, [showRoutes, visibleRoutes]);
+
+  useEffect(() => {
+    const proposedGroup = proposedRoutesLayerRef.current;
+    if (!proposedGroup) return;
+
+    proposedGroup.clearLayers();
+    proposedPolylinesRef.current.clear();
+
+    if (!showProposedRoutes || routeRecommendations.length === 0) return;
+
+    for (const rec of routeRecommendations) {
+      const coords = Array.isArray(rec.coordinates) ? rec.coordinates : [];
+      if (coords.length < 2) continue;
+
+      const isSelected = selectedRecRank === rec.rank;
+      const baseColor = rec.recommended_service === 'Suroboyo Bus' ? '#172B46' : '#D09B4E';
+      const strokeColor = isSelected ? '#C65353' : baseColor;
+
+      const line = L.polyline(coords, {
+        color: strokeColor,
+        weight: isSelected ? 5 : 3.4,
+        opacity: isSelected ? 0.98 : 0.85,
+        dashArray: '8, 7',
+        interactive: true,
+      });
+
+      line.bindTooltip(
+        `<div style="font-family:'Inter',sans-serif;font-size:12px;">
+          <strong>Usulan #${escapeHtml(rec.rank)}: ${escapeHtml(rec.district)}</strong><br/>
+          <span style="color:#475569;">${escapeHtml(rec.od_label)}</span>
+        </div>`,
+        { sticky: true, direction: 'top' }
+      );
+
+      line.bindPopup(
+        `<div style="min-width:240px;max-width:300px;font-family:'Inter',sans-serif;">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span style="padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;color:#fff;background:#C65353;">USULAN #${escapeHtml(
+              rec.rank
+            )}</span>
+            <span style="font-size:11px;color:#315B91;font-weight:600;">${escapeHtml(
+              rec.recommended_service || ''
+            )}</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:#172B46;margin-bottom:4px;">${escapeHtml(
+            rec.od_label || ''
+          )}</div>
+          <div style="font-size:11.5px;color:#334155;line-height:1.45;margin-bottom:6px;">
+            ${escapeHtml(rec.rationale || '')}
+          </div>
+          <div style="font-size:12px;color:#475569;line-height:1.5;border-top:1px solid #E2E8F0;padding-top:4px;">
+            <div>Kecamatan Target: <strong style="color:#0F172A;">${escapeHtml(rec.district)}</strong></div>
+            <div>Gap Index / Demand: <strong style="color:#C65353;">+${formatDec(
+              rec.surabaya_gap_index,
+              2
+            )}</strong> / ${formatDec(rec.surabaya_demand_index, 2)}</div>
+            <div>Estimasi Jarak Koridor: <strong style="color:#0F172A;">${formatDec(
+              rec.distance_km,
+              2
+            )} km</strong></div>
+          </div>
+        </div>`
+      );
+
+      line.on('click', () => {
+        setSelectedRecRank(rec.rank);
+      });
+
+      line.addTo(proposedGroup);
+      proposedPolylinesRef.current.set(rec.rank, line);
+    }
+
+    if (pendingRecOpenRef.current !== null) {
+      const targetLine = proposedPolylinesRef.current.get(pendingRecOpenRef.current);
+      if (targetLine) {
+        targetLine.openPopup();
+        pendingRecOpenRef.current = null;
+      }
+    }
+  }, [showProposedRoutes, routeRecommendations, selectedRecRank]);
 
   useEffect(() => {
     const bufferGroup = bufferLayerRef.current;
@@ -433,10 +589,14 @@ export default function GeospatialPage({
 
   useEffect(() => {
     const stopsGroup = stopsLayerRef.current;
+    const terminalsGroup = terminalsLayerRef.current;
     const renderer = canvasRendererRef.current;
-    if (!stopsGroup || !renderer || !stopsAssets?.features) return;
+    if (!stopsGroup || !terminalsGroup || !renderer || !stopsAssets?.features) return;
 
     stopsGroup.clearLayers();
+    terminalsGroup.clearLayers();
+    terminalMarkersRef.current.clear();
+
     if (!showBusAssets) return;
 
     for (const f of stopsAssets.features) {
@@ -451,42 +611,110 @@ export default function GeospatialPage({
       if (!Array.isArray(coords) || coords.length < 2) continue;
 
       const [lon, lat] = coords;
-      const style = ASSET_STOP_STYLE[p.asset_class] || ASSET_STOP_STYLE['Bus Stop Sederhana'];
 
-      const marker = L.circleMarker([lat, lon], {
-        renderer,
-        radius: style.radius,
-        color: style.color,
-        fillColor: style.fillColor,
-        weight: 1.2,
-        fillOpacity: 0.9,
-      });
+      if (p.asset_class === 'Terminal') {
+        const termId = p.site_id || p.stop_name;
+        const isSelected = selectedTerminalId === termId;
+        const marker = L.marker([lat, lon], {
+          icon: createTerminalDivIcon(isSelected),
+          interactive: true,
+          zIndexOffset: isSelected ? 800 : 600,
+        });
 
-      const categoryLabel = p.asset_class || 'Titik Pemberhentian Surabaya';
+        marker.bindTooltip(
+          `<div style="font-family:'Inter',sans-serif;font-size:12px;">
+            <strong>${escapeHtml(p.stop_name || 'Terminal')}</strong><br/>
+            <span style="color:#475569;">Terminal Hub · Kec. ${escapeHtml(p.district || 'N/A')}</span>
+          </div>`,
+          { direction: 'top', offset: [0, -10] }
+        );
 
-      marker.bindPopup(
-        `<div style="min-width:220px;font-family:'Inter',sans-serif;">
-          <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:${style.color};margin-bottom:2px;">
-            ${escapeHtml(categoryLabel)}
-          </div>
-          <div style="font-size:13px;font-weight:700;color:#172B46;margin-bottom:6px;">
-            ${escapeHtml(p.stop_name || 'Titik Pemberhentian')}
-          </div>
-          <div style="font-size:12px;color:#0F172A;line-height:1.5;">
-            <div><span style="color:#475569;">Klasifikasi:</span> <strong>${escapeHtml(p.asset_class || 'N/A')}</strong></div>
-            <div><span style="color:#475569;">Kecamatan:</span> <strong>${escapeHtml(p.district || 'N/A')}</strong></div>
-          </div>
-        </div>`
-      );
+        marker.bindPopup(
+          `<div style="min-width:210px;font-family:'Inter',sans-serif;">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#172B46;margin-bottom:2px;">
+              TERMINAL (HUB UTAMA)
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#172B46;margin-bottom:6px;">
+              ${escapeHtml(p.stop_name || 'Terminal')}
+            </div>
+            <div style="font-size:12px;color:#0F172A;line-height:1.5;">
+              <div><span style="color:#475569;">Klasifikasi:</span> <strong>Terminal</strong></div>
+              <div><span style="color:#475569;">Kecamatan:</span> <strong>${escapeHtml(p.district || 'N/A')}</strong></div>
+            </div>
+          </div>`
+        );
 
-      marker.addTo(stopsGroup);
+        marker.on('click', () => {
+          setSelectedTerminalId(termId);
+        });
+
+        marker.addTo(terminalsGroup);
+        terminalMarkersRef.current.set(termId, marker);
+      } else {
+        const style = ASSET_STOP_STYLE[p.asset_class] || ASSET_STOP_STYLE['Bus Stop Sederhana'];
+        L.circleMarker([lat, lon], {
+          renderer,
+          radius: style.radius,
+          color: style.color,
+          fillColor: style.fillColor,
+          weight: 1.1,
+          fillOpacity: 0.85,
+          interactive: false,
+        }).addTo(stopsGroup);
+      }
+    }
+
+    if (pendingTerminalOpenRef.current) {
+      const targetMarker = terminalMarkersRef.current.get(pendingTerminalOpenRef.current);
+      if (targetMarker) {
+        targetMarker.openPopup();
+        pendingTerminalOpenRef.current = null;
+      }
     }
   }, [
     stopsAssets,
     showBusAssets,
     stopClassFilter,
     filteredCodeSet,
+    selectedTerminalId,
   ]);
+
+  const handleSelectTerminal = (terminal) => {
+    const map = mapInstanceRef.current;
+    setSelectedTerminalId(terminal.site_id);
+    if (!showBusAssets) setShowBusAssets(true);
+    if (stopClassFilter !== 'Semua' && stopClassFilter !== 'Terminal') {
+      setStopClassFilter('Semua');
+    }
+    if (districtSearch.trim()) {
+      setDistrictSearch('');
+    }
+    pendingTerminalOpenRef.current = terminal.site_id;
+    if (map) {
+      map.setView([terminal.lat, terminal.lon], 15, { animate: true });
+      const existingMarker = terminalMarkersRef.current.get(terminal.site_id);
+      if (existingMarker) {
+        existingMarker.openPopup();
+      }
+    }
+  };
+
+  const handleSelectRecommendation = (rec) => {
+    const map = mapInstanceRef.current;
+    setSelectedRecRank(rec.rank);
+    if (!showProposedRoutes) setShowProposedRoutes(true);
+    pendingRecOpenRef.current = rec.rank;
+    if (map && Array.isArray(rec.coordinates) && rec.coordinates.length >= 2) {
+      const bounds = L.latLngBounds(rec.coordinates);
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [55, 55], maxZoom: 14 });
+      }
+      const existingLine = proposedPolylinesRef.current.get(rec.rank);
+      if (existingLine) {
+        existingLine.openPopup();
+      }
+    }
+  };
 
   const zoomToSelected = () => {
     const map = mapInstanceRef.current;
@@ -579,7 +807,7 @@ export default function GeospatialPage({
               <div className="flex items-center gap-2">
                 <MapTrifold size={18} weight="bold" className="text-[#315B91]" />
                 <h2 className="text-sm font-bold text-[#172B46]">
-                  Peta Spasial, 17 Koridor &amp; Titik Pemberhentian Surabaya
+                  Peta Spasial, 18 Trayek &amp; Titik Pemberhentian Surabaya
                 </h2>
               </div>
             </div>
@@ -633,7 +861,21 @@ export default function GeospatialPage({
                 }`}
               >
                 <Stack size={14} weight="bold" />
-                <span>Koridor Aktif ({formatInt(visibleRoutes.length)})</span>
+                <span>Trayek Surabaya ({formatInt(visibleRoutes.length)})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowProposedRoutes((v) => !v)}
+                aria-pressed={showProposedRoutes}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
+                  showProposedRoutes
+                    ? 'bg-[#FFFBEB] text-[#92400E] border-[#D09B4E]'
+                    : 'bg-white text-[#475569] border-[#E2E8F0]'
+                }`}
+              >
+                <Path size={14} weight="bold" />
+                <span>Usulan Trayek Baru ({formatInt(routeRecommendations.length)})</span>
               </button>
 
               <button
@@ -752,14 +994,24 @@ export default function GeospatialPage({
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1.5 border-t border-[#E2E8F0]">
               {Object.entries(ASSET_STOP_STYLE).map(([clsName, st]) => (
                 <div key={clsName} className="inline-flex items-center gap-1.5 text-[11px] text-[#475569]">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: st.fillColor }}
-                    aria-hidden="true"
-                  />
+                  {clsName === 'Terminal' ? (
+                    <span className="w-4 h-4 rounded-full bg-[#172B46] text-white text-[9px] font-extrabold inline-flex items-center justify-center shrink-0">
+                      T
+                    </span>
+                  ) : (
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: st.fillColor }}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span>{st.shortLabel}</span>
                 </div>
               ))}
+              <div className="inline-flex items-center gap-1.5 text-[11px] text-[#475569]">
+                <span className="w-5 border-t-2 border-dashed border-[#D09B4E] shrink-0" aria-hidden="true" />
+                <span>Rekomendasi Trayek Baru (O-D)</span>
+              </div>
             </div>
           </div>
         </div>
@@ -953,6 +1205,147 @@ export default function GeospatialPage({
           )}
         </aside>
       </div>
+
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5 spti-card p-4 sm:p-5 space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-[#172B46] flex items-center gap-2">
+                <MapPin size={17} weight="bold" className="text-[#315B91]" />
+                <span>Daftar Terminal (Hub) Utama ({formatInt(terminalHubs.length)})</span>
+              </h2>
+              <p className="text-xs text-[#475569] mt-0.5">
+                Klik terminal untuk memfokuskan peta dan membuka informasi hub. Titik halte standar dan bus stop sederhana bersifat visual saja.
+              </p>
+            </div>
+          </div>
+
+          <div className="max-h-[340px] overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
+            {terminalHubs.map((term) => {
+              const isSelected = selectedTerminalId === term.site_id;
+              return (
+                <button
+                  key={term.site_id}
+                  type="button"
+                  onClick={() => handleSelectTerminal(term)}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-left transition-colors ${
+                    isSelected
+                      ? 'bg-[#EFF6FF] border-[#315B91] text-[#172B46]'
+                      : 'bg-[#F4F6F9] border-[#E2E8F0] hover:border-[#315B91] hover:bg-[#EFF6FF]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`w-6 h-6 rounded-full text-[11px] font-extrabold inline-flex items-center justify-center shrink-0 text-white ${
+                        isSelected ? 'bg-[#C65353]' : 'bg-[#172B46]'
+                      }`}
+                    >
+                      T
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[#172B46] truncate">
+                        {term.stop_name}
+                      </div>
+                      <div className="text-[11px] text-[#475569] truncate">
+                        Kec. {term.district}
+                      </div>
+                    </div>
+                  </div>
+                  <Crosshair size={14} weight="bold" className="text-[#315B91] shrink-0" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 spti-card p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-[#172B46] flex items-center gap-2">
+                <Path size={17} weight="bold" className="text-[#C65353]" />
+                <span>Rekomendasi Trayek Baru (Dari Mana ke Mana)</span>
+              </h2>
+              <p className="text-xs text-[#475569] mt-0.5">
+                Top 5 koridor usulan penghubung antar Terminal Hub menuju kecamatan gap tertinggi. Klik item untuk menyorot jalur putus-putus pada peta.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowProposedRoutes((v) => !v)}
+              aria-pressed={showProposedRoutes}
+              className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                showProposedRoutes
+                  ? 'bg-[#FFFBEB] text-[#92400E] border-[#D09B4E]'
+                  : 'bg-white text-[#475569] border-[#E2E8F0]'
+              }`}
+            >
+              {showProposedRoutes ? 'Sembunyikan Garis Usulan' : 'Tampilkan Garis Usulan'}
+            </button>
+          </div>
+
+          <div className="space-y-2">
+            {routeRecommendations.map((rec) => {
+              const isSelected = selectedRecRank === rec.rank;
+              const isSb = rec.recommended_service === 'Suroboyo Bus';
+              return (
+                <button
+                  key={rec.rank}
+                  type="button"
+                  onClick={() => handleSelectRecommendation(rec)}
+                  className={`w-full p-3 rounded-lg border text-left transition-colors ${
+                    isSelected
+                      ? 'bg-[#FEF2F2] border-[#C65353]'
+                      : 'bg-[#F4F6F9] border-[#E2E8F0] hover:border-[#315B91] hover:bg-[#EFF6FF]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <span
+                        className={`px-2 py-0.5 rounded text-[11px] font-bold text-white ${
+                          isSelected ? 'bg-[#C65353]' : 'bg-[#172B46]'
+                        }`}
+                      >
+                        #{rec.rank}
+                      </span>
+                      <span className="text-xs font-bold text-[#172B46]">
+                        {rec.od_label}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                          isSb
+                            ? 'bg-[#EFF6FF] text-[#315B91] border-[#BFDBFE]'
+                            : 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]'
+                        }`}
+                      >
+                        {rec.recommended_service}
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#475569] tabular-nums">
+                        {formatDec(rec.distance_km, 2)} km
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[11.5px] text-[#475569] leading-relaxed">
+                    {rec.rationale}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 mt-1.5 text-[11px] text-[#475569] tabular-nums">
+                    <span>
+                      Target: <strong className="text-[#172B46]">Kec. {rec.district}</strong>
+                    </span>
+                    <span>
+                      Gap Index: <strong className="text-[#C65353]">+{formatDec(rec.surabaya_gap_index, 2)}</strong>
+                    </span>
+                    <span>
+                      Demand: <strong className="text-[#172B46]">{formatDec(rec.surabaya_demand_index, 2)}</strong>
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

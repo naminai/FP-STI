@@ -13,12 +13,15 @@ Validates:
      spti_operational_monthly.csv and spti_financial_monthly.csv
      (Operating Cost = fuel_cost_idr + maintenance_cost_idr ONLY; Base Fare = Rp5,000/pax;
      operating_cost_idr > fare_revenue_idr on every Base service-month row).
-  6. Budget allocation 2022-2027 with strictly increasing per-year Ideal Budget
-     [380B, 445B, 510B, 565B, 615B, 660B].
-  7. Forecasting & anomaly outputs trained strictly on ACTUAL ridership
+  6. Budget allocation 2022-2027 with rationalized per-year Ideal Budget derived from
+     active_fleet_year and active_corridors_year anchored to 2027 = Rp660,000,000,000.
+  7. Fleet capacity_pax (60/11/15/24) totaling 4,293 pax across 180 active units,
+     5 route_expansion_recommendations, and all 18 Surabaya routes enriched with
+     route_description and active_units.
+  8. Forecasting & anomaly outputs trained strictly on ACTUAL ridership
      (SB 104m, WW 42m, holdout 2026-06..2026-11, forecast 2026-12..2027-05).
-  8. Byte-for-byte SHA-256 parity between data/processed/ and dashboard/public/data/,
-     strict JSON validity (no NaN/Infinity), and zero forbidden strings.
+  9. Byte-for-byte SHA-256 parity between data/processed/ and dashboard/public/data/,
+     strict JSON validity (no NaN/Infinity), and zero forbidden strings (incl. KAI/Trans Jatim/Halte Premium).
 """
 
 from __future__ import annotations
@@ -168,6 +171,13 @@ def main() -> int:
         errors.append(f"surabaya_routes.geojson failed CRS/count(18)/validity checks (got {len(routes_gdf)})")
     if not set(routes_gdf["service_type"].unique()).issubset({"Suroboyo Bus", "WiraWiri Suroboyo"}):
         errors.append(f"Unexpected service_type in surabaya_routes.geojson: {routes_gdf['service_type'].unique()}")
+    for req_rcol in ("route_code", "service_type", "route_name", "route_description", "length_km", "operating_hours", "active_units", "districts_crossed"):
+        if req_rcol not in routes_gdf.columns:
+            errors.append(f"surabaya_routes.geojson missing column: {req_rcol}")
+    if "route_description" in routes_gdf.columns and routes_gdf["route_description"].fillna("").astype(str).str.strip().eq("").any():
+        errors.append("surabaya_routes.geojson has empty route_description")
+    if "active_units" in routes_gdf.columns and int(routes_gdf["active_units"].sum()) != 180:
+        errors.append(f"surabaya_routes.geojson sum(active_units)={routes_gdf['active_units'].sum()} != 180")
 
     # 5. Exact Owner Fleet & Valuation Baseline
     reg_df = pd.read_csv(ESTIMATED_DIR / "spti_asset_register.csv")
@@ -277,6 +287,7 @@ def main() -> int:
         "surabaya_districts",
         "surabaya_clusters",
         "routes_catalog",
+        "route_expansion_recommendations",
         "ridership_monthly",
         "ridership_annual",
         "ridership_corridors",
@@ -298,28 +309,111 @@ def main() -> int:
     if missing_json:
         errors.append(f"spti_dashboard_data.json missing keys: {missing_json}")
 
-    # Validate per-year ideal budget strictly increasing [380B, 445B, 510B, 565B, 615B, 660B]
+    # Validate per-year rationalized ideal budget from active_fleet_year & active_corridors_year anchored to 2027 = 660B
+    expected_fleet_years = [38, 92, 135, 158, 180, 190]
+    expected_corridor_years = [2, 12, 14, 15, 17, 18]
     expected_ideals = [
-        380_000_000_000.0,
-        445_000_000_000.0,
-        510_000_000_000.0,
-        565_000_000_000.0,
-        615_000_000_000.0,
-        660_000_000_000.0,
+        float(round(f * 2_800_000_000.0 + c * (128_000_000_000.0 / 18.0)))
+        for f, c in zip(expected_fleet_years, expected_corridor_years)
     ]
+    if expected_ideals[-1] != 660_000_000_000.0:
+        errors.append(f"Internal anchor error: 2027 ideal={expected_ideals[-1]} != 660B")
     ba = spti.get("budget_allocation", {})
     ba_annual = sorted(ba.get("annual", []), key=lambda r: r.get("year", 0))
     ba_sum = ba.get("summary", {})
     actual_ideals = [float(r.get("ideal_budget_idr", 0)) for r in ba_annual]
-    if len(ba_annual) != 6 or actual_ideals != expected_ideals or ba_sum.get("plan_2027_idr") != 378_000_000_000.0 or ba_sum.get("ideal_2027_idr") != 660_000_000_000.0:
-        errors.append(f"budget_allocation JSON summary/annual validation failed (ideals={actual_ideals})")
+    actual_fleet_years = [int(r.get("active_fleet_year", -1)) for r in ba_annual]
+    actual_corr_years = [int(r.get("active_corridors_year", -1)) for r in ba_annual]
+    if (
+        len(ba_annual) != 6
+        or actual_ideals != expected_ideals
+        or actual_fleet_years != expected_fleet_years
+        or actual_corr_years != expected_corridor_years
+        or ba_sum.get("plan_2027_idr") != 378_000_000_000.0
+        or ba_sum.get("ideal_2027_idr") != 660_000_000_000.0
+    ):
+        errors.append(
+            f"budget_allocation JSON summary/annual validation failed (ideals={actual_ideals}, fleet={actual_fleet_years}, corr={actual_corr_years})"
+        )
     for row in ba_annual:
         gap_calc = round(float(row["ideal_budget_idr"]) - float(row["allocated_budget_idr"]), 2)
         if not math.isclose(float(row["gap_to_ideal_idr"]), gap_calc, abs_tol=1.0):
             errors.append(f"budget_allocation gap mismatch for year {row.get('year')}")
     ba_csv = pd.read_csv(ASSUMP_DIR / "budget_allocation.csv").sort_values("year")
-    if [float(x) for x in ba_csv["ideal_budget_idr"].tolist()] != expected_ideals:
-        errors.append("budget_allocation.csv ideal_budget_idr does not match [380B, 445B, 510B, 565B, 615B, 660B]")
+    if (
+        [float(x) for x in ba_csv["ideal_budget_idr"].tolist()] != expected_ideals
+        or [int(x) for x in ba_csv["active_fleet_year"].tolist()] != expected_fleet_years
+        or [int(x) for x in ba_csv["active_corridors_year"].tolist()] != expected_corridor_years
+    ):
+        errors.append("budget_allocation.csv ideal_budget_idr / active_fleet_year / active_corridors_year mismatch")
+
+    # Validate fleet capacity_pax (60/11/15/24) and total_active_capacity_pax == 4293
+    expected_caps = {
+        "VEH_SB_LARGE": 60,
+        "VEH_WW_GRANMAX": 11,
+        "VEH_WW_HIACE": 15,
+        "VEH_WW_MICROBUS": 24,
+    }
+    fb_csv = pd.read_csv(ASSUMP_DIR / "fleet_baseline.csv")
+    if "capacity_pax" not in fb_csv.columns:
+        errors.append("fleet_baseline.csv missing capacity_pax column")
+    else:
+        csv_caps = fb_csv.set_index("category_id")["capacity_pax"].to_dict()
+        if {k: int(v) for k, v in csv_caps.items()} != expected_caps:
+            errors.append(f"fleet_baseline.csv capacity_pax mismatch: {csv_caps} != {expected_caps}")
+        csv_total_cap = int((fb_csv["active_quantity_2026"] * fb_csv["capacity_pax"]).sum())
+        if csv_total_cap != 4293:
+            errors.append(f"fleet_baseline.csv total active capacity mismatch: {csv_total_cap} != 4293")
+
+    fb_json = spti.get("fleet_baseline", {})
+    fb_items = fb_json.get("items", [])
+    fb_sum = fb_json.get("summary", {})
+    json_caps = {it.get("category_id"): int(it.get("capacity_pax", -1)) for it in fb_items}
+    if json_caps != expected_caps:
+        errors.append(f"fleet_baseline.items capacity_pax mismatch: {json_caps} != {expected_caps}")
+    if int(fb_sum.get("total_active_capacity_pax", -1)) != 4293:
+        errors.append(f"fleet_baseline.summary.total_active_capacity_pax mismatch: {fb_sum.get('total_active_capacity_pax')} != 4293")
+    sd_caps = spti.get("scenario_defaults", {}).get("vehicle_capacity_pax", {})
+    if sd_caps != {"large_bus": 60, "gran_max": 11, "hiace": 15, "microbus": 24} or int(spti.get("scenario_defaults", {}).get("total_active_capacity_pax", -1)) != 4293:
+        errors.append(f"scenario_defaults capacity mismatch: {sd_caps}")
+
+    # Validate route_expansion_recommendations (5 items)
+    recs = spti.get("route_expansion_recommendations", [])
+    if not isinstance(recs, list) or len(recs) != 5:
+        errors.append(f"route_expansion_recommendations expected 5 items, got {len(recs) if isinstance(recs, list) else type(recs)}")
+    else:
+        for r in recs:
+            if (
+                not str(r.get("od_label", "")).startswith("Dari ")
+                or "->" not in str(r.get("od_label", ""))
+                or not r.get("district")
+                or float(r.get("distance_km", 0)) <= 0
+                or r.get("recommended_service") not in {"Suroboyo Bus", "WiraWiri Suroboyo"}
+                or not str(r.get("rationale", "")).strip()
+                or not isinstance(r.get("coordinates"), list)
+                or len(r.get("coordinates")) != 3
+            ):
+                errors.append(f"Invalid route_expansion_recommendations entry: {r}")
+                break
+
+    # Validate routes_catalog (18 routes with route_description & active_units)
+    rcat = spti.get("routes_catalog", [])
+    if len(rcat) != 18:
+        errors.append(f"routes_catalog expected 18 routes, got {len(rcat)}")
+    else:
+        tot_cat_units = 0
+        for rc in rcat:
+            for rk in ("route_code", "service_type", "route_name", "route_description", "length_km", "operating_hours", "districts_crossed"):
+                val = rc.get(rk)
+                if val is None or (isinstance(val, str) and not val.strip()) or (isinstance(val, list) and len(val) == 0):
+                    errors.append(f"routes_catalog missing/empty {rk} for {rc.get('route_code')}")
+                    break
+            if "active_units" not in rc or rc["active_units"] is None:
+                errors.append(f"routes_catalog missing active_units for {rc.get('route_code')}")
+            else:
+                tot_cat_units += int(rc["active_units"])
+        if tot_cat_units != 180:
+            errors.append(f"routes_catalog sum(active_units)={tot_cat_units} != 180")
 
     afc = spti.get("active_fleet_corridors", {})
     if afc.get("total_active") != 180 or afc.get("suroboyo_bus_active") != 40 or afc.get("wirawiri_active") != 140 or afc.get("corridors_count") != 17:
@@ -361,6 +455,7 @@ def main() -> int:
         re.compile(r"Halte Premium", re.IGNORECASE),
         re.compile(r"railway_station", re.IGNORECASE),
         re.compile(r"Trans Jatim", re.IGNORECASE),
+        re.compile(r"\bKAI\b"),
     ]
     for p in no_legacy_ctx_files:
         txt = p.read_text(encoding="utf-8", errors="ignore")
@@ -378,8 +473,8 @@ def main() -> int:
         "SPTI VALIDATION PASSED: 0 errors across 10 assumption CSVs, 5 estimated CSVs, "
         "31 Surabaya kecamatan (3,003,860 pop), 765 stop assets (18 Terminal / 77 Standar / 670 Sederhana), "
         "18 Surabaya routes, 180 active corridor units (40 SB + 140 WW), Base Fare Rp5,000/pax, "
-        "OpCost > FareRev on all 146 Base rows, per-year Ideal Budget [380B..660B], "
-        "6m holdout+forecast, and byte-for-byte public/data parity."
+        "OpCost > FareRev on all 146 Base rows, rationalized Ideal Budget [120.62B..660.00B], "
+        "4,293 pax capacity, 5 route expansion recommendations, 6m holdout+forecast, and byte-for-byte public/data parity."
     )
     return 0
 

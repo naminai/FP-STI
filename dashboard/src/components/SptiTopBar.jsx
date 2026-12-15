@@ -41,16 +41,10 @@ const SERVICE_OPTIONS = [
 
 const VEHICLE_TYPE_OPTIONS = [
   { value: 'Semua', label: 'Semua Tipe Armada' },
-  { value: 'Large Bus', label: 'Large Bus (40 aktif / 65 unit)' },
+  { value: 'Large Bus', label: 'Large Bus (40 unit aktif)' },
   { value: 'Daihatsu Gran Max', label: 'Daihatsu Gran Max (99 aktif)' },
   { value: 'Toyota HiAce', label: 'Toyota HiAce (20 aktif)' },
   { value: 'Microbus', label: 'Microbus (21 aktif)' },
-];
-
-const SCENARIO_OPTIONS = [
-  { value: 'low', label: 'Low' },
-  { value: 'base', label: 'Base' },
-  { value: 'high', label: 'High' },
 ];
 
 export function SptiTopBar({
@@ -63,7 +57,6 @@ export function SptiTopBar({
   onRefresh,
   isRefreshing,
   metadata,
-  onNavigatePage,
 }) {
   const updateFilter = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -120,31 +113,6 @@ export function SptiTopBar({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div
-              className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F4F6F9] p-0.5"
-              role="group"
-              aria-label="Pilih skenario asumsi"
-            >
-              {SCENARIO_OPTIONS.map((sc) => {
-                const active = (filters.scenario || 'base') === sc.value;
-                return (
-                  <button
-                    key={sc.value}
-                    type="button"
-                    onClick={() => updateFilter('scenario', sc.value)}
-                    aria-pressed={active}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                      active
-                        ? 'bg-[#315B91] text-white'
-                        : 'text-[#475569] hover:text-[#172B46]'
-                    }`}
-                  >
-                    {sc.label}
-                  </button>
-                );
-              })}
-            </div>
-
             <button
               type="button"
               onClick={onRefresh}

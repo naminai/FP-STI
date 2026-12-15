@@ -25,7 +25,12 @@ import {
 } from '@phosphor-icons/react';
 import { SptiKpiCard } from '../SptiKpiCard.jsx';
 import {
+  TOTAL_ACTIVE_CAPACITY_PAX,
+  VEHICLE_CAPACITY_PAX,
+} from '../../utils/sptiCalc.js';
+import {
   downloadCsvRows,
+  formatDec,
   formatInt,
   formatPct,
 } from '../../utils/sptiFormatters.js';
@@ -67,9 +72,24 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
     const totalActive = activeCorridorsObj?.total_active ?? 180;
     const sbActive = activeCorridorsObj?.suroboyo_bus_active ?? 40;
     const wwActive = activeCorridorsObj?.wirawiri_active ?? 140;
-    const sbRegistered = activeCorridorsObj?.suroboyo_bus_registered ?? 65;
-    const sbReserve = activeCorridorsObj?.suroboyo_bus_standby_reserve ?? 25;
     const corridorsCount = activeCorridorsObj?.corridors_count ?? 17;
+
+    let sbCapacityPax = 0;
+    let wwCapacityPax = 0;
+    for (const it of fleetItems) {
+      const qty = Number(it.active_quantity_2026 ?? it.quantity ?? 0);
+      const cap = Number(
+        it.capacity_pax ?? it.crush_capacity_est ?? VEHICLE_CAPACITY_PAX[it.vehicle_type] ?? 0
+      );
+      if (it.service_name === 'Suroboyo Bus') {
+        sbCapacityPax += qty * cap;
+      } else {
+        wwCapacityPax += qty * cap;
+      }
+    }
+    const totalCapacityPax = sbCapacityPax + wwCapacityPax || TOTAL_ACTIVE_CAPACITY_PAX;
+    if (sbCapacityPax === 0) sbCapacityPax = sbActive * VEHICLE_CAPACITY_PAX['Large Bus'];
+    if (wwCapacityPax === 0) wwCapacityPax = totalCapacityPax - sbCapacityPax;
 
     const totalPhysicalStops = stopSummary?.total_physical_sites ?? infraSummary?.deduplicated_physical_sites ?? 765;
     const terminalStops = stopSummary?.terminal ?? 18;
@@ -80,29 +100,44 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
       totalActive,
       sbActive,
       wwActive,
-      sbRegistered,
-      sbReserve,
       corridorsCount,
+      totalCapacityPax,
+      sbCapacityPax,
+      wwCapacityPax,
       totalPhysicalStops,
       terminalStops,
       standardStops,
       simpleStops,
     };
-  }, [activeCorridorsObj, stopSummary, infraSummary]);
+  }, [activeCorridorsObj, fleetItems, stopSummary, infraSummary]);
 
   const vehicleCompositionData = useMemo(() => {
     const totalActiveAll =
       fleetItems.reduce((s, it) => s + Number(it.active_quantity_2026 ?? it.quantity ?? 0), 0) || 180;
+    const totalCapAll =
+      fleetItems.reduce((s, it) => {
+        const q = Number(it.active_quantity_2026 ?? it.quantity ?? 0);
+        const cap = Number(
+          it.capacity_pax ?? it.crush_capacity_est ?? VEHICLE_CAPACITY_PAX[it.vehicle_type] ?? 0
+        );
+        return s + q * cap;
+      }, 0) || TOTAL_ACTIVE_CAPACITY_PAX;
     return fleetItems
       .filter((it) => !filters?.service || filters.service === 'Semua' || it.service_name === filters.service)
       .map((it) => {
         const activeQty = Number(it.active_quantity_2026 ?? it.quantity ?? 0);
+        const capacityPerUnit = Number(
+          it.capacity_pax ?? it.crush_capacity_est ?? VEHICLE_CAPACITY_PAX[it.vehicle_type] ?? 0
+        );
+        const totalCapacityPax = activeQty * capacityPerUnit;
         return {
           name: it.vehicle_type,
           service_name: it.service_name,
           active_qty: activeQty,
-          registered_qty: Number(it.quantity || activeQty),
+          capacity_per_unit: capacityPerUnit,
+          total_capacity_pax: totalCapacityPax,
           share_pct: (activeQty / totalActiveAll) * 100,
+          capacity_share_pct: (totalCapacityPax / totalCapAll) * 100,
           color: VEHICLE_COLORS[it.vehicle_type] || '#315B91',
         };
       });
@@ -143,17 +178,23 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
 
     for (const it of fleetItems) {
       const activeQty = Number(it.active_quantity_2026 ?? it.quantity ?? 0);
-      const regQty = Number(it.quantity || activeQty);
+      const capPerUnit = Number(
+        it.capacity_pax ?? it.crush_capacity_est ?? VEHICLE_CAPACITY_PAX[it.vehicle_type] ?? 0
+      );
+      const totalCapPax = activeQty * capPerUnit;
       const coverageNotes =
         it.service_name === 'Suroboyo Bus'
-          ? `${formatInt(activeQty)} unit aktif (${formatInt(regQty)} terdaftar) di koridor R1, R2, R4, R5`
-          : `${formatInt(activeQty)} unit aktif pada koridor WiraWiri FD 02 s.d. FD 14`;
+          ? `${formatInt(activeQty)} unit aktif di koridor R1, R2, R4, R5 (${formatInt(totalCapPax)} pax serentak)`
+          : `${formatInt(activeQty)} unit aktif pada koridor WiraWiri FD 02 s.d. FD 14 (${formatInt(totalCapPax)} pax serentak)`;
       rows.push({
         category_id: it.category_id,
         service_name: it.service_name,
+        vehicle_type: it.vehicle_type,
         asset_group: 'Armada Aktif',
         asset_name: `${it.vehicle_type} (${it.asset_class})`,
         active_units: activeQty,
+        max_capacity_per_unit: capPerUnit,
+        total_capacity_pax: totalCapPax,
         coverage_notes: coverageNotes,
       });
     }
@@ -165,9 +206,12 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
       rows.push({
         category_id: a.category_id,
         service_name: a.service_name,
+        vehicle_type: null,
         asset_group: a.asset_group === 'Infrastructure' ? 'Titik Pemberhentian' : 'Perangkat Pendukung',
         asset_name: a.asset_name,
         active_units: Number(a.quantity || 0),
+        max_capacity_per_unit: null,
+        total_capacity_pax: null,
         coverage_notes:
           a.asset_group === 'Infrastructure'
             ? 'Lokasi fisik tervalidasi pada 31 kecamatan Kota Surabaya'
@@ -191,7 +235,7 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
         }
       }
       if (filters?.vehicleType && filters.vehicleType !== 'Semua') {
-        if (item.asset_group === 'Armada Aktif' && item.asset_name !== filters.vehicleType) {
+        if (item.asset_group === 'Armada Aktif' && item.vehicle_type !== filters.vehicleType) {
           return false;
         }
       }
@@ -236,12 +280,12 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
           <Info size={18} weight="bold" className="text-[#315B91] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <span className="font-semibold">Inventaris Fisik Armada &amp; Titik Pemberhentian Kota Surabaya:</span>{' '}
-            Modul ini memetakan inventaris fisik armada dan titik pemberhentian Kota Surabaya secara terpadu: <span className="font-semibold">180 unit armada aktif pada 17 koridor</span> (40 Suroboyo Bus dari 65 terdaftar + 140 WiraWiri) serta <span className="font-semibold">765 lokasi titik pemberhentian</span> (18 Terminal, 77 Halte Standar Bershelter, dan 670 Bus Stop Sederhana).
+            Modul ini memetakan inventaris fisik armada dan titik pemberhentian Kota Surabaya secara terpadu: <span className="font-semibold">{formatInt(fleetSummary.totalActive)} unit armada aktif pada {formatInt(fleetSummary.corridorsCount)} koridor</span> dengan total kapasitas <span className="font-semibold">{formatInt(fleetSummary.totalCapacityPax)} penumpang serentak</span> (Large Bus 60 pax, Gran Max 11 pax, HiAce 15 pax, Microbus 24 pax) serta <span className="font-semibold">{formatInt(fleetSummary.totalPhysicalStops)} lokasi titik pemberhentian</span> ({formatInt(fleetSummary.terminalStops)} Terminal, {formatInt(fleetSummary.standardStops)} Halte Standar Bershelter, dan {formatInt(fleetSummary.simpleStops)} Bus Stop Sederhana).
           </div>
         </div>
       </section>
 
-      <section aria-label="KPI Inventaris Fisik Utama" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section aria-label="KPI Inventaris Fisik Utama" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <SptiKpiCard
           label="Inventaris Armada Aktif"
           value={`${formatInt(fleetSummary.totalActive)} unit`}
@@ -250,16 +294,23 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
           accentColor="#172B46"
         />
         <SptiKpiCard
+          label="Total Kapasitas Penumpang Serentak"
+          value={`${formatInt(fleetSummary.totalCapacityPax)} pax`}
+          subValue={`Across ${formatInt(fleetSummary.totalActive)} unit aktif (rata-rata ${formatDec(fleetSummary.totalCapacityPax / Math.max(1, fleetSummary.totalActive), 1)} pax/unit)`}
+          dataStatus={null}
+          accentColor="#315B91"
+        />
+        <SptiKpiCard
           label="Armada Suroboyo Bus"
-          value={`${formatInt(fleetSummary.sbActive)} aktif`}
-          subValue={`${formatInt(fleetSummary.sbRegistered)} terdaftar (${formatInt(fleetSummary.sbReserve)} cadangan/perawatan)`}
+          value={`${formatInt(fleetSummary.sbActive)} unit`}
+          subValue={`Large Bus 60 pax/unit · ${formatInt(fleetSummary.sbCapacityPax)} pax serentak`}
           dataStatus={null}
           accentColor="#315B91"
         />
         <SptiKpiCard
           label="Armada WiraWiri Suroboyo"
-          value={`${formatInt(fleetSummary.wwActive)} aktif`}
-          subValue="99 Gran Max · 20 HiAce · 21 Microbus (13 Koridor)"
+          value={`${formatInt(fleetSummary.wwActive)} unit`}
+          subValue={`Gran Max 11 · HiAce 15 · Microbus 24 pax (${formatInt(fleetSummary.wwCapacityPax)} pax)`}
           dataStatus={null}
           accentColor="#15978C"
         />
@@ -340,14 +391,14 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-[#172B46]">
-                Komposisi Tipe Kendaraan Armada Aktif (180 Unit)
+                Komposisi Armada Aktif &amp; Kapasitas Serentak ({formatInt(fleetSummary.totalCapacityPax)} Pax)
               </h3>
               <p className="text-xs text-[#475569] mt-0.5">
-                Large Bus (40), Gran Max (99), HiAce (20), dan Microbus (21).
+                Large Bus 60 pax (40), Gran Max 11 pax (99), HiAce 15 pax (20), Microbus 24 pax (21).
               </p>
             </div>
           </div>
-          <div className="w-full h-[320px]">
+          <div className="w-full h-[230px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -357,8 +408,8 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                   nameKey="name"
                   cx="50%"
                   cy="45%"
-                  innerRadius={62}
-                  outerRadius={100}
+                  innerRadius={52}
+                  outerRadius={84}
                   paddingAngle={2}
                 >
                   {vehicleCompositionData.map((entry) => (
@@ -367,13 +418,44 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                 </Pie>
                 <Tooltip
                   formatter={(val, name, props) => [
-                    `${formatInt(val)} unit aktif (${formatPct(props.payload.share_pct, 1)})`,
+                    `${formatInt(val)} unit (${formatPct(props.payload.share_pct, 1)}) · Kap. ${formatInt(props.payload.total_capacity_pax)} pax (${props.payload.capacity_per_unit} pax/unit)`,
                     name,
                   ]}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Legend wrapperStyle={{ fontSize: '11px' }} />
               </PieChart>
             </ResponsiveContainer>
+          </div>
+          <div className="overflow-x-auto border border-[#E2E8F0] rounded-lg">
+            <table className="w-full text-[11px] text-left">
+              <thead className="bg-[#F8FAFC] text-[#475569] border-b border-[#E2E8F0]">
+                <tr>
+                  <th className="px-2.5 py-1.5 font-semibold">Tipe Kendaraan</th>
+                  <th className="px-2.5 py-1.5 font-semibold text-right">Unit</th>
+                  <th className="px-2.5 py-1.5 font-semibold text-right">Kap. Maks / Unit</th>
+                  <th className="px-2.5 py-1.5 font-semibold text-right">Kapasitas Total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0] tabular-nums bg-white">
+                {vehicleCompositionData.map((v) => (
+                  <tr key={v.name}>
+                    <td className="px-2.5 py-1.5 font-semibold text-[#172B46] flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: v.color }} />
+                      <span>{v.name}</span>
+                    </td>
+                    <td className="px-2.5 py-1.5 text-right text-[#475569]">{formatInt(v.active_qty)}</td>
+                    <td className="px-2.5 py-1.5 text-right font-semibold text-[#315B91]">{formatInt(v.capacity_per_unit)} pax</td>
+                    <td className="px-2.5 py-1.5 text-right font-bold text-[#172B46]">{formatInt(v.total_capacity_pax)} pax</td>
+                  </tr>
+                ))}
+                <tr className="bg-[#F8FAFC] font-bold text-[#172B46]">
+                  <td className="px-2.5 py-1.5">Total Serentak</td>
+                  <td className="px-2.5 py-1.5 text-right">{formatInt(vehicleCompositionData.reduce((s, v) => s + v.active_qty, 0))}</td>
+                  <td className="px-2.5 py-1.5 text-right text-[#64748B]">-</td>
+                  <td className="px-2.5 py-1.5 text-right text-[#15978C]">{formatInt(vehicleCompositionData.reduce((s, v) => s + v.total_capacity_pax, 0))} pax</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -501,6 +583,8 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                     'asset_group',
                     'asset_name',
                     'active_units',
+                    'max_capacity_per_unit',
+                    'total_capacity_pax',
                     'coverage_notes',
                   ],
                   'spti_physical_fleet_stop_inventory.csv'
@@ -524,6 +608,8 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                   { key: 'asset_group', label: 'Kategori', align: 'left' },
                   { key: 'asset_name', label: 'Tipe / Kelas', align: 'left' },
                   { key: 'active_units', label: 'Jumlah Unit', align: 'right' },
+                  { key: 'max_capacity_per_unit', label: 'Kapasitas Maks / Unit', align: 'right' },
+                  { key: 'total_capacity_pax', label: 'Kapasitas Serentak', align: 'right' },
                 ].map((col) => {
                   const isSorted = sortKey === col.key;
                   return (
@@ -573,6 +659,12 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                   <td className="px-2.5 py-2.5 text-right font-mono-num font-bold text-[#315B91]">
                     {formatInt(row.active_units)}
                   </td>
+                  <td className="px-2.5 py-2.5 text-right font-mono-num font-semibold text-[#172B46] whitespace-nowrap">
+                    {row.max_capacity_per_unit ? `${formatInt(row.max_capacity_per_unit)} pax` : '-'}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right font-mono-num font-semibold text-[#15978C] whitespace-nowrap">
+                    {row.total_capacity_pax ? `${formatInt(row.total_capacity_pax)} pax` : '-'}
+                  </td>
                   <td className="px-2.5 py-2.5 text-[#475569] min-w-[240px]">
                     {row.coverage_notes}
                   </td>
@@ -580,7 +672,7 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
               ))}
               {filteredTableRows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-xs text-[#475569]">
+                  <td colSpan={8} className="px-4 py-6 text-center text-xs text-[#475569]">
                     Tidak ada item inventaris fisik yang sesuai dengan filter.
                   </td>
                 </tr>

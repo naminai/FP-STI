@@ -174,3 +174,20 @@ Verified post-R2 on `feature/surabaya-performance-intelligence`:
 - **Validation (`scripts/validate_spti_data.py`)**: Exit `0` (`765` stop assets = `18` Terminal + `77` Halte Standar Bershelter + `670` Bus Stop Sederhana; `18` Surabaya routes; `180` active corridor units; Base Fare `Rp5.000/pax`; `Operating Cost > Fare Revenue` on all `146` Base rows with `2026-11` OpCost `Rp9,92 M` vs Revenue `Rp4,16 M`, FBR `41,95%`; per-year Ideal Budget `[380M, 445M, 510M, 565M, 615M, 660M]`; `0` occurrences of `"Halte Premium"`, `"Trans Jatim"`, `"railway_station"`).
 - **Production Build (`vite build`)**: Exit `0` (`5186` modules, `6.02s`, 9 active pages cleanly split).
 - **Playwright Headless Edge (`9/9` active pages + `1920/1366/768/390` viewports)**: **PASS** (`0` console errors, `0` page errors, `0px` horizontal overflow). Confirmed `"Financial Performance"`, `"ACTUAL"`, `"DERIVED"`, `"ESTIMATED"`, `"Halte Premium"`, `"Trans Jatim"`, `"Stasiun"`, `"KAI"`, `"Data Limitation"`, `"OSM"`, `"Basis Sumber"`, `"Periode"`, `"Status Operasional"`, and `"Spesifikasi Teknis"` are absent from their scoped views.
+
+
+---
+
+## Revision Round 3 Verification Update (2026-12-15 14:25 WIB)
+
+Verified post-R3 on `feature/surabaya-performance-intelligence`:
+
+- **Validation (`scripts/validate_spti_data.py`)**: Exit `0` (`10` assumption CSVs, `5` estimated CSVs, `31` Surabaya kecamatan `3,003,860` pop, `765` stop assets = `18` Terminal / `77` Halte Standar Bershelter / `670` Bus Stop Sederhana, `18` Surabaya routes, `180` active corridor units `40` SB + `140` WW, Base Fare `Rp5,000/pax`, `OpCost > FareRev` on all `146` Base rows, rationalized yearly Ideal Budget `[120.62B..660.00B]`, `4,293` pax max simultaneous capacity, `5` route expansion recommendations, `6m` holdout+forecast, and byte-for-byte `public/data/` parity).
+- **Production Build (`vite build`)**: Exit `0` (`5184` modules transformed, `6.14s`; `ExecutiveOverviewPage` in `index-B9fljAB2.js` `666.16 kB` + 6 lazy secondary page chunks; `DataExplorerPage` and `MethodologyPage` removed).
+- **Playwright Headless Edge (`7/7` active pages + `1920x1080`, `1366x768`, `768x1024`, `390x844` viewports)**: **PASS** (`0` console errors, `0` page errors, `0` `NaN`/`undefined`, `0px` horizontal overflow across all 7 pages and 4 viewports).
+- **R3 Functional & Negative UI Assertions**:
+  - Confirmed `7` sidebar navigation items (`Data Explorer` and `Data & Methodology` removed), `Low`/`High` header toggle removed, `Dynamic Management Insights` and `"+2,7% | Ideal Rp660 M"` removed from `Executive Overview`, and `Fleet Availability`/`Standby`/`Maintenance Fleet`/`Avail.` removed from `Executive Overview` and `Operational Performance`.
+  - Confirmed `Asset Management` displays `60`, `11`, `15`, `24` pax capacity and `4.293` pax total simultaneous capacity across `180` active units.
+  - Confirmed `Scenario Analysis` defaults `Alokasi Budget Tahunan (Rp)` input to `378.000.000.000`, toggles `OVERBUDGET` at `50B` and `UNDERBUDGET` at `900B`, and updates capacity-driven ridership/revenue live when adding fleet units.
+  - Confirmed `Geospatial Intelligence` renders `18` interactive Terminal hub markers, `54` interactive SVG paths (districts & 18 Surabaya routes), `interactive: false` canvas bus stops (`77 + 670`), and `5` clickable `Rekomendasi Trayek Baru` O-D proposals.
+- **Refreshed Screenshots**: Updated `desktop_1920x1080.png`, `asset_1920x1080.png`, `geospatial_1920x1080.png`, `scenario_1920x1080.png`, and `mobile_390x844.png` under `docs/dashboard/comparison/after/`.

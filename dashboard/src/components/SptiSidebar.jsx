@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  BookOpen,
   Bus,
   CaretLeft,
   CaretRight,
@@ -8,7 +7,6 @@ import {
   MapTrifold,
   Package,
   SlidersHorizontal,
-  Table,
   TrendUp,
   UsersThree,
   X,
@@ -25,13 +23,6 @@ export const SPTI_NAV_SECTIONS = [
       { id: 'assets', label: 'Asset Management', icon: Package },
       { id: 'forecasting', label: 'Forecasting', icon: TrendUp },
       { id: 'scenario', label: 'Scenario Analysis', icon: SlidersHorizontal },
-    ],
-  },
-  {
-    section: 'DATA',
-    items: [
-      { id: 'explorer', label: 'Data Explorer', icon: Table },
-      { id: 'methodology', label: 'Data & Methodology', icon: BookOpen },
     ],
   },
 ];

@@ -69,6 +69,29 @@ HOLDOUT_START = "2026-06"
 FORECAST_MONTHS = ["2026-12", "2027-01", "2027-02", "2027-03", "2027-04", "2027-05"]
 DEDUP_RADIUS_M = 35.0
 BUFFER_RADIUS_M = 400.0
+IDEAL_FLEET_UNIT_COST_IDR = 2_800_000_000.0
+IDEAL_CORRIDOR_UNIT_COST_IDR = 128_000_000_000.0 / 18.0
+
+ROUTE_DESCRIPTIONS: dict[str, str] = {
+    "R1": "Koridor utama utara-selatan Suroboyo Bus yang menghubungkan Terminal Purabaya menuju kawasan Pelabuhan Tanjung Perak melalui Wonokromo, Tunjungan, dan Bubutan.",
+    "R2": "Koridor utama timur-barat Suroboyo Bus dari kawasan Kejawan dan ITS di Surabaya Timur melintasi pusat kota menuju Kampus UNESA di Surabaya Barat.",
+    "R4": "Koridor penghubung selatan-timur Suroboyo Bus dari Terminal Purabaya melintasi Rungkut dan MERR Sukolilo hingga kawasan UNAIR Kampus C Mulyorejo.",
+    "R5": "Koridor barat-pusat Suroboyo Bus dari Terminal Benowo dan Pakal melintasi Tandes, Sukomanunggal, serta Sawahan menuju kawasan pusat kota Tunjungan.",
+    "SBT": "Koridor khusus Bus Tingkat wisata dan perkotaan di poros tengah Surabaya dari koridor Wonokromo hingga kawasan Tunjungan dan Bubutan.",
+    "FD 02": "Koridor feeder penghubung kawasan komersial Mayjend Sungkono dan Dukuh Pakis menuju pusat pemerintahan Balai Kota Surabaya di Genteng.",
+    "FD 03": "Koridor feeder selatan-tenggara dari Terminal Intermoda Joyoboyo (TIJ) menuju kawasan permukiman dan kampus di Rungkut serta Gunung Anyar.",
+    "FD 04": "Koridor feeder poros industri-heritage dari kawasan industri SIER Tenggilis Mejoyo melintasi Wonokromo dan Genteng menuju kawasan Kota Lama dan Pabean Cantian.",
+    "FD 05": "Koridor feeder Surabaya Barat yang melayani koridor Mayjend Sungkono, Wiyung, Lakarsantri, Sambikerep, dan kawasan Puspa Raya hingga Tandes.",
+    "FD 06": "Koridor feeder barat daya dari Terminal Intermoda Joyoboyo (TIJ) melintasi Dukuh Pakis, Wiyung, dan Karang Pilang menuju Terminal Lidah Kulon.",
+    "FD 07": "Koridor feeder lintas tengah dari Terminal Bratang di Gubeng melintasi Tambaksari dan Tegalsari menuju simpul Pasar Turi di Bubutan.",
+    "FD 08": "Koridor feeder Surabaya Barat yang menghubungkan Terminal Tambak Osowilangon (TOW) di Benowo melalui Tandes dan Asem Rowo menuju kawasan UNESA Lakarsantri.",
+    "FD 09": "Koridor feeder penghubung selatan-barat dari Terminal Menanggal di Gayungan melintasi Jambangan, Dukuh Pakis, dan Tandes menuju Terminal Manukan.",
+    "FD 10": "Koridor feeder timur-utara dari Terminal Keputih Sukolilo melintasi Mulyorejo, Gubeng, dan Simokerto menuju kawasan Bunguran di Pabean Cantian.",
+    "FD 11": "Koridor feeder Surabaya Timur-Utara dari Terminal Bratang melintasi Gubeng, Sukolilo, dan Mulyorejo menuju kawasan pesisir Bulak.",
+    "FD 12": "Koridor feeder lingkar timur dari Terminal Purabaya melintasi koridor MERR Gunung Anyar, Rungkut, dan kampus ITS Sukolilo menuju Kenjeran Park di Bulak.",
+    "FD 13": "Koridor feeder layanan kesehatan dan permukiman timur-tengah yang menghubungkan RSUD Eka Candrarini Gunung Anyar dengan RSUD dr. Mohamad Soewandhie di Simokerto.",
+    "FD 14": "Koridor feeder Surabaya Utara dari Terminal Bulak melintasi Kenjeran, Semampir, Simokerto, dan Tambaksari menuju simpul Pasar Turi di Bubutan.",
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -560,6 +583,17 @@ def build_surabaya_spatial_and_infra(
         crs=STORAGE_CRS,
     )
     routes_sby_4326 = routes_sby_utm.to_crs(STORAGE_CRS)
+    afc_units_map = (
+        assumptions["active_fleet_corridors"]
+        .set_index("corridor")["active_units"]
+        .to_dict()
+    )
+    routes_sby_4326["active_units"] = (
+        routes_sby_4326["route_code"].map(lambda c: int(afc_units_map.get(str(c), 0)))
+    )
+    routes_sby_4326["route_description"] = (
+        routes_sby_4326["route_code"].map(lambda c: ROUTE_DESCRIPTIONS[str(c)])
+    )
 
     infra_audit_summary = {
         "deduplicated_physical_sites": int(len(sites_df)),
@@ -725,7 +759,7 @@ def build_asset_register(
     maint_df = assumptions["maintenance"]
 
     infra_counts = {r["category_id"]: int(r["site_count"]) for r in infra_audit_summary["by_class"]}
-    fleet_meta = fleet_df.set_index("category_id")[["acquisition_period", "ownership_status", "operational_status"]].to_dict("index")
+    fleet_meta = fleet_df.set_index("category_id")[["acquisition_period", "ownership_status", "operational_status", "capacity_pax"]].to_dict("index")
     life_meta = life_df.set_index("category_id")[["useful_life_years", "residual_value_pct", "depreciation_method"]].to_dict("index")
     maint_meta = maint_df.set_index("category_id")[["annual_maint_pct_low", "annual_maint_pct_base", "annual_maint_pct_high"]].to_dict("index")
 
@@ -738,17 +772,20 @@ def build_asset_register(
             acq = "2018-2026 (Audit Spasial OSM)"
             own = "Pemkot / Dishub Surabaya (Audit Spasial)"
             op_st = "Active / Audited" if qty > 0 else "None Unidentified After 35m Dedup"
+            cap_pax = None
         elif agroup == "Support Equipment":
             qty = int(prow["quantity_baseline"])
             acq = "2018-2026 (1 set/unit)"
             own = "Pemkot / Dishub Surabaya (Simulasi)"
             op_st = "Active / Installed"
+            cap_pax = None
         else:
             qty = int(prow["quantity_baseline"])
             fm = fleet_meta[cid]
             acq = str(fm["acquisition_period"])
             own = str(fm["ownership_status"])
             op_st = str(fm["operational_status"])
+            cap_pax = int(fm["capacity_pax"])
 
         ulow = float(prow["unit_price_low_idr"])
         ubase = float(prow["unit_price_base_idr"])
@@ -780,6 +817,7 @@ def build_asset_register(
                 "asset_class": str(prow["asset_class"]),
                 "asset_name": str(prow["asset_name"]),
                 "quantity": qty,
+                "capacity_pax": cap_pax,
                 "acquisition_period": acq,
                 "ownership_status": own,
                 "operational_status": op_st,
@@ -1390,7 +1428,7 @@ def build_metadata_and_logs(
         ("SRC_POLICY_01", "Policy & Tariff", "Pemerintah Kota Surabaya / Dinas Perhubungan", "Tarif Dasar Suroboyo Bus & WiraWiri Suroboyo (Base Rp5.000/penumpang)", "https://dishub.surabaya.go.id/", ts_utc, ts_wib, "REFERENCE", "2023-2026", "Kota Surabaya", "fare_assumptions.csv", "CSV", "6", sha256_file(ASSUMP_DIR / "fare_assumptions.csv"), "Public Municipal Policy", "verified_assumption", "Tarif dasar operasional Base = Rp5.000/pax (2026-11: 832.447 x 5.000 = Rp4.162.235.000)"),
         ("SRC_POLICY_02", "Cost Benchmark", "PT Pertamina / Kementerian ESDM", "Harga Referensi BBM (Solar Non-Subsidi & Pertalite/Pertamax) untuk Biaya Operasional Subsidi (BBM + Pemeliharaan)", "https://pertamina.com/", ts_utc, ts_wib, "REFERENCE", "2022-2026", "Kota Surabaya / Jawa Timur", "fuel_assumptions.csv", "CSV", "6", sha256_file(ASSUMP_DIR / "fuel_assumptions.csv"), "Public Energy Price Benchmark", "verified_assumption", "Menjadi dasar estimasi biaya bahan bakar pada model biaya operasional BBM + Pemeliharaan"),
         ("SRC_ASSET_01", "Asset Benchmark", "Owner Fleet Baseline & LKPP e-Katalog Kendaraan Niaga", "Spesifikasi Armada Terdaftar 191 Unit (65 SB + 126 WW awal) & Armada Aktif 2026 (180 Unit)", "https://e-katalog.lkpp.go.id/", ts_utc, ts_wib, "REFERENCE", "2018-2026", "Kota Surabaya", "fleet_baseline.csv", "CSV", "4", sha256_file(ASSUMP_DIR / "fleet_baseline.csv"), "Project Valuation Baseline", "verified_assumption", "Basis inventaris armada terdaftar dan pemeliharaan berbasis jarak tempuh"),
-        ("SRC_BUDGET_01", "Municipal Budget", "Pemerintah Kota Surabaya / APBD Transportasi Umum", "Alokasi Dana Anggaran Transportasi Umum Pemkot Surabaya vs Kebutuhan Ideal Tahunan (2022-2027)", "https://surabaya.go.id/", ts_utc, ts_wib, "REFERENCE", "2022-2027", "Kota Surabaya", "budget_allocation.csv", "CSV", "6", sha256_file(ASSUMP_DIR / "budget_allocation.csv"), "Public Municipal Budget Record & Plan", "verified_assumption", "Realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7% YoY), serta kebutuhan ideal per tahun 2022-2027 (Rp380 M..Rp660 M)"),
+        ("SRC_BUDGET_01", "Municipal Budget", "Pemerintah Kota Surabaya / APBD Transportasi Umum", "Alokasi Dana Anggaran Transportasi Umum Pemkot Surabaya vs Kebutuhan Ideal Tahunan (2022-2027)", "https://surabaya.go.id/", ts_utc, ts_wib, "REFERENCE", "2022-2027", "Kota Surabaya", "budget_allocation.csv", "CSV", "6", sha256_file(ASSUMP_DIR / "budget_allocation.csv"), "Public Municipal Budget Record & Plan", "verified_assumption", "Realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7% YoY), serta kebutuhan ideal berbasis armada aktif & koridor aktif per tahun 2022-2027 (Rp120,62 M..Rp660,00 M)"),
         ("SRC_CORRIDOR_01", "Corridor Operations", "Dinas Perhubungan Kota Surabaya", "Alokasi Armada Aktif per Koridor (17 Koridor = 180 Unit: 40 SB + 140 WW)", "https://dishub.surabaya.go.id/", ts_utc, ts_wib, "REFERENCE", "2026", "Kota Surabaya", "active_fleet_corridors.csv", "CSV", "17", sha256_file(ASSUMP_DIR / "active_fleet_corridors.csv"), "Operational Fleet Allocation", "verified_assumption", "40 SB aktif (R1, R2, R4, R5) + 140 WW aktif (FD 02..FD 14); FD 01 digabung ke R5, FD 14 ridership N/A"),
     ]
     for a in anchor_sources:
@@ -1428,7 +1466,7 @@ def build_metadata_and_logs(
         ("EST_FIN_02", "Financial Revenue", "Tarif Efektif WiraWiri Suroboyo", "IDR/pax", "3750", "5000", "5000", "Tarif dasar operasional Base = Rp5.000/penumpang (fare_revenue = boardings * 5000)", "financial_monthly", "Skenario Low menguji sensitivitas proporsi transfer gratis 2 jam", "DERIVED", "fare_assumptions.csv"),
         ("EST_FIN_03", "Financial Cost", "Harga Bahan Bakar (Solar Non-Subsidi & Pertalite/Pertamax)", "IDR/liter", "12500 / 10000", "14500 / 10000", "16500 / 12950", "fuel_cost_idr = (vehicle_km / km_per_liter) * price_per_liter", "financial_monthly", "Variasi harga pasar BBM non-subsidi dan subsidi", "DERIVED", "fuel_assumptions.csv"),
         ("EST_FIN_04", "Financial Cost", "Operating Cost (BBM + Pemeliharaan per Km)", "IDR/bulan", "fuel + maint_km", "fuel_cost_idr + sum(vkm_share * maint_idr_per_km)", "fuel + maint_km", "operating_cost_idr = cash_opex_idr = fuel_cost_idr + maintenance_cost_idr; farebox_recovery_pct < 100% setiap bulan", "financial_monthly", "Fokus pada biaya operasional langsung (BBM dan pemeliharaan per km)", "DERIVED", "operating_assumptions.csv + maintenance_assumptions.csv"),
-        ("EST_FIN_05", "Municipal Budget", "Alokasi Dana Anggaran Pemkot Surabaya (2022-2027)", "IDR/tahun", "Rp59,4 M (2023)", "Rp368,06 M vs Rp615 M (2026) / Rp378,0 M vs Rp660 M (2027)", "Rp660,0 M (Ideal 2027)", "2022-2024 tercatat; 2025 interpolasi; 2026 = 378M / 1.027; 2027 rencana +2,7% YoY vs Ideal progresif per tahun (380M, 445M, 510M, 565M, 615M, 660M)", "budget_allocation", "2025 dan 2026 merupakan estimasi turunan dari rencana resmi 2027", "DERIVED", "budget_allocation.csv"),
+        ("EST_FIN_05", "Municipal Budget", "Alokasi Dana Anggaran Pemkot Surabaya (2022-2027)", "IDR/tahun", "Rp59,4 M (2023)", "Rp368,06 M vs Rp624,89 M (2026) / Rp378,0 M vs Rp660,00 M (2027)", "Rp660,0 M (Ideal 2027)", "2022-2024 tercatat; 2025 interpolasi; 2026 = 378M / 1.027; 2027 rencana +2,7% YoY vs Ideal = round(active_fleet * 2,8 M + active_corridors * 7,11 M) per tahun (120,62M..660,00M)", "budget_allocation", "2025 dan 2026 merupakan estimasi turunan dari rencana resmi 2027", "DERIVED", "budget_allocation.csv"),
         ("EST_INF_01", "Infrastructure Audit", "Deduplikasi & Klasifikasi Halte Surabaya", "site", "35m radius", "765 situs fisik (18 Terminal / 77 Standar / 670 Sederhana)", "765 situs", "Cluster 35m EPSG:32749 lalu klasifikasi 18 Terminal, 77 Halte Standar Bershelter, 670 Bus Stop Sederhana", "surabaya_stops_assets", "Kelengkapan tag OSM tidak menjamin kondisi fisik terkini di lapangan", "DERIVED", "bus_stops_osm.geojson"),
         ("EST_SPA_01", "Spatial Coverage", "Estimasi Cakupan Buffer 400m Surabaya", "% luas & jiwa", "0%", "400m Euclidean", "100%", "Luas irisan buffer 400m EPSG:32749 / luas kecamatan * populasi BPS", "surabaya_districts", "Mengasumsikan kepadatan penduduk merata dalam kecamatan dan jarak lurus", "DERIVED", "surabaya_boundaries.geojson + transport_stops.geojson"),
         ("EST_FC_01", "Forecasting", "Proyeksi Ridership 6 Bulan (2026-12..2027-05)", "passengers", "PI 95% Lower", "Winner Point Forecast", "PI 95% Upper", "Evaluasi holdout 6m (2026-06..2026-11) pada data AKTUAL lalu refit penuh", "spti_ridership_forecast", "Tidak menangkap guncangan kebijakan/ekspansi koridor baru", "FORECAST", "ridership_monthly.csv"),
@@ -1526,14 +1564,23 @@ def build_budget_allocation_payload(assumptions: dict[str, pd.DataFrame]) -> dic
     by_year: dict[int, dict[str, Any]] = {}
     for _, row in df.iterrows():
         yr = int(row["year"])
+        active_fleet_year = int(row["active_fleet_year"])
+        active_corridors_year = int(row["active_corridors_year"])
         alloc = float(row["allocated_budget_idr"])
-        ideal = float(row["ideal_budget_idr"])
+        ideal = float(
+            round(
+                active_fleet_year * IDEAL_FLEET_UNIT_COST_IDR
+                + active_corridors_year * IDEAL_CORRIDOR_UNIT_COST_IDR
+            )
+        )
         gap = round(ideal - alloc, 2)
         yoy = round(float(row["yoy_change_pct"]), 2) if pd.notna(row["yoy_change_pct"]) else None
         monthly = round(float(row["monthly_budget_idr"]), 2)
         fulfillment_pct = round((alloc / ideal) * 100.0, 2) if ideal > 0 else 0.0
         rec = {
             "year": yr,
+            "active_fleet_year": active_fleet_year,
+            "active_corridors_year": active_corridors_year,
             "allocated_budget_idr": alloc,
             "ideal_budget_idr": ideal,
             "gap_to_ideal_idr": gap,
@@ -1639,6 +1686,87 @@ def build_active_fleet_corridors_payload(
     }
 
 
+def build_route_expansion_recommendations(
+    sby_boundaries: gpd.GeoDataFrame,
+    all_stops_assets: gpd.GeoDataFrame,
+) -> list[dict[str, Any]]:
+    """Pair top 5 high-gap Surabaya kecamatan with the two nearest major Terminal hubs."""
+    bnd_utm = sby_boundaries.to_crs(METRIC_CRS).copy()
+    stops_utm = all_stops_assets.to_crs(METRIC_CRS).copy()
+    terminals_utm = stops_utm[
+        (stops_utm["asset_class"] == "Terminal")
+        & (stops_utm["stop_name"].astype(str).str.contains("terminal", case=False, na=False))
+    ].copy()
+    if len(terminals_utm) < 2:
+        terminals_utm = stops_utm[stops_utm["asset_class"] == "Terminal"].copy()
+
+    top5 = bnd_utm.sort_values(
+        ["surabaya_gap_index", "surabaya_demand_index", "bps_region_code"],
+        ascending=[False, False, True],
+    ).head(5)
+
+    recs: list[dict[str, Any]] = []
+    for rank_idx, (_, drow) in enumerate(top5.iterrows(), start=1):
+        d_centroid = drow.geometry.centroid
+        t_with_dist = terminals_utm.copy()
+        t_with_dist["_dist_m"] = t_with_dist.geometry.distance(d_centroid)
+        nearest_two = t_with_dist.sort_values("_dist_m").head(2)
+        term_a = nearest_two.iloc[0]
+        term_b = nearest_two.iloc[1]
+
+        dist_km = round((float(term_a["_dist_m"]) + float(term_b["_dist_m"])) / 1000.0, 2)
+        demand_score = round(float(drow["surabaya_demand_index"]), 2)
+        supply_score = round(float(drow["surabaya_supply_index"]), 2)
+        gap_score = round(float(drow["surabaya_gap_index"]), 2)
+        district_name = str(drow["district"])
+        stops_cnt = int(drow["dedup_bus_stops_count"])
+        routes_cnt = int(drow["sby_routes_serving_count"])
+        buf_pct = round(float(drow["bus_400m_area_pct"]), 2)
+
+        rec_service = "Suroboyo Bus" if demand_score >= 55.0 else "WiraWiri Suroboyo"
+        od_label = f"Dari {term_a['stop_name']} -> {district_name} -> {term_b['stop_name']}"
+        if rec_service == "Suroboyo Bus":
+            rationale = (
+                f"Kecamatan {district_name} memiliki indeks permintaan tinggi ({demand_score}) dengan gap layanan {gap_score} "
+                f"(cakupan 400m {buf_pct}%, {stops_cnt} halte, {routes_cnt} rute). Koridor trunk Suroboyo Bus berkapasitas 60 pax/unit "
+                f"direkomendasikan untuk menghubungkan simpul {term_a['stop_name']} dan {term_b['stop_name']}."
+            )
+        else:
+            rationale = (
+                f"Kecamatan {district_name} mengalami defisit suplai (gap {gap_score}, suplai {supply_score}, "
+                f"{stops_cnt} titik halte, {routes_cnt} rute eksisting). Layanan feeder WiraWiri Suroboyo efektif menembus "
+                f"kawasan permukiman dan mengumpan penumpang antara {term_a['stop_name']} dan {term_b['stop_name']}."
+            )
+
+        recs.append(
+            {
+                "rank": rank_idx,
+                "od_label": od_label,
+                "district": district_name,
+                "bps_region_code": str(drow["bps_region_code"]),
+                "origin_terminal": str(term_a["stop_name"]),
+                "origin_site_id": str(term_a["site_id"]),
+                "destination_terminal": str(term_b["stop_name"]),
+                "destination_site_id": str(term_b["site_id"]),
+                "surabaya_priority_rank": int(drow["surabaya_priority_rank"]),
+                "surabaya_gap_index": gap_score,
+                "surabaya_demand_index": demand_score,
+                "surabaya_supply_index": supply_score,
+                "gap_demand_score": gap_score,
+                "distance_km": dist_km,
+                "recommended_service": rec_service,
+                "rationale": rationale,
+                "coordinates": [
+                    [round(float(term_a["lat"]), 6), round(float(term_a["lon"]), 6)],
+                    [round(float(drow["centroid_lat"]), 6), round(float(drow["centroid_lon"]), 6)],
+                    [round(float(term_b["lat"]), 6), round(float(term_b["lon"]), 6)],
+                ],
+            }
+        )
+
+    return recs
+
+
 def build_scenario_defaults(
     assumptions: dict[str, pd.DataFrame],
     fin_df: pd.DataFrame,
@@ -1735,6 +1863,10 @@ def build_scenario_defaults(
             "residual_value_pct": 10.0,
         }
 
+    fb_cap = assumptions["fleet_baseline"].set_index("category_id")["capacity_pax"].to_dict()
+    fb_act = assumptions["fleet_baseline"].set_index("category_id")["active_quantity_2026"].to_dict()
+    total_active_cap_pax = sum(int(fb_act[c]) * int(fb_cap[c]) for c in fb_cap)
+
     return {
         "baseline_year_month": latest_ym,
         "baseline_calendar_days": 30,
@@ -1750,6 +1882,13 @@ def build_scenario_defaults(
             "hiace": 20,
             "microbus": 21,
         },
+        "vehicle_capacity_pax": {
+            "large_bus": int(fb_cap["VEH_SB_LARGE"]),
+            "gran_max": int(fb_cap["VEH_WW_GRANMAX"]),
+            "hiace": int(fb_cap["VEH_WW_HIACE"]),
+            "microbus": int(fb_cap["VEH_WW_MICROBUS"]),
+        },
+        "total_active_capacity_pax": int(total_active_cap_pax),
         "infra_quantities": {
             "terminal": int(reg.loc["INF_PREMIUM", "quantity"]),
             "halte_standar": int(reg.loc["INF_STANDAR", "quantity"]),
@@ -1874,6 +2013,7 @@ def main() -> None:
     scenario_defaults = build_scenario_defaults(assumptions, fin_df, op_df, asset_summary, asset_reg_df)
     budget_allocation_payload = build_budget_allocation_payload(assumptions)
     active_fleet_corridors_payload = build_active_fleet_corridors_payload(assumptions, routes_sby, rid_obs)
+    route_expansion_recommendations = build_route_expansion_recommendations(sby_boundaries, all_stops_assets)
     by_cls_map = {r["category_id"]: int(r["site_count"]) for r in infra_audit_summary["by_class"]}
     stop_points_summary = {
         "total_physical_sites": int(infra_audit_summary["deduplicated_physical_sites"]),
@@ -1914,8 +2054,21 @@ def main() -> None:
         w.writeheader()
         w.writerows(access_log_rows)
 
+    fleet_baseline_df = assumptions["fleet_baseline"].copy()
+    fleet_baseline_df["capacity_pax"] = fleet_baseline_df["capacity_pax"].astype(int)
+    fleet_baseline_df["active_capacity_pax"] = (
+        fleet_baseline_df["active_quantity_2026"].astype(int) * fleet_baseline_df["capacity_pax"]
+    )
+    total_active_cap_pax = int(fleet_baseline_df["active_capacity_pax"].sum())
+    sb_active_cap_pax = int(
+        fleet_baseline_df.loc[fleet_baseline_df["service_name"] == "Suroboyo Bus", "active_capacity_pax"].sum()
+    )
+    ww_active_cap_pax = int(
+        fleet_baseline_df.loc[fleet_baseline_df["service_name"] == "WiraWiri Suroboyo", "active_capacity_pax"].sum()
+    )
+
     fleet_baseline_records = (
-        assumptions["fleet_baseline"]
+        fleet_baseline_df
         .merge(
             asset_reg_df[
                 [
@@ -1968,7 +2121,7 @@ def main() -> None:
                 "Cakupan KPI dan agregasi spasial terbatas pada 31 kecamatan Kota Surabaya (populasi 3.003.860 jiwa, luas 334,50 km2); data Sidoarjo dan Gresik dikecualikan.",
                 "Ridership Suroboyo Bus (104 bulan) dan WiraWiri Suroboyo (42 bulan) merupakan data AKTUAL agregat koridor; tidak tersedia pada tingkat kecamatan (actual_ridership_kecamatan = null), sedangkan koridor FD 14 terpetakan di GeoJSON dengan ridership N/A.",
                 "Model operasional dan finansial Base menggunakan 180 unit armada aktif 2026 (40 Suroboyo Bus pada R1/R2/R4/R5 dari 65 terdaftar + 140 WiraWiri pada FD 02..FD 14), tarif dasar Rp5.000/penumpang, dan biaya operasional BBM + pemeliharaan per km (operating_cost_idr > fare_revenue_idr di setiap bulan aktif).",
-                "Alokasi dana anggaran Pemkot Surabaya (2022-2027) mencakup realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7%), dan perbandingan terhadap kebutuhan ideal tahunan progresif 2022-2027 (Rp380 M..Rp660 M/tahun).",
+                "Alokasi dana anggaran Pemkot Surabaya (2022-2027) mencakup realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7%), dan perbandingan terhadap kebutuhan ideal tahunan berbasis armada aktif dan koridor aktif 2022-2027 (Rp120,62 M..Rp660,00 M/tahun).",
                 "Audit infrastruktur Surabaya menghasilkan 765 titik pemberhentian fisik (18 Terminal, 77 Halte Standar Bershelter, 670 Bus Stop Sederhana) pada 18 koridor Suroboyo Bus dan WiraWiri Suroboyo.",
             ],
         },
@@ -1976,6 +2129,7 @@ def main() -> None:
         "surabaya_districts": sby_df.to_dict("records"),
         "surabaya_clusters": cluster_meta,
         "routes_catalog": routes_catalog,
+        "route_expansion_recommendations": route_expansion_recommendations,
         "ridership_monthly": rid_monthly,
         "ridership_annual": rid_annual,
         "ridership_corridors": rid_corridors,
@@ -1992,6 +2146,9 @@ def main() -> None:
                 "corridors_count": active_fleet_corridors_payload["corridors_count"],
                 "suroboyo_bus_qty": asset_summary["suroboyo_bus_vehicles"],
                 "wirawiri_qty": asset_summary["wirawiri_vehicles"],
+                "total_active_capacity_pax": total_active_cap_pax,
+                "suroboyo_bus_active_capacity_pax": sb_active_cap_pax,
+                "wirawiri_active_capacity_pax": ww_active_cap_pax,
                 "replacement_low_idr": asset_summary["vehicle_replacement_low_idr"],
                 "replacement_base_idr": asset_summary["vehicle_replacement_base_idr"],
                 "replacement_high_idr": asset_summary["vehicle_replacement_high_idr"],

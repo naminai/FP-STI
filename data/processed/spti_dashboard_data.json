@@ -12,8 +12,8 @@
     ],
     "crs_storage": "EPSG:4326",
     "crs_metric_calculation": "EPSG:32749",
-    "generated_at_utc": "2026-12-15T06:44:20Z",
-    "generated_at_wib": "2026-12-15T13:44:20+07:00",
+    "generated_at_utc": "2026-12-15T07:20:37Z",
+    "generated_at_wib": "2026-12-15T14:20:37+07:00",
     "ridership_latest_month": "2026-11",
     "ridership_sb_months": 104,
     "ridership_ww_months": 42,
@@ -60,24 +60,24 @@
       "data/assumptions/active_fleet_corridors.csv": "c016e44759ade974388e91e24a303d64923fe2f33d96a555c6f1c69baee2d6f0",
       "data/assumptions/asset_prices.csv": "128acc8d2f389ac68cdfa900ae83f823335ebecd3784605fa19d45c09dedb992",
       "data/assumptions/asset_useful_life.csv": "16ed0684359fede222e44b020197229f1c2c14d0a46526ece1f06b9fb2062588",
-      "data/assumptions/budget_allocation.csv": "9c97b9531662e3809308fb078d7432c3a3bf0c0f5819261a5b61a8b120c2f33b",
+      "data/assumptions/budget_allocation.csv": "e13e3838c9a999593d28679a96a90303c5f6a731e4ecbe0b5531ce1d948f9e54",
       "data/assumptions/fare_assumptions.csv": "8d49fbe321fe327ca5066bfd753f70989e7a97bd7eb64a16922676ec00ea2398",
-      "data/assumptions/fleet_baseline.csv": "07854fbda1b42c4ee89c58a918502d44fd1bdf77062a400e93e336c83826874d",
+      "data/assumptions/fleet_baseline.csv": "9a912c45e9a67c196b02968f4a53fdb38260fffd45c4c52e2ceab2a98c611b11",
       "data/assumptions/fleet_history.csv": "e2452909aca2911d0b5b27b6836a5821e153cd7c86d0dd2ef78c82e9ad67c17a",
       "data/assumptions/fuel_assumptions.csv": "24673b86bd4a36254d7ed5135966860b4d32313c2f3388dfc91b08055700e289",
       "data/assumptions/maintenance_assumptions.csv": "5d0711b1120d4b0ee6b9f8e97a18d58730b336a582af36fb8609762e9970a1d1",
       "data/assumptions/operating_assumptions.csv": "200e76237b16875a638398b65ab2c6168c9d81f3067b5f5c06b58f75eff3247e",
-      "data/estimated/spti_asset_register.csv": "5b9633f46ba820403385f580d217f03e78b23e884c3c8d6e4a91036b7cb66be7",
+      "data/estimated/spti_asset_register.csv": "b1063bc218a121d7d035e69732abc3879e90601851a2809e15f8ad13d1e41dc5",
       "data/estimated/spti_financial_monthly.csv": "e9bcd2809dd678223f751f492c244607e6c08e218179337e7ac6df017a02ef66",
       "data/estimated/spti_infrastructure_assets.csv": "02f0f4aaf5e9ff658dc3a2924013a48e864e378e7726b988030a7773d4aa64bf",
       "data/estimated/spti_operational_monthly.csv": "cb842d2488bf811614d4085d05af80d092c02a43ebf98e4c3435834886386b7a",
       "data/estimated/spti_ridership_forecast.csv": "6b371896c0fc7617d61bd7808f332bb237de350fe9ca62cc690cebfa1d4d1b49",
-      "data/metadata/data_dictionary.csv": "a22b2f659344d4d8cdc1db21fc05dbb339ea66194ed7fdc0e54620c3384f84c0",
-      "data/metadata/estimation_registry.csv": "d63edc71ca2b934febe66c6a4e6bcc4d82b4b22068d709b709379a1efff82b61",
-      "data/metadata/source_registry.csv": "f023129767caa9ab25c725e3eb8738a55e9c12a74d2779f7ff700493c17a354a",
+      "data/metadata/data_dictionary.csv": "5d457ee6926469c656e97351de0eba7f95ade0ce252a3be4ef148349a19a806b",
+      "data/metadata/estimation_registry.csv": "c44e07dc78b60e66d26120ecbebb4fffd7dddf83be7cb19e51a66d539878f8f8",
+      "data/metadata/source_registry.csv": "7f25ec22948715d5503b3bb53c61d39fde552f09752dcd73893d77bb08e5500c",
       "data/processed/surabaya_boundaries.geojson": "ecf089fab648ae9fa33780f9a1879413beb54c5956c828a4f740fd527ca06510",
       "data/processed/surabaya_stops_assets.geojson": "9c4f2c1c32fc84c81f91da371013342918e76a41076bed1c404032267efba55c",
-      "data/processed/surabaya_routes.geojson": "30ef8ced1e73024ded47446589ead9fc7dc4974bfe58559126ff848b3258d172"
+      "data/processed/surabaya_routes.geojson": "7095b6deb896026540c21b5279eff55f5e8bfc9dc9a686169a771fefeb56313f"
     },
     "integration_links": {
       "github_repo": "https://github.com/naminai/FP-STI",
@@ -90,7 +90,7 @@
       "Cakupan KPI dan agregasi spasial terbatas pada 31 kecamatan Kota Surabaya (populasi 3.003.860 jiwa, luas 334,50 km2); data Sidoarjo dan Gresik dikecualikan.",
       "Ridership Suroboyo Bus (104 bulan) dan WiraWiri Suroboyo (42 bulan) merupakan data AKTUAL agregat koridor; tidak tersedia pada tingkat kecamatan (actual_ridership_kecamatan = null), sedangkan koridor FD 14 terpetakan di GeoJSON dengan ridership N/A.",
       "Model operasional dan finansial Base menggunakan 180 unit armada aktif 2026 (40 Suroboyo Bus pada R1/R2/R4/R5 dari 65 terdaftar + 140 WiraWiri pada FD 02..FD 14), tarif dasar Rp5.000/penumpang, dan biaya operasional BBM + pemeliharaan per km (operating_cost_idr > fare_revenue_idr di setiap bulan aktif).",
-      "Alokasi dana anggaran Pemkot Surabaya (2022-2027) mencakup realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7%), dan perbandingan terhadap kebutuhan ideal tahunan progresif 2022-2027 (Rp380 M..Rp660 M/tahun).",
+      "Alokasi dana anggaran Pemkot Surabaya (2022-2027) mencakup realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7%), dan perbandingan terhadap kebutuhan ideal tahunan berbasis armada aktif dan koridor aktif 2022-2027 (Rp120,62 M..Rp660,00 M/tahun).",
       "Audit infrastruktur Surabaya menghasilkan 765 titik pemberhentian fisik (18 Terminal, 77 Halte Standar Bershelter, 670 Bus Stop Sederhana) pada 18 koridor Suroboyo Bus dan WiraWiri Suroboyo."
     ]
   },
@@ -1371,7 +1371,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 11,
+      "route_description": "Koridor utama utara-selatan Suroboyo Bus yang menghubungkan Terminal Purabaya menuju kawasan Pelabuhan Tanjung Perak melalui Wonokromo, Tunjungan, dan Bubutan."
     },
     {
       "route_id": "SB_R2",
@@ -1400,7 +1402,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 11,
+      "route_description": "Koridor utama timur-barat Suroboyo Bus dari kawasan Kejawan dan ITS di Surabaya Timur melintasi pusat kota menuju Kampus UNESA di Surabaya Barat."
     },
     {
       "route_id": "SB_R4",
@@ -1425,7 +1429,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 8,
+      "route_description": "Koridor penghubung selatan-timur Suroboyo Bus dari Terminal Purabaya melintasi Rungkut dan MERR Sukolilo hingga kawasan UNAIR Kampus C Mulyorejo."
     },
     {
       "route_id": "SB_R5",
@@ -1449,7 +1455,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 10,
+      "route_description": "Koridor barat-pusat Suroboyo Bus dari Terminal Benowo dan Pakal melintasi Tandes, Sukomanunggal, serta Sawahan menuju kawasan pusat kota Tunjungan."
     },
     {
       "route_id": "SB_SBT",
@@ -1473,7 +1481,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 0,
+      "route_description": "Koridor khusus Bus Tingkat wisata dan perkotaan di poros tengah Surabaya dari koridor Wonokromo hingga kawasan Tunjungan dan Bubutan."
     },
     {
       "route_id": "WW_FD02",
@@ -1494,7 +1504,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 4,
+      "route_description": "Koridor feeder penghubung kawasan komersial Mayjend Sungkono dan Dukuh Pakis menuju pusat pemerintahan Balai Kota Surabaya di Genteng."
     },
     {
       "route_id": "WW_FD03",
@@ -1515,7 +1527,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 18,
+      "route_description": "Koridor feeder selatan-tenggara dari Terminal Intermoda Joyoboyo (TIJ) menuju kawasan permukiman dan kampus di Rungkut serta Gunung Anyar."
     },
     {
       "route_id": "WW_FD04",
@@ -1542,7 +1556,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 14,
+      "route_description": "Koridor feeder poros industri-heritage dari kawasan industri SIER Tenggilis Mejoyo melintasi Wonokromo dan Genteng menuju kawasan Kota Lama dan Pabean Cantian."
     },
     {
       "route_id": "WW_FD05",
@@ -1566,7 +1582,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 10,
+      "route_description": "Koridor feeder Surabaya Barat yang melayani koridor Mayjend Sungkono, Wiyung, Lakarsantri, Sambikerep, dan kawasan Puspa Raya hingga Tandes."
     },
     {
       "route_id": "WW_FD06",
@@ -1587,7 +1605,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 19,
+      "route_description": "Koridor feeder barat daya dari Terminal Intermoda Joyoboyo (TIJ) melintasi Dukuh Pakis, Wiyung, dan Karang Pilang menuju Terminal Lidah Kulon."
     },
     {
       "route_id": "WW_FD07",
@@ -1611,7 +1631,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 8,
+      "route_description": "Koridor feeder lintas tengah dari Terminal Bratang di Gubeng melintasi Tambaksari dan Tegalsari menuju simpul Pasar Turi di Bubutan."
     },
     {
       "route_id": "WW_FD08",
@@ -1634,7 +1656,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 4,
+      "route_description": "Koridor feeder Surabaya Barat yang menghubungkan Terminal Tambak Osowilangon (TOW) di Benowo melalui Tandes dan Asem Rowo menuju kawasan UNESA Lakarsantri."
     },
     {
       "route_id": "WW_FD09",
@@ -1658,7 +1682,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 19,
+      "route_description": "Koridor feeder penghubung selatan-barat dari Terminal Menanggal di Gayungan melintasi Jambangan, Dukuh Pakis, dan Tandes menuju Terminal Manukan."
     },
     {
       "route_id": "WW_FD10",
@@ -1680,7 +1706,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 8,
+      "route_description": "Koridor feeder timur-utara dari Terminal Keputih Sukolilo melintasi Mulyorejo, Gubeng, dan Simokerto menuju kawasan Bunguran di Pabean Cantian."
     },
     {
       "route_id": "WW_FD11",
@@ -1700,7 +1728,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 6,
+      "route_description": "Koridor feeder Surabaya Timur-Utara dari Terminal Bratang melintasi Gubeng, Sukolilo, dan Mulyorejo menuju kawasan pesisir Bulak."
     },
     {
       "route_id": "WW_FD12",
@@ -1724,7 +1754,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 12,
+      "route_description": "Koridor feeder lingkar timur dari Terminal Purabaya melintasi koridor MERR Gunung Anyar, Rungkut, dan kampus ITS Sukolilo menuju Kenjeran Park di Bulak."
     },
     {
       "route_id": "WW_FD13",
@@ -1749,7 +1781,9 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 10,
+      "route_description": "Koridor feeder layanan kesehatan dan permukiman timur-tengah yang menghubungkan RSUD Eka Candrarini Gunung Anyar dengan RSUD dr. Mohamad Soewandhie di Simokerto."
     },
     {
       "route_id": "WW_FD14",
@@ -1773,7 +1807,171 @@
       "source_name": "Community Open Transit Dataset (DoubleA4/busmapsby)",
       "source_url": "https://raw.githubusercontent.com/DoubleA4/busmapsby/main/routedata.json",
       "license_note": "Open Source GitHub Repository (Public)",
-      "service_scope": "Core Surabaya"
+      "service_scope": "Core Surabaya",
+      "active_units": 8,
+      "route_description": "Koridor feeder Surabaya Utara dari Terminal Bulak melintasi Kenjeran, Semampir, Simokerto, dan Tambaksari menuju simpul Pasar Turi di Bubutan."
+    }
+  ],
+  "route_expansion_recommendations": [
+    {
+      "rank": 1,
+      "od_label": "Dari Terminal Kedung Cowek -> Kenjeran -> Terminal Kalimas Barat",
+      "district": "Kenjeran",
+      "bps_region_code": "35.78.17",
+      "origin_terminal": "Terminal Kedung Cowek",
+      "origin_site_id": "SBY_SITE_0015",
+      "destination_terminal": "Terminal Kalimas Barat",
+      "destination_site_id": "SBY_SITE_0007",
+      "surabaya_priority_rank": 1,
+      "surabaya_gap_index": 29.38,
+      "surabaya_demand_index": 41.26,
+      "surabaya_supply_index": 11.88,
+      "gap_demand_score": 29.38,
+      "distance_km": 4.76,
+      "recommended_service": "WiraWiri Suroboyo",
+      "rationale": "Kecamatan Kenjeran mengalami defisit suplai (gap 29.38, suplai 11.88, 2 titik halte, 1 rute eksisting). Layanan feeder WiraWiri Suroboyo efektif menembus kawasan permukiman dan mengumpan penumpang antara Terminal Kedung Cowek dan Terminal Kalimas Barat.",
+      "coordinates": [
+        [
+          -7.212813,
+          112.779343
+        ],
+        [
+          -7.217661,
+          112.768854
+        ],
+        [
+          -7.223198,
+          112.737831
+        ]
+      ]
+    },
+    {
+      "rank": 2,
+      "od_label": "Dari Terminal Kalimas Barat -> Semampir -> Terminal Kasuari",
+      "district": "Semampir",
+      "bps_region_code": "35.78.16",
+      "origin_terminal": "Terminal Kalimas Barat",
+      "origin_site_id": "SBY_SITE_0007",
+      "destination_terminal": "Terminal Kasuari",
+      "destination_site_id": "SBY_SITE_0001",
+      "surabaya_priority_rank": 2,
+      "surabaya_gap_index": 27.24,
+      "surabaya_demand_index": 39.63,
+      "surabaya_supply_index": 12.39,
+      "gap_demand_score": 27.24,
+      "distance_km": 4.3,
+      "recommended_service": "WiraWiri Suroboyo",
+      "rationale": "Kecamatan Semampir mengalami defisit suplai (gap 27.24, suplai 12.39, 5 titik halte, 1 rute eksisting). Layanan feeder WiraWiri Suroboyo efektif menembus kawasan permukiman dan mengumpan penumpang antara Terminal Kalimas Barat dan Terminal Kasuari.",
+      "coordinates": [
+        [
+          -7.223198,
+          112.737831
+        ],
+        [
+          -7.213851,
+          112.748409
+        ],
+        [
+          -7.235369,
+          112.736328
+        ]
+      ]
+    },
+    {
+      "rank": 3,
+      "od_label": "Dari Terminal Dukuh Kupang -> Sawahan -> Terminal Intermoda Joyoboyo",
+      "district": "Sawahan",
+      "bps_region_code": "35.78.06",
+      "origin_terminal": "Terminal Dukuh Kupang",
+      "origin_site_id": "SBY_SITE_0012",
+      "destination_terminal": "Terminal Intermoda Joyoboyo",
+      "destination_site_id": "SBY_SITE_0009",
+      "surabaya_priority_rank": 3,
+      "surabaya_gap_index": 13.34,
+      "surabaya_demand_index": 58.78,
+      "surabaya_supply_index": 45.44,
+      "gap_demand_score": 13.34,
+      "distance_km": 4.73,
+      "recommended_service": "Suroboyo Bus",
+      "rationale": "Kecamatan Sawahan memiliki indeks permintaan tinggi (58.78) dengan gap layanan 13.34 (cakupan 400m 52.33%, 17 halte, 8 rute). Koridor trunk Suroboyo Bus berkapasitas 60 pax/unit direkomendasikan untuk menghubungkan simpul Terminal Dukuh Kupang dan Terminal Intermoda Joyoboyo.",
+      "coordinates": [
+        [
+          -7.28138,
+          112.711868
+        ],
+        [
+          -7.273057,
+          112.721454
+        ],
+        [
+          -7.298939,
+          112.736355
+        ]
+      ]
+    },
+    {
+      "rank": 4,
+      "od_label": "Dari Terminal Menanggal -> Karang Pilang -> Terminal Lidah Kulon",
+      "district": "Karang Pilang",
+      "bps_region_code": "35.78.01",
+      "origin_terminal": "Terminal Menanggal",
+      "origin_site_id": "SBY_SITE_0014",
+      "destination_terminal": "Terminal Lidah Kulon",
+      "destination_site_id": "SBY_SITE_0039",
+      "surabaya_priority_rank": 4,
+      "surabaya_gap_index": 13.11,
+      "surabaya_demand_index": 13.11,
+      "surabaya_supply_index": 0.0,
+      "gap_demand_score": 13.11,
+      "distance_km": 8.54,
+      "recommended_service": "WiraWiri Suroboyo",
+      "rationale": "Kecamatan Karang Pilang mengalami defisit suplai (gap 13.11, suplai 0.0, 0 titik halte, 1 rute eksisting). Layanan feeder WiraWiri Suroboyo efektif menembus kawasan permukiman dan mengumpan penumpang antara Terminal Menanggal dan Terminal Lidah Kulon.",
+      "coordinates": [
+        [
+          -7.341619,
+          112.722538
+        ],
+        [
+          -7.33517,
+          112.688448
+        ],
+        [
+          -7.312987,
+          112.652035
+        ]
+      ]
+    },
+    {
+      "rank": 5,
+      "od_label": "Dari Terminal Petojo -> Tambaksari -> Terminal Kenjeran",
+      "district": "Tambaksari",
+      "bps_region_code": "35.78.10",
+      "origin_terminal": "Terminal Petojo",
+      "origin_site_id": "SBY_SITE_0493",
+      "destination_terminal": "Terminal Kenjeran",
+      "destination_site_id": "SBY_SITE_0013",
+      "surabaya_priority_rank": 5,
+      "surabaya_gap_index": 11.38,
+      "surabaya_demand_index": 58.16,
+      "surabaya_supply_index": 46.78,
+      "gap_demand_score": 11.38,
+      "distance_km": 5.13,
+      "recommended_service": "Suroboyo Bus",
+      "rationale": "Kecamatan Tambaksari memiliki indeks permintaan tinggi (58.16) dengan gap layanan 11.38 (cakupan 400m 45.67%, 23 halte, 7 rute). Koridor trunk Suroboyo Bus berkapasitas 60 pax/unit direkomendasikan untuk menghubungkan simpul Terminal Petojo dan Terminal Kenjeran.",
+      "coordinates": [
+        [
+          -7.264661,
+          112.756682
+        ],
+        [
+          -7.250693,
+          112.76806
+        ],
+        [
+          -7.24056,
+          112.794559
+        ]
+      ]
     }
   ],
   "ridership_monthly": [
@@ -4995,61 +5193,73 @@
     "annual": [
       {
         "year": 2022,
+        "active_fleet_year": 38,
+        "active_corridors_year": 2,
         "allocated_budget_idr": 68200000000.0,
-        "ideal_budget_idr": 380000000000.0,
-        "gap_to_ideal_idr": 311800000000.0,
-        "fulfillment_pct": 17.95,
+        "ideal_budget_idr": 120622222222.0,
+        "gap_to_ideal_idr": 52422222222.0,
+        "fulfillment_pct": 56.54,
         "yoy_change_pct": null,
         "monthly_budget_idr": 5683333333.33,
         "budget_basis": "Tercatat",
-        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2022 sebesar Rp68,2 M vs kebutuhan ideal Rp380,0 M (pemenuhan 17,95%)"
+        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2022 sebesar Rp68,2 M vs kebutuhan ideal Rp120,62 M berbasis 38 armada aktif & 2 koridor aktif (pemenuhan 56,54%)"
       },
       {
         "year": 2023,
+        "active_fleet_year": 92,
+        "active_corridors_year": 12,
         "allocated_budget_idr": 59400000000.0,
-        "ideal_budget_idr": 445000000000.0,
-        "gap_to_ideal_idr": 385600000000.0,
-        "fulfillment_pct": 13.35,
+        "ideal_budget_idr": 342933333333.0,
+        "gap_to_ideal_idr": 283533333333.0,
+        "fulfillment_pct": 17.32,
         "yoy_change_pct": -12.9,
         "monthly_budget_idr": 4950000000.0,
         "budget_basis": "Tercatat",
-        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2023 sebesar Rp59,4 M vs kebutuhan ideal Rp445,0 M (pemenuhan 13,35%)"
+        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2023 sebesar Rp59,4 M vs kebutuhan ideal Rp342,93 M berbasis 92 armada aktif & 12 koridor aktif (pemenuhan 17,32%)"
       },
       {
         "year": 2024,
+        "active_fleet_year": 135,
+        "active_corridors_year": 14,
         "allocated_budget_idr": 108300000000.0,
-        "ideal_budget_idr": 510000000000.0,
-        "gap_to_ideal_idr": 401700000000.0,
-        "fulfillment_pct": 21.24,
+        "ideal_budget_idr": 477555555556.0,
+        "gap_to_ideal_idr": 369255555556.0,
+        "fulfillment_pct": 22.68,
         "yoy_change_pct": 82.32,
         "monthly_budget_idr": 9025000000.0,
         "budget_basis": "Tercatat",
-        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2024 sebesar Rp108,3 M vs kebutuhan ideal Rp510,0 M (pemenuhan 21,24%)"
+        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2024 sebesar Rp108,3 M vs kebutuhan ideal Rp477,56 M berbasis 135 armada aktif & 14 koridor aktif (pemenuhan 22,68%)"
       },
       {
         "year": 2025,
+        "active_fleet_year": 158,
+        "active_corridors_year": 15,
         "allocated_budget_idr": 238181158715.0,
-        "ideal_budget_idr": 565000000000.0,
-        "gap_to_ideal_idr": 326818841285.0,
-        "fulfillment_pct": 42.16,
+        "ideal_budget_idr": 549066666667.0,
+        "gap_to_ideal_idr": 310885507952.0,
+        "fulfillment_pct": 43.38,
         "yoy_change_pct": 119.93,
         "monthly_budget_idr": 19848429892.92,
         "budget_basis": "Estimasi Interpolasi",
-        "notes": "Estimasi interpolasi transisi 2024-2026 sebesar Rp238,18 M vs kebutuhan ideal Rp565,0 M (pemenuhan 42,16%)"
+        "notes": "Estimasi interpolasi transisi 2024-2026 sebesar Rp238,18 M vs kebutuhan ideal Rp549,07 M berbasis 158 armada aktif & 15 koridor aktif (pemenuhan 43,38%)"
       },
       {
         "year": 2026,
+        "active_fleet_year": 180,
+        "active_corridors_year": 17,
         "allocated_budget_idr": 368062317429.0,
-        "ideal_budget_idr": 615000000000.0,
-        "gap_to_ideal_idr": 246937682571.0,
-        "fulfillment_pct": 59.85,
+        "ideal_budget_idr": 624888888889.0,
+        "gap_to_ideal_idr": 256826571460.0,
+        "fulfillment_pct": 58.9,
         "yoy_change_pct": 54.53,
         "monthly_budget_idr": 30671859785.75,
         "budget_basis": "Diturunkan dari Rencana 2027",
-        "notes": "Dihitung dari rencana 2027 Rp378 M / 1.027 vs kebutuhan ideal Rp615,0 M (pemenuhan 59,85%)"
+        "notes": "Dihitung dari rencana 2027 Rp378 M / 1.027 vs kebutuhan ideal Rp624,89 M berbasis 180 armada aktif & 17 koridor aktif (pemenuhan 58,90%)"
       },
       {
         "year": 2027,
+        "active_fleet_year": 190,
+        "active_corridors_year": 18,
         "allocated_budget_idr": 378000000000.0,
         "ideal_budget_idr": 660000000000.0,
         "gap_to_ideal_idr": 282000000000.0,
@@ -5057,7 +5267,7 @@
         "yoy_change_pct": 2.7,
         "monthly_budget_idr": 31500000000.0,
         "budget_basis": "Rencana (+2.7% YoY)",
-        "notes": "Rencana anggaran 2027 Rp378,0 M (+2,7% vs 2026) vs kebutuhan ideal Rp660,0 M (gap Rp282,0 M; pemenuhan 57,27%)"
+        "notes": "Rencana anggaran 2027 Rp378,0 M (+2,7% vs 2026) vs kebutuhan ideal Rp660,00 M berbasis 190 armada aktif & 18 koridor aktif (gap Rp282,0 M; pemenuhan 57,27%)"
       }
     ],
     "summary": {
@@ -5067,11 +5277,11 @@
       "year_2025_est_idr": 238181158715.0,
       "year_2026_est_idr": 368062317429.0,
       "plan_2027_idr": 378000000000.0,
-      "ideal_2022_idr": 380000000000.0,
-      "ideal_2023_idr": 445000000000.0,
-      "ideal_2024_idr": 510000000000.0,
-      "ideal_2025_idr": 565000000000.0,
-      "ideal_2026_idr": 615000000000.0,
+      "ideal_2022_idr": 120622222222.0,
+      "ideal_2023_idr": 342933333333.0,
+      "ideal_2024_idr": 477555555556.0,
+      "ideal_2025_idr": 549066666667.0,
+      "ideal_2026_idr": 624888888889.0,
       "ideal_2027_idr": 660000000000.0,
       "gap_ideal_2027_idr": 282000000000.0,
       "fulfillment_2027_pct": 57.27,
@@ -5333,13 +5543,15 @@
         "operational_status": "Active / Operational (40 aktif / 25 cadangan)",
         "seat_capacity_est": 35,
         "crush_capacity_est": 60,
+        "capacity_pax": 60,
         "fuel_type": "Solar / Biosolar (B35)",
         "fuel_efficiency_km_per_liter_low": 3.0,
         "fuel_efficiency_km_per_liter_base": 2.8,
         "fuel_efficiency_km_per_liter_high": 2.6,
         "source_basis": "Inventaris terdaftar 65 unit (40 unit aktif pada R1/R2/R4/R5, 25 cadangan/perawatan)",
         "data_status": "DERIVED",
-        "notes": "Armada bus besar koridor utama R1/R2/R4/R5 (efisiensi Base 2.8 km/L)",
+        "notes": "Armada bus besar koridor utama R1/R2/R4/R5 (efisiensi Base 2.8 km/L; kapasitas 60 pax/unit)",
+        "active_capacity_pax": 2400,
         "unit_price_low_idr": 1500000000.0,
         "unit_price_base_idr": 1800000000.0,
         "unit_price_high_idr": 2200000000.0,
@@ -5364,13 +5576,15 @@
         "operational_status": "Active / Operational",
         "seat_capacity_est": 10,
         "crush_capacity_est": 12,
+        "capacity_pax": 11,
         "fuel_type": "Pertalite / Bensin",
         "fuel_efficiency_km_per_liter_low": 8.6,
         "fuel_efficiency_km_per_liter_base": 8.2,
         "fuel_efficiency_km_per_liter_high": 7.8,
         "source_basis": "Inventaris awal 89 unit; alokasi operasional aktif 2026 FD 02-FD 14 total 140 WW (99 Gran Max)",
         "data_status": "DERIVED",
-        "notes": "Unit feeder mikrobus kompak pada koridor FD 02-FD 14 (efisiensi Base 8.2 km/L)",
+        "notes": "Unit feeder mikrobus kompak pada koridor FD 02-FD 14 (efisiensi Base 8.2 km/L; kapasitas 11 pax/unit)",
+        "active_capacity_pax": 1089,
         "unit_price_low_idr": 210000000.0,
         "unit_price_base_idr": 250000000.0,
         "unit_price_high_idr": 290000000.0,
@@ -5395,13 +5609,15 @@
         "operational_status": "Active / Operational",
         "seat_capacity_est": 14,
         "crush_capacity_est": 16,
+        "capacity_pax": 15,
         "fuel_type": "Solar / Biosolar (B35)",
         "fuel_efficiency_km_per_liter_low": 8.0,
         "fuel_efficiency_km_per_liter_base": 7.6,
         "fuel_efficiency_km_per_liter_high": 7.2,
         "source_basis": "Inventaris awal 18 unit; alokasi operasional aktif 2026 FD 02-FD 14 total 140 WW (20 HiAce)",
         "data_status": "DERIVED",
-        "notes": "Unit feeder commuter berkapasitas menengah (efisiensi Base 7.6 km/L)",
+        "notes": "Unit feeder commuter berkapasitas menengah (efisiensi Base 7.6 km/L; kapasitas 15 pax/unit)",
+        "active_capacity_pax": 300,
         "unit_price_low_idr": 550000000.0,
         "unit_price_base_idr": 650000000.0,
         "unit_price_high_idr": 750000000.0,
@@ -5426,13 +5642,15 @@
         "operational_status": "Active / Operational",
         "seat_capacity_est": 19,
         "crush_capacity_est": 24,
+        "capacity_pax": 24,
         "fuel_type": "Solar / Biosolar (B35)",
         "fuel_efficiency_km_per_liter_low": 7.6,
         "fuel_efficiency_km_per_liter_base": 7.2,
         "fuel_efficiency_km_per_liter_high": 6.8,
         "source_basis": "Inventaris awal 19 unit; alokasi operasional aktif 2026 FD 02-FD 14 total 140 WW (21 Microbus)",
         "data_status": "DERIVED",
-        "notes": "Unit feeder microbus berkapasitas lebih tinggi (efisiensi Base 7.2 km/L)",
+        "notes": "Unit feeder microbus berkapasitas lebih tinggi (efisiensi Base 7.2 km/L; kapasitas 24 pax/unit)",
+        "active_capacity_pax": 504,
         "unit_price_low_idr": 750000000.0,
         "unit_price_base_idr": 900000000.0,
         "unit_price_high_idr": 1050000000.0,
@@ -5454,6 +5672,9 @@
       "corridors_count": 17,
       "suroboyo_bus_qty": 65,
       "wirawiri_qty": 126,
+      "total_active_capacity_pax": 4293,
+      "suroboyo_bus_active_capacity_pax": 2400,
+      "wirawiri_active_capacity_pax": 1893,
       "replacement_low_idr": 140340000000.0,
       "replacement_base_idr": 168050000000.0,
       "replacement_high_idr": 202260000000.0,
@@ -34550,6 +34771,7 @@
         "asset_class": "Trunk Bus",
         "asset_name": "Large Bus",
         "quantity": 65,
+        "capacity_pax": 60.0,
         "acquisition_period": "2018-2026 (bertahap)",
         "ownership_status": "Pemkot / Dishub Surabaya",
         "operational_status": "Active / Operational (40 aktif / 25 cadangan)",
@@ -34580,6 +34802,7 @@
         "asset_class": "Feeder Angkutan",
         "asset_name": "Daihatsu Gran Max",
         "quantity": 89,
+        "capacity_pax": 11.0,
         "acquisition_period": "2023-2026 (bertahap)",
         "ownership_status": "Pemkot / Dishub Surabaya",
         "operational_status": "Active / Operational",
@@ -34610,6 +34833,7 @@
         "asset_class": "Feeder Angkutan",
         "asset_name": "Toyota HiAce",
         "quantity": 18,
+        "capacity_pax": 15.0,
         "acquisition_period": "2023-2026 (bertahap)",
         "ownership_status": "Pemkot / Dishub Surabaya",
         "operational_status": "Active / Operational",
@@ -34640,6 +34864,7 @@
         "asset_class": "Feeder Angkutan",
         "asset_name": "Microbus",
         "quantity": 19,
+        "capacity_pax": 24.0,
         "acquisition_period": "2023-2026 (bertahap)",
         "ownership_status": "Pemkot / Dishub Surabaya",
         "operational_status": "Active / Operational",
@@ -34670,6 +34895,7 @@
         "asset_class": "Perangkat Telematika",
         "asset_name": "GPS Tracker",
         "quantity": 191,
+        "capacity_pax": null,
         "acquisition_period": "2018-2026 (1 set/unit)",
         "ownership_status": "Pemkot / Dishub Surabaya (Simulasi)",
         "operational_status": "Active / Installed",
@@ -34700,6 +34926,7 @@
         "asset_class": "Perangkat Keamanan",
         "asset_name": "Vehicle CCTV",
         "quantity": 191,
+        "capacity_pax": null,
         "acquisition_period": "2018-2026 (1 set/unit)",
         "ownership_status": "Pemkot / Dishub Surabaya (Simulasi)",
         "operational_status": "Active / Installed",
@@ -34730,6 +34957,7 @@
         "asset_class": "Perangkat Transaksi",
         "asset_name": "Ticketing Device (QRIS/EDC)",
         "quantity": 191,
+        "capacity_pax": null,
         "acquisition_period": "2018-2026 (1 set/unit)",
         "ownership_status": "Pemkot / Dishub Surabaya (Simulasi)",
         "operational_status": "Active / Installed",
@@ -34760,6 +34988,7 @@
         "asset_class": "Terminal",
         "asset_name": "Terminal",
         "quantity": 18,
+        "capacity_pax": null,
         "acquisition_period": "2018-2026 (Audit Spasial OSM)",
         "ownership_status": "Pemkot / Dishub Surabaya (Audit Spasial)",
         "operational_status": "Active / Audited",
@@ -34790,6 +35019,7 @@
         "asset_class": "Halte Standar Bershelter",
         "asset_name": "Halte Standar Bershelter",
         "quantity": 77,
+        "capacity_pax": null,
         "acquisition_period": "2018-2026 (Audit Spasial OSM)",
         "ownership_status": "Pemkot / Dishub Surabaya (Audit Spasial)",
         "operational_status": "Active / Audited",
@@ -34820,6 +35050,7 @@
         "asset_class": "Bus Stop Sederhana",
         "asset_name": "Bus Stop Sederhana",
         "quantity": 670,
+        "capacity_pax": null,
         "acquisition_period": "2018-2026 (Audit Spasial OSM)",
         "ownership_status": "Pemkot / Dishub Surabaya (Audit Spasial)",
         "operational_status": "Active / Audited",
@@ -34850,6 +35081,7 @@
         "asset_class": "Titik Pemberhentian Tanpa Bangunan Teridentifikasi",
         "asset_name": "Titik Pemberhentian Tanpa Bangunan Teridentifikasi",
         "quantity": 0,
+        "capacity_pax": null,
         "acquisition_period": "2018-2026 (Audit Spasial OSM)",
         "ownership_status": "Pemkot / Dishub Surabaya (Audit Spasial)",
         "operational_status": "None Unidentified After 35m Dedup",
@@ -37054,6 +37286,13 @@
       "hiace": 20,
       "microbus": 21
     },
+    "vehicle_capacity_pax": {
+      "large_bus": 60,
+      "gran_max": 11,
+      "hiace": 15,
+      "microbus": 24
+    },
+    "total_active_capacity_pax": 4293,
     "infra_quantities": {
       "terminal": 18,
       "halte_standar": 77,
@@ -37750,63 +37989,75 @@
     "budget_allocation": [
       {
         "year": 2022,
+        "active_fleet_year": 38,
+        "active_corridors_year": 2,
         "allocated_budget_idr": 68200000000,
-        "ideal_budget_idr": 380000000000,
-        "gap_to_ideal_idr": 311800000000,
+        "ideal_budget_idr": 120622222222,
+        "gap_to_ideal_idr": 52422222222,
         "yoy_change_pct": null,
         "monthly_budget_idr": 5683333333.33,
         "budget_basis": "Tercatat",
-        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2022 sebesar Rp68,2 M vs kebutuhan ideal Rp380,0 M (pemenuhan 17,95%)"
+        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2022 sebesar Rp68,2 M vs kebutuhan ideal Rp120,62 M berbasis 38 armada aktif & 2 koridor aktif (pemenuhan 56,54%)"
       },
       {
         "year": 2023,
+        "active_fleet_year": 92,
+        "active_corridors_year": 12,
         "allocated_budget_idr": 59400000000,
-        "ideal_budget_idr": 445000000000,
-        "gap_to_ideal_idr": 385600000000,
+        "ideal_budget_idr": 342933333333,
+        "gap_to_ideal_idr": 283533333333,
         "yoy_change_pct": -12.9,
         "monthly_budget_idr": 4950000000.0,
         "budget_basis": "Tercatat",
-        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2023 sebesar Rp59,4 M vs kebutuhan ideal Rp445,0 M (pemenuhan 13,35%)"
+        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2023 sebesar Rp59,4 M vs kebutuhan ideal Rp342,93 M berbasis 92 armada aktif & 12 koridor aktif (pemenuhan 17,32%)"
       },
       {
         "year": 2024,
+        "active_fleet_year": 135,
+        "active_corridors_year": 14,
         "allocated_budget_idr": 108300000000,
-        "ideal_budget_idr": 510000000000,
-        "gap_to_ideal_idr": 401700000000,
+        "ideal_budget_idr": 477555555556,
+        "gap_to_ideal_idr": 369255555556,
         "yoy_change_pct": 82.32,
         "monthly_budget_idr": 9025000000.0,
         "budget_basis": "Tercatat",
-        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2024 sebesar Rp108,3 M vs kebutuhan ideal Rp510,0 M (pemenuhan 21,24%)"
+        "notes": "Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2024 sebesar Rp108,3 M vs kebutuhan ideal Rp477,56 M berbasis 135 armada aktif & 14 koridor aktif (pemenuhan 22,68%)"
       },
       {
         "year": 2025,
+        "active_fleet_year": 158,
+        "active_corridors_year": 15,
         "allocated_budget_idr": 238181158715,
-        "ideal_budget_idr": 565000000000,
-        "gap_to_ideal_idr": 326818841285,
+        "ideal_budget_idr": 549066666667,
+        "gap_to_ideal_idr": 310885507952,
         "yoy_change_pct": 119.93,
         "monthly_budget_idr": 19848429892.92,
         "budget_basis": "Estimasi Interpolasi",
-        "notes": "Estimasi interpolasi transisi 2024-2026 sebesar Rp238,18 M vs kebutuhan ideal Rp565,0 M (pemenuhan 42,16%)"
+        "notes": "Estimasi interpolasi transisi 2024-2026 sebesar Rp238,18 M vs kebutuhan ideal Rp549,07 M berbasis 158 armada aktif & 15 koridor aktif (pemenuhan 43,38%)"
       },
       {
         "year": 2026,
+        "active_fleet_year": 180,
+        "active_corridors_year": 17,
         "allocated_budget_idr": 368062317429,
-        "ideal_budget_idr": 615000000000,
-        "gap_to_ideal_idr": 246937682571,
+        "ideal_budget_idr": 624888888889,
+        "gap_to_ideal_idr": 256826571460,
         "yoy_change_pct": 54.53,
         "monthly_budget_idr": 30671859785.75,
         "budget_basis": "Diturunkan dari Rencana 2027",
-        "notes": "Dihitung dari rencana 2027 Rp378 M / 1.027 vs kebutuhan ideal Rp615,0 M (pemenuhan 59,85%)"
+        "notes": "Dihitung dari rencana 2027 Rp378 M / 1.027 vs kebutuhan ideal Rp624,89 M berbasis 180 armada aktif & 17 koridor aktif (pemenuhan 58,90%)"
       },
       {
         "year": 2027,
+        "active_fleet_year": 190,
+        "active_corridors_year": 18,
         "allocated_budget_idr": 378000000000,
         "ideal_budget_idr": 660000000000,
         "gap_to_ideal_idr": 282000000000,
         "yoy_change_pct": 2.7,
         "monthly_budget_idr": 31500000000.0,
         "budget_basis": "Rencana (+2.7% YoY)",
-        "notes": "Rencana anggaran 2027 Rp378,0 M (+2,7% vs 2026) vs kebutuhan ideal Rp660,0 M (gap Rp282,0 M; pemenuhan 57,27%)"
+        "notes": "Rencana anggaran 2027 Rp378,0 M (+2,7% vs 2026) vs kebutuhan ideal Rp660,00 M berbasis 190 armada aktif & 18 koridor aktif (gap Rp282,0 M; pemenuhan 57,27%)"
       }
     ],
     "active_fleet_corridors": [
@@ -38300,8 +38551,8 @@
         "institution": "Pemerintah Kota Surabaya / Dinas Perhubungan",
         "dataset_name": "Tarif Dasar Suroboyo Bus & WiraWiri Suroboyo (Base Rp5.000/penumpang)",
         "source_url": "https://dishub.surabaya.go.id/",
-        "accessed_at_utc": "2026-12-15T06:44:20Z",
-        "accessed_at_wib": "2026-12-15T13:44:20+07:00",
+        "accessed_at_utc": "2026-12-15T07:20:37Z",
+        "accessed_at_wib": "2026-12-15T14:20:37+07:00",
         "http_status": "REFERENCE",
         "reference_period": "2023-2026",
         "geographic_level": "Kota Surabaya",
@@ -38319,8 +38570,8 @@
         "institution": "PT Pertamina / Kementerian ESDM",
         "dataset_name": "Harga Referensi BBM (Solar Non-Subsidi & Pertalite/Pertamax) untuk Biaya Operasional Subsidi (BBM + Pemeliharaan)",
         "source_url": "https://pertamina.com/",
-        "accessed_at_utc": "2026-12-15T06:44:20Z",
-        "accessed_at_wib": "2026-12-15T13:44:20+07:00",
+        "accessed_at_utc": "2026-12-15T07:20:37Z",
+        "accessed_at_wib": "2026-12-15T14:20:37+07:00",
         "http_status": "REFERENCE",
         "reference_period": "2022-2026",
         "geographic_level": "Kota Surabaya / Jawa Timur",
@@ -38338,15 +38589,15 @@
         "institution": "Owner Fleet Baseline & LKPP e-Katalog Kendaraan Niaga",
         "dataset_name": "Spesifikasi Armada Terdaftar 191 Unit (65 SB + 126 WW awal) & Armada Aktif 2026 (180 Unit)",
         "source_url": "https://e-katalog.lkpp.go.id/",
-        "accessed_at_utc": "2026-12-15T06:44:20Z",
-        "accessed_at_wib": "2026-12-15T13:44:20+07:00",
+        "accessed_at_utc": "2026-12-15T07:20:37Z",
+        "accessed_at_wib": "2026-12-15T14:20:37+07:00",
         "http_status": "REFERENCE",
         "reference_period": "2018-2026",
         "geographic_level": "Kota Surabaya",
         "file_name": "fleet_baseline.csv",
         "file_format": "CSV",
         "records_retrieved": "4",
-        "sha256_checksum": "07854fbda1b42c4ee89c58a918502d44fd1bdf77062a400e93e336c83826874d",
+        "sha256_checksum": "9a912c45e9a67c196b02968f4a53fdb38260fffd45c4c52e2ceab2a98c611b11",
         "license": "Project Valuation Baseline",
         "access_status": "verified_assumption",
         "notes": "Basis inventaris armada terdaftar dan pemeliharaan berbasis jarak tempuh"
@@ -38357,18 +38608,18 @@
         "institution": "Pemerintah Kota Surabaya / APBD Transportasi Umum",
         "dataset_name": "Alokasi Dana Anggaran Transportasi Umum Pemkot Surabaya vs Kebutuhan Ideal Tahunan (2022-2027)",
         "source_url": "https://surabaya.go.id/",
-        "accessed_at_utc": "2026-12-15T06:44:20Z",
-        "accessed_at_wib": "2026-12-15T13:44:20+07:00",
+        "accessed_at_utc": "2026-12-15T07:20:37Z",
+        "accessed_at_wib": "2026-12-15T14:20:37+07:00",
         "http_status": "REFERENCE",
         "reference_period": "2022-2027",
         "geographic_level": "Kota Surabaya",
         "file_name": "budget_allocation.csv",
         "file_format": "CSV",
         "records_retrieved": "6",
-        "sha256_checksum": "9c97b9531662e3809308fb078d7432c3a3bf0c0f5819261a5b61a8b120c2f33b",
+        "sha256_checksum": "e13e3838c9a999593d28679a96a90303c5f6a731e4ecbe0b5531ce1d948f9e54",
         "license": "Public Municipal Budget Record & Plan",
         "access_status": "verified_assumption",
-        "notes": "Realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7% YoY), serta kebutuhan ideal per tahun 2022-2027 (Rp380 M..Rp660 M)"
+        "notes": "Realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7% YoY), serta kebutuhan ideal berbasis armada aktif & koridor aktif per tahun 2022-2027 (Rp120,62 M..Rp660,00 M)"
       },
       {
         "source_id": "SRC_CORRIDOR_01",
@@ -38376,8 +38627,8 @@
         "institution": "Dinas Perhubungan Kota Surabaya",
         "dataset_name": "Alokasi Armada Aktif per Koridor (17 Koridor = 180 Unit: 40 SB + 140 WW)",
         "source_url": "https://dishub.surabaya.go.id/",
-        "accessed_at_utc": "2026-12-15T06:44:20Z",
-        "accessed_at_wib": "2026-12-15T13:44:20+07:00",
+        "accessed_at_utc": "2026-12-15T07:20:37Z",
+        "accessed_at_wib": "2026-12-15T14:20:37+07:00",
         "http_status": "REFERENCE",
         "reference_period": "2026",
         "geographic_level": "Kota Surabaya",
@@ -38579,9 +38830,9 @@
         "parameter_name": "Alokasi Dana Anggaran Pemkot Surabaya (2022-2027)",
         "unit": "IDR/tahun",
         "low_value": "Rp59,4 M (2023)",
-        "base_value": "Rp368,06 M vs Rp615 M (2026) / Rp378,0 M vs Rp660 M (2027)",
+        "base_value": "Rp368,06 M vs Rp624,89 M (2026) / Rp378,0 M vs Rp660,00 M (2027)",
         "high_value": "Rp660,0 M (Ideal 2027)",
-        "formula_or_method": "2022-2024 tercatat; 2025 interpolasi; 2026 = 378M / 1.027; 2027 rencana +2,7% YoY vs Ideal progresif per tahun (380M, 445M, 510M, 565M, 615M, 660M)",
+        "formula_or_method": "2022-2024 tercatat; 2025 interpolasi; 2026 = 378M / 1.027; 2027 rencana +2,7% YoY vs Ideal = round(active_fleet * 2,8 M + active_corridors * 7,11 M) per tahun (120,62M..660,00M)",
         "applied_to": "budget_allocation",
         "limitation": "2025 dan 2026 merupakan estimasi turunan dari rencana resmi 2027",
         "data_status": "DERIVED",
@@ -39126,6 +39377,14 @@
         "nullable": "false",
         "data_status": "DERIVED",
         "formula_or_definition": "Kolom quantity pada spti_asset_register.csv"
+      },
+      {
+        "dataset_name": "spti_asset_register.csv",
+        "column_name": "capacity_pax",
+        "data_type": "float64",
+        "nullable": "false",
+        "data_status": "DERIVED",
+        "formula_or_definition": "Kolom capacity_pax pada spti_asset_register.csv"
       },
       {
         "dataset_name": "spti_asset_register.csv",

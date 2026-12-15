@@ -17,13 +17,19 @@ import {
   ArrowsCounterClockwise,
   Bank,
   Calculator,
+  CheckCircle,
   DownloadSimple,
   Info,
   Sliders,
-  Warning,
   WarningCircle,
 } from '@phosphor-icons/react';
 import { SptiKpiCard } from '../SptiKpiCard.jsx';
+import {
+  TOTAL_ACTIVE_CAPACITY_PAX,
+  VEHICLE_CAPACITY_PAX,
+  computeCapacityDrivenRidership,
+  computeScenarioBudgetComparison,
+} from '../../utils/sptiCalc.js';
 import {
   downloadCsvRows,
   downloadJsonPayload,
@@ -35,17 +41,10 @@ import {
   formatYearMonthLabel,
 } from '../../utils/sptiFormatters.js';
 
+const INT_NO_PREFIX = new Intl.NumberFormat('id-ID');
+
 function clamp(val, min, max) {
   return Math.min(max, Math.max(min, val));
-}
-
-function roundHalfEven(num) {
-  const floor = Math.floor(num);
-  const diff = num - floor;
-  if (Math.abs(diff - 0.5) < 1e-9) {
-    return floor % 2 === 0 ? floor : floor + 1;
-  }
-  return Math.round(num);
 }
 
 function buildLookupMap(arr, keyFn) {
@@ -56,22 +55,37 @@ function buildLookupMap(arr, keyFn) {
   return m;
 }
 
-function getPresetInputs(spti, presetKey, baselinePax) {
-  const sd = spti?.scenario_defaults || {};
-  const op = sd.operating_params?.[presetKey] || sd.operating_params?.base || {};
-  const fq = sd.fleet_quantities || { large_bus: 65, gran_max: 99, hiace: 20, microbus: 21 };
-  const totalVehicles =
-    (fq.large_bus || 65) + (fq.gran_max || 99) + (fq.hiace || 20) + (fq.microbus || 21);
-  const sbQty = fq.large_bus || 65;
-  const wwQty = totalVehicles - sbQty;
+function getVehicleCapacities(spti) {
+  const items = Array.isArray(spti?.fleet_baseline?.items) ? spti.fleet_baseline.items : [];
+  const caps = { ...VEHICLE_CAPACITY_PAX };
+  for (const it of items) {
+    const cap = Number(it.capacity_pax ?? it.crush_capacity_est);
+    if (it.vehicle_type && cap > 0) {
+      caps[it.vehicle_type] = cap;
+    }
+  }
+  return caps;
+}
 
-  const availSb = Number(op.availability_pct_sb ?? 61.54);
-  const availWw = Number(op.availability_pct_ww ?? 100);
-  const blendedAvail = (sbQty * availSb + wwQty * availWw) / Math.max(1, totalVehicles);
+function getDefaultInputs(spti, baselinePax) {
+  const sd = spti?.scenario_defaults || {};
+  const op = sd.operating_params?.base || {};
+  const activeFq = sd.active_fleet_quantities || {
+    large_bus: 40,
+    gran_max: 99,
+    hiace: 20,
+    microbus: 21,
+  };
+  const sbQty = Number(activeFq.large_bus ?? 40);
+  const wwQty =
+    Number(activeFq.gran_max ?? 99) +
+    Number(activeFq.hiace ?? 20) +
+    Number(activeFq.microbus ?? 21);
+  const totalActive = Math.max(1, sbQty + wwQty);
 
   const tripsSb = Number(op.trips_per_day_sb ?? 10);
   const tripsWw = Number(op.trips_per_day_ww ?? 12);
-  const blendedTrips = (sbQty * tripsSb + wwQty * tripsWw) / Math.max(1, totalVehicles);
+  const blendedTrips = (sbQty * tripsSb + wwQty * tripsWw) / totalActive;
 
   const sbPax = baselinePax?.sbPax ?? 579766;
   const wwPax = baselinePax?.wwPax ?? 252681;
@@ -80,29 +94,43 @@ function getPresetInputs(spti, presetKey, baselinePax) {
   const fareWw = Number(op.effective_fare_ww_idr ?? 5000);
   const weightedFare = (sbPax * fareSb + wwPax * fareWw) / totPax;
 
+  const defaultBudget = Number(spti?.budget_allocation?.summary?.plan_2027_idr ?? 378000000000);
+
   return {
-    preset: presetKey,
+    allocatedBudgetIdr: defaultBudget,
     addLargeBus: 0,
     addGranMax: 0,
     addHiAce: 0,
     addMicrobus: 0,
     addHalteStandar: 0,
     addTerminal: 0,
-    availabilityPct: Number(blendedAvail.toFixed(2)),
+    loadFactorPct: 55,
     operatingDays: Number(op.operating_days ?? 30),
     ritasePerDay: Number(blendedTrips.toFixed(2)),
     fuelPriceSolar: Number(op.fuel_price_solar_idr ?? 14500),
     maintFactorPct: Number(op.crew_maint_factor_pct ?? 100),
     effectiveFareIdr: Math.round(weightedFare),
-    ridershipGrowthPct: Number(op.ridership_growth_pct ?? 0),
   };
 }
 
-function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
+function runSimulation(spti, inputs, baselinePax, overrides = {}) {
   const sd = spti?.scenario_defaults || {};
-  const fq = sd.fleet_quantities || { large_bus: 65, gran_max: 99, hiace: 20, microbus: 21 };
+  const activeFq = sd.active_fleet_quantities || {
+    large_bus: 40,
+    gran_max: 99,
+    hiace: 20,
+    microbus: 21,
+  };
   const iq = sd.infra_quantities || { terminal: 18, halte_standar: 77, bus_stop_sederhana: 670 };
-  const baseParams = sd.operating_params?.[presetKey] || sd.operating_params?.base || {};
+  const baseParams = sd.operating_params?.base || {};
+  const unitPrices = sd.unit_prices_idr?.base || {
+    large_bus: 1800000000,
+    gran_max: 250000000,
+    hiace: 650000000,
+    microbus: 900000000,
+    halte_standar: 60000000,
+    terminal: 250000000,
+  };
 
   const opMap = buildLookupMap(spti?.assumptions?.operating, (r) => `${r.service_name}__${r.scenario}`);
   const fareMap = buildLookupMap(spti?.assumptions?.fare, (r) => `${r.service_name}__${r.scenario}`);
@@ -110,30 +138,40 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
   const maintMap = buildLookupMap(spti?.assumptions?.maintenance, (r) => r.category_id);
   const fleetMap = buildLookupMap(spti?.fleet_baseline?.items, (r) => r.category_id);
 
-  const opSb = opMap.get(`Suroboyo Bus__${presetKey}`) || {};
-  const opWw = opMap.get(`WiraWiri Suroboyo__${presetKey}`) || {};
-  const fareSbObj = fareMap.get(`Suroboyo Bus__${presetKey}`) || {};
-  const fareWwObj = fareMap.get(`WiraWiri Suroboyo__${presetKey}`) || {};
-  const fuelSolarObj = fuelMap.get(`Solar / Biosolar (B35)__${presetKey}`) || {};
-  const fuelBensinObj = fuelMap.get(`Pertalite / Bensin__${presetKey}`) || {};
+  const opSb = opMap.get('Suroboyo Bus__base') || {};
+  const opWw = opMap.get('WiraWiri Suroboyo__base') || {};
+  const fareSbObj = fareMap.get('Suroboyo Bus__base') || {};
+  const fareWwObj = fareMap.get('WiraWiri Suroboyo__base') || {};
+  const fuelSolarObj = fuelMap.get('Solar / Biosolar (B35)__base') || {};
+  const fuelBensinObj = fuelMap.get('Pertalite / Bensin__base') || {};
 
   const fleetMult = overrides.fleetMult ?? 1;
   const maintShock = overrides.maintMult ?? 1;
   const ridMult = overrides.ridMult ?? 1;
   const fareMultOverride = overrides.fareMult ?? 1;
   const fuelMult = overrides.fuelMult ?? 1;
-  const availDeltaOverride = overrides.availDelta ?? 0;
+  const opDaysDelta = overrides.opDaysDelta ?? 0;
 
-  const qtyLargeBus = Math.max(1, Math.round((fq.large_bus + inputs.addLargeBus) * fleetMult));
-  const qtyGranMax = Math.max(0, Math.round((fq.gran_max + inputs.addGranMax) * fleetMult));
-  const qtyHiAce = Math.max(0, Math.round((fq.hiace + inputs.addHiAce) * fleetMult));
-  const qtyMicrobus = Math.max(0, Math.round((fq.microbus + inputs.addMicrobus) * fleetMult));
+  const baseActiveSb = Number(activeFq.large_bus ?? 40);
+  const baseActiveGranMax = Number(activeFq.gran_max ?? 99);
+  const baseActiveHiAce = Number(activeFq.hiace ?? 20);
+  const baseActiveMicro = Number(activeFq.microbus ?? 21);
 
-  const sbFleet = qtyLargeBus;
-  const wwFleet = Math.max(1, qtyGranMax + qtyHiAce + qtyMicrobus);
-  const totalFleet = sbFleet + wwFleet;
+  const activeSb = Math.max(1, Math.round((baseActiveSb + inputs.addLargeBus) * fleetMult));
+  const qtyGranMax = Math.max(0, Math.round((baseActiveGranMax + inputs.addGranMax) * fleetMult));
+  const qtyHiAce = Math.max(0, Math.round((baseActiveHiAce + inputs.addHiAce) * fleetMult));
+  const qtyMicrobus = Math.max(0, Math.round((baseActiveMicro + inputs.addMicrobus) * fleetMult));
 
-  const baseTotalFleet = fq.large_bus + fq.gran_max + fq.hiace + fq.microbus;
+  const activeWw = Math.max(1, qtyGranMax + qtyHiAce + qtyMicrobus);
+  const activeFleet = activeSb + activeWw;
+
+  const capacities = getVehicleCapacities(spti);
+  const totalCapacityPax =
+    activeSb * capacities['Large Bus'] +
+    qtyGranMax * capacities['Daihatsu Gran Max'] +
+    qtyHiAce * capacities['Toyota HiAce'] +
+    qtyMicrobus * capacities.Microbus;
+
   const totalStopsCount =
     Number(iq.terminal ?? 18) +
     Number(iq.halte_standar ?? 77) +
@@ -141,24 +179,13 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
     inputs.addHalteStandar +
     inputs.addTerminal;
 
-  const baseAvailSb = Number(baseParams.availability_pct_sb ?? opSb.availability_pct ?? 61.54);
-  const baseAvailWw = Number(baseParams.availability_pct_ww ?? opWw.availability_pct ?? 100);
-  const baseBlendedAvail =
-    (fq.large_bus * baseAvailSb + (baseTotalFleet - fq.large_bus) * baseAvailWw) /
-    Math.max(1, baseTotalFleet);
-  const rawAvailDelta = inputs.availabilityPct - Number(baseBlendedAvail.toFixed(2));
-  const availDelta = (Math.abs(rawAvailDelta) < 0.005 ? 0 : rawAvailDelta) + availDeltaOverride;
-
-  const availSb = clamp(baseAvailSb + availDelta, 40, 100);
-  const availWw = clamp(baseAvailWw + availDelta, 40, 100);
-  const activeSb = Math.max(1, roundHalfEven((sbFleet * availSb) / 100));
-  const activeWw = Math.max(1, roundHalfEven((wwFleet * availWw) / 100));
-
+  const baseActiveTotal =
+    baseActiveSb + baseActiveGranMax + baseActiveHiAce + baseActiveMicro;
   const baseTripsSb = Number(baseParams.trips_per_day_sb ?? opSb.trips_per_active_veh_day ?? 10);
   const baseTripsWw = Number(baseParams.trips_per_day_ww ?? opWw.trips_per_active_veh_day ?? 12);
   const baseBlendedTrips =
-    (fq.large_bus * baseTripsSb + (baseTotalFleet - fq.large_bus) * baseTripsWw) /
-    Math.max(1, baseTotalFleet);
+    (baseActiveSb * baseTripsSb + (baseActiveTotal - baseActiveSb) * baseTripsWw) /
+    Math.max(1, baseActiveTotal);
   const tripsScale =
     Math.abs(inputs.ritasePerDay - Number(baseBlendedTrips.toFixed(2))) < 0.005
       ? 1
@@ -168,7 +195,7 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
 
   const tripsDaySb = baseTripsSb * tripsScale;
   const tripsDayWw = baseTripsWw * tripsScale;
-  const opDays = Math.max(1, Number(inputs.operatingDays || 30));
+  const opDays = clamp(Math.round(Number(inputs.operatingDays || 30) + opDaysDelta), 1, 31);
 
   const totalTripsSb = Math.round(activeSb * tripsDaySb * opDays);
   const totalTripsWw = Math.round(activeWw * tripsDayWw * opDays);
@@ -177,11 +204,10 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
   const vkmSb = totalTripsSb * avgKmSb;
   const vkmWw = totalTripsWw * avgKmWw;
 
-  const effCol = `fuel_efficiency_km_per_liter_${presetKey}`;
-  const effLarge = Number(fleetMap.get('VEH_SB_LARGE')?.[effCol] ?? 2.8);
-  const effGranMax = Number(fleetMap.get('VEH_WW_GRANMAX')?.[effCol] ?? 8.2);
-  const effHiAce = Number(fleetMap.get('VEH_WW_HIACE')?.[effCol] ?? 7.6);
-  const effMicro = Number(fleetMap.get('VEH_WW_MICROBUS')?.[effCol] ?? 7.2);
+  const effLarge = Number(fleetMap.get('VEH_SB_LARGE')?.fuel_efficiency_km_per_liter_base ?? 2.8);
+  const effGranMax = Number(fleetMap.get('VEH_WW_GRANMAX')?.fuel_efficiency_km_per_liter_base ?? 8.2);
+  const effHiAce = Number(fleetMap.get('VEH_WW_HIACE')?.fuel_efficiency_km_per_liter_base ?? 7.6);
+  const effMicro = Number(fleetMap.get('VEH_WW_MICROBUS')?.fuel_efficiency_km_per_liter_base ?? 7.2);
 
   const solarBasePrice = Number(fuelSolarObj.price_per_liter_idr ?? 14500);
   const bensinBasePrice = Number(fuelBensinObj.price_per_liter_idr ?? 10000);
@@ -190,9 +216,9 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
     bensinBasePrice * (solarBasePrice > 0 ? solarPrice / solarBasePrice : 1);
 
   const fuelCostSb = (vkmSb / Math.max(0.1, effLarge)) * solarPrice;
-  const wwShareGran = qtyGranMax / wwFleet;
-  const wwShareHiAce = qtyHiAce / wwFleet;
-  const wwShareMicro = qtyMicrobus / wwFleet;
+  const wwShareGran = qtyGranMax / activeWw;
+  const wwShareHiAce = qtyHiAce / activeWw;
+  const wwShareMicro = qtyMicrobus / activeWw;
   const fuelCostWw =
     ((vkmWw * wwShareGran) / Math.max(0.1, effGranMax)) * bensinPrice +
     ((vkmWw * wwShareHiAce) / Math.max(0.1, effHiAce)) * solarPrice +
@@ -200,11 +226,10 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
   const fuelCost = fuelCostSb + fuelCostWw;
 
   const maintScale = Number(inputs.maintFactorPct ?? 100) / 100;
-  const maintKmKey = `maint_idr_per_km_${presetKey}`;
-  const mKmSb = Number(maintMap.get('VEH_SB_LARGE')?.[maintKmKey] ?? baseParams.maint_idr_per_km_sb ?? 14500);
-  const mKmGran = Number(maintMap.get('VEH_WW_GRANMAX')?.[maintKmKey] ?? baseParams.maint_idr_per_km_granmax ?? 3900);
-  const mKmHiAce = Number(maintMap.get('VEH_WW_HIACE')?.[maintKmKey] ?? baseParams.maint_idr_per_km_hiace ?? 4200);
-  const mKmMicro = Number(maintMap.get('VEH_WW_MICROBUS')?.[maintKmKey] ?? baseParams.maint_idr_per_km_microbus ?? 4500);
+  const mKmSb = Number(maintMap.get('VEH_SB_LARGE')?.maint_idr_per_km_base ?? baseParams.maint_idr_per_km_sb ?? 14500);
+  const mKmGran = Number(maintMap.get('VEH_WW_GRANMAX')?.maint_idr_per_km_base ?? baseParams.maint_idr_per_km_granmax ?? 3900);
+  const mKmHiAce = Number(maintMap.get('VEH_WW_HIACE')?.maint_idr_per_km_base ?? baseParams.maint_idr_per_km_hiace ?? 4200);
+  const mKmMicro = Number(maintMap.get('VEH_WW_MICROBUS')?.maint_idr_per_km_base ?? baseParams.maint_idr_per_km_microbus ?? 4500);
 
   const maintCostSb = vkmSb * mKmSb * maintScale * maintShock;
   const maintCostWw =
@@ -216,13 +241,37 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
 
   // Operating Cost = BBM + Pemeliharaan (per vehicle-km)
   const operatingCost = fuelCost + maintCost;
+  const annualOperatingCost = operatingCost * 12;
+
+  // Procurement CAPEX for added vehicles, shelters, and terminals
+  const vehicleCapex =
+    inputs.addLargeBus * Number(unitPrices.large_bus ?? 1800000000) +
+    inputs.addGranMax * Number(unitPrices.gran_max ?? 250000000) +
+    inputs.addHiAce * Number(unitPrices.hiace ?? 650000000) +
+    inputs.addMicrobus * Number(unitPrices.microbus ?? 900000000);
+  const infraCapex =
+    inputs.addHalteStandar * Number(unitPrices.halte_standar ?? 60000000) +
+    inputs.addTerminal * Number(unitPrices.terminal ?? 250000000);
+  const procurementCapex = vehicleCapex + infraCapex;
+
+  // Capacity-Driven Ridership Growth from added vehicles * trips/day * load factor * operating days
+  const capRidership = computeCapacityDrivenRidership({
+    addLargeBus: inputs.addLargeBus,
+    addGranMax: inputs.addGranMax,
+    addHiAce: inputs.addHiAce,
+    addMicrobus: inputs.addMicrobus,
+    tripsPerDaySb: tripsDaySb,
+    tripsPerDayWw: tripsDayWw,
+    loadFactorPct: inputs.loadFactorPct,
+    operatingDays: opDays,
+    capacities,
+  });
 
   const baseSbPax = baselinePax?.sbPax ?? 579766;
   const baseWwPax = baselinePax?.wwPax ?? 252681;
   const baseTotPax = Math.max(1, baseSbPax + baseWwPax);
-  const growthMult = (1 + Number(inputs.ridershipGrowthPct ?? 0) / 100) * ridMult;
-  const scenarioSbPax = baseSbPax * growthMult;
-  const scenarioWwPax = baseWwPax * growthMult;
+  const scenarioSbPax = (baseSbPax + capRidership.additionalSbPax) * ridMult;
+  const scenarioWwPax = (baseWwPax + capRidership.additionalWwPax) * ridMult;
   const scenarioPax = scenarioSbPax + scenarioWwPax;
 
   const baseFareSb = Number(baseParams.effective_fare_sb_idr ?? fareSbObj.effective_fare_idr ?? 5000);
@@ -242,15 +291,21 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
   const costPerPax = scenarioPax > 0 ? operatingCost / scenarioPax : 0;
 
   return {
-    totalFleet,
-    activeFleet: activeSb + activeWw,
+    activeFleet,
+    totalCapacityPax,
+    addedCapacityPax: capRidership.addedCapacityPax,
+    additionalPaxMonthly: capRidership.additionalTotalPax,
     totalStopsCount,
     totalTrips: totalTripsSb + totalTripsWw,
     vehicleKm: vkmSb + vkmWw,
     fuelCost,
     maintCost,
     operatingCost,
-    annualOperatingCost: operatingCost * 12,
+    annualOperatingCost,
+    vehicleCapex,
+    infraCapex,
+    procurementCapex,
+    totalAnnualBudgetRequired: annualOperatingCost + procurementCapex,
     passengers: scenarioPax,
     fareRevenue,
     annualFareRevenue: fareRevenue * 12,
@@ -339,9 +394,32 @@ function TornadoTooltip({ active, payload }) {
   );
 }
 
+function BudgetAnnualTooltip({ active, payload, label }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const row = payload[0]?.payload;
+  if (!row) return null;
+  return (
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-md text-xs max-w-[290px] space-y-1">
+      <div className="font-bold text-[#172B46]">Tahun Anggaran {label}</div>
+      <div className="flex justify-between gap-4 tabular-nums">
+        <span className="text-[#475569]">Alokasi APBD:</span>
+        <span className="font-semibold text-[#315B91]">{formatIdrCompact(row.allocated_budget_idr)}</span>
+      </div>
+      <div className="flex justify-between gap-4 tabular-nums">
+        <span className="text-[#475569]">Kebutuhan Ideal:</span>
+        <span className="font-semibold text-[#D09B4E]">{formatIdrCompact(row.ideal_budget_idr)}</span>
+      </div>
+      {(row.active_fleet_year !== undefined || row.active_corridors_year !== undefined) && (
+        <div className="pt-1 mt-1 border-t border-[#E2E8F0] text-[11px] text-[#475569] tabular-nums">
+          Armada Aktif: {row.active_fleet_year ?? '-'} unit · Koridor Aktif: {row.active_corridors_year ?? '-'} koridor
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ScenarioAnalysisPage({ spti, filters }) {
   const [baselineMode, setBaselineMode] = useState('latest_2026_11');
-  const [presetKey, setPresetKey] = useState(filters?.scenario || 'base');
 
   const budgetSummary = spti?.budget_allocation?.summary || null;
   const apbd2026 = Number(budgetSummary?.year_2026_est_idr ?? 368062317429);
@@ -372,27 +450,49 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
     };
   }, [spti, baselineMode, filters?.year]);
 
-  const [inputs, setInputs] = useState(() =>
-    getPresetInputs(spti, filters?.scenario || 'base', baselinePax)
-  );
+  const [inputs, setInputs] = useState(() => getDefaultInputs(spti, baselinePax));
 
-  const applyPreset = (key) => {
-    setPresetKey(key);
-    setInputs(getPresetInputs(spti, key, baselinePax));
+  const resetScenario = () => {
+    setInputs(getDefaultInputs(spti, baselinePax));
   };
 
   const updateInput = (field, val) => {
     setInputs((prev) => ({ ...prev, [field]: val }));
   };
 
+  const handleBudgetTextChange = (raw) => {
+    const digits = String(raw || '').replace(/\D/g, '');
+    const parsed = digits === '' ? 0 : Number(digits);
+    if (!Number.isNaN(parsed)) {
+      updateInput('allocatedBudgetIdr', clamp(parsed, 0, 5000000000000));
+    }
+  };
+
+  const stepBudget = (deltaIdr) => {
+    updateInput(
+      'allocatedBudgetIdr',
+      clamp((inputs.allocatedBudgetIdr || 0) + deltaIdr, 0, 5000000000000)
+    );
+  };
+
   const baselineState = useMemo(() => {
-    const basePresetInputs = getPresetInputs(spti, presetKey, baselinePax);
-    return runSimulation(spti, basePresetInputs, presetKey, baselinePax);
-  }, [spti, presetKey, baselinePax]);
+    const defaultInputs = getDefaultInputs(spti, baselinePax);
+    return runSimulation(spti, defaultInputs, baselinePax);
+  }, [spti, baselinePax]);
 
   const scenarioState = useMemo(
-    () => runSimulation(spti, inputs, presetKey, baselinePax),
-    [spti, inputs, presetKey, baselinePax]
+    () => runSimulation(spti, inputs, baselinePax),
+    [spti, inputs, baselinePax]
+  );
+
+  const budgetVerdict = useMemo(
+    () =>
+      computeScenarioBudgetComparison({
+        annualOperatingCostIdr: scenarioState.annualOperatingCost,
+        procurementCapexIdr: scenarioState.procurementCapex,
+        allocatedBudgetIdr: inputs.allocatedBudgetIdr,
+      }),
+    [scenarioState.annualOperatingCost, scenarioState.procurementCapex, inputs.allocatedBudgetIdr]
   );
 
   const sensitivityRows = useMemo(() => {
@@ -404,43 +504,43 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
         driver: 'Harga BBM / Solar (+/-30%)',
         lowLabel: '-30%',
         highLabel: '+30%',
-        lowSim: runSimulation(spti, inputs, presetKey, baselinePax, { fuelMult: 0.7 }),
-        highSim: runSimulation(spti, inputs, presetKey, baselinePax, { fuelMult: 1.3 }),
+        lowSim: runSimulation(spti, inputs, baselinePax, { fuelMult: 0.7 }),
+        highSim: runSimulation(spti, inputs, baselinePax, { fuelMult: 1.3 }),
       },
       {
         driver: 'Ridership Penumpang (+/-25%)',
         lowLabel: '-25%',
         highLabel: '+25%',
-        lowSim: runSimulation(spti, inputs, presetKey, baselinePax, { ridMult: 0.75 }),
-        highSim: runSimulation(spti, inputs, presetKey, baselinePax, { ridMult: 1.25 }),
+        lowSim: runSimulation(spti, inputs, baselinePax, { ridMult: 0.75 }),
+        highSim: runSimulation(spti, inputs, baselinePax, { ridMult: 1.25 }),
       },
       {
         driver: 'Tarif Efektif (+/-25%)',
         lowLabel: '-25%',
         highLabel: '+25%',
-        lowSim: runSimulation(spti, inputs, presetKey, baselinePax, { fareMult: 0.75 }),
-        highSim: runSimulation(spti, inputs, presetKey, baselinePax, { fareMult: 1.25 }),
+        lowSim: runSimulation(spti, inputs, baselinePax, { fareMult: 0.75 }),
+        highSim: runSimulation(spti, inputs, baselinePax, { fareMult: 1.25 }),
       },
       {
         driver: 'Jumlah Armada (+/-20%)',
         lowLabel: '-20%',
         highLabel: '+20%',
-        lowSim: runSimulation(spti, inputs, presetKey, baselinePax, { fleetMult: 0.8 }),
-        highSim: runSimulation(spti, inputs, presetKey, baselinePax, { fleetMult: 1.2 }),
+        lowSim: runSimulation(spti, inputs, baselinePax, { fleetMult: 0.8 }),
+        highSim: runSimulation(spti, inputs, baselinePax, { fleetMult: 1.2 }),
       },
       {
-        driver: 'Fleet Availability (+/-10pp)',
-        lowLabel: '-10pp',
-        highLabel: '+10pp',
-        lowSim: runSimulation(spti, inputs, presetKey, baselinePax, { availDelta: -10 }),
-        highSim: runSimulation(spti, inputs, presetKey, baselinePax, { availDelta: 10 }),
+        driver: 'Hari Operasi / Bulan (+/-3 hr)',
+        lowLabel: '-3 hr',
+        highLabel: '+3 hr',
+        lowSim: runSimulation(spti, inputs, baselinePax, { opDaysDelta: -3 }),
+        highSim: runSimulation(spti, inputs, baselinePax, { opDaysDelta: 3 }),
       },
       {
         driver: 'Biaya Pemeliharaan (+/-25%)',
         lowLabel: '-25%',
         highLabel: '+25%',
-        lowSim: runSimulation(spti, inputs, presetKey, baselinePax, { maintMult: 0.75 }),
-        highSim: runSimulation(spti, inputs, presetKey, baselinePax, { maintMult: 1.25 }),
+        lowSim: runSimulation(spti, inputs, baselinePax, { maintMult: 0.75 }),
+        highSim: runSimulation(spti, inputs, baselinePax, { maintMult: 1.25 }),
       },
     ];
 
@@ -464,7 +564,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
         };
       })
       .sort((a, b) => b.spread - a.spread);
-  }, [spti, inputs, presetKey, baselinePax, scenarioState.fundingGap]);
+  }, [spti, inputs, baselinePax, scenarioState.fundingGap]);
 
   const budgetAnnualRows = useMemo(() => {
     const raw = Array.isArray(spti?.budget_allocation?.annual) ? spti.budget_allocation.annual : [];
@@ -477,28 +577,33 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
     }));
   }, [spti]);
 
-  const budgetBenchmarkChartData = useMemo(() => {
+  const budgetComparisonChartData = useMemo(() => {
     const annualNetSubsidyNeed = Math.max(0, scenarioState.annualFundingGap);
     return [
+      {
+        label: 'Alokasi Budget (Input)',
+        amount_idr: budgetVerdict.allocatedBudgetIdr,
+        color: '#315B91',
+      },
+      {
+        label: 'Total Kebutuhan Skenario',
+        amount_idr: budgetVerdict.totalRequiredIdr,
+        color: budgetVerdict.isOverBudget ? '#C65353' : '#15978C',
+      },
       {
         label: 'OpCost BBM+Maint (12 Bln)',
         amount_idr: scenarioState.annualOperatingCost,
         color: '#D09B4E',
       },
       {
-        label: 'Subsidi Neto Skenario (12 Bln)',
+        label: 'CAPEX Pengadaan',
+        amount_idr: scenarioState.procurementCapex,
+        color: '#6D28D9',
+      },
+      {
+        label: 'Subsidi Neto (12 Bln)',
         amount_idr: annualNetSubsidyNeed,
-        color: '#C65353',
-      },
-      {
-        label: 'APBD 2026',
-        amount_idr: apbd2026,
-        color: '#315B91',
-      },
-      {
-        label: 'Rencana APBD 2027',
-        amount_idr: apbd2027Plan,
-        color: '#15978C',
+        color: '#64748B',
       },
       {
         label: 'Kebutuhan Ideal 2027',
@@ -506,7 +611,15 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
         color: '#172B46',
       },
     ];
-  }, [scenarioState.annualOperatingCost, scenarioState.annualFundingGap, apbd2026, apbd2027Plan, apbd2027Ideal]);
+  }, [
+    budgetVerdict.allocatedBudgetIdr,
+    budgetVerdict.totalRequiredIdr,
+    budgetVerdict.isOverBudget,
+    scenarioState.annualOperatingCost,
+    scenarioState.procurementCapex,
+    scenarioState.annualFundingGap,
+    apbd2027Ideal,
+  ]);
 
   if (!spti?.scenario_defaults) {
     return (
@@ -530,6 +643,14 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
       scen: scenarioState.activeFleet,
       diff: scenarioState.activeFleet - baselineState.activeFleet,
       fmt: (v) => `${formatInt(v)} unit`,
+    },
+    {
+      id: 'total_capacity_pax',
+      label: 'Kapasitas Penumpang Serentak (Pax)',
+      base: baselineState.totalCapacityPax,
+      scen: scenarioState.totalCapacityPax,
+      diff: scenarioState.totalCapacityPax - baselineState.totalCapacityPax,
+      fmt: (v) => `${formatInt(v)} pax`,
     },
     {
       id: 'stop_inventory',
@@ -565,7 +686,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
     },
     {
       id: 'scenario_ridership',
-      label: 'Monthly Ridership (Asumsi Independen)',
+      label: 'Monthly Ridership (Capacity-Driven)',
       base: baselineState.passengers,
       scen: scenarioState.passengers,
       diff: scenarioState.passengers - baselineState.passengers,
@@ -573,7 +694,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
     },
     {
       id: 'scenario_fare_revenue',
-      label: 'Monthly Fare Revenue (Rp5.000/pax default)',
+      label: 'Monthly Fare Revenue (Tarif x Pax)',
       base: baselineState.fareRevenue,
       scen: scenarioState.fareRevenue,
       diff: scenarioState.fareRevenue - baselineState.fareRevenue,
@@ -593,6 +714,22 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
       base: baselineState.annualOperatingCost,
       scen: scenarioState.annualOperatingCost,
       diff: scenarioState.annualOperatingCost - baselineState.annualOperatingCost,
+      fmt: (v) => formatIdrCompact(v),
+    },
+    {
+      id: 'scenario_capex',
+      label: 'CAPEX Pengadaan Tambahan (Armada & Halte/Terminal)',
+      base: baselineState.procurementCapex,
+      scen: scenarioState.procurementCapex,
+      diff: scenarioState.procurementCapex - baselineState.procurementCapex,
+      fmt: (v) => formatIdrCompact(v),
+    },
+    {
+      id: 'scenario_total_budget_req',
+      label: 'Total Kebutuhan Anggaran Tahunan (OpCost 12 Bln + CAPEX)',
+      base: baselineState.totalAnnualBudgetRequired,
+      scen: scenarioState.totalAnnualBudgetRequired,
+      diff: scenarioState.totalAnnualBudgetRequired - baselineState.totalAnnualBudgetRequired,
       fmt: (v) => formatIdrCompact(v),
     },
     {
@@ -619,13 +756,22 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
       baseline_value: Math.round(r.base * 100) / 100,
       scenario_value: Math.round(r.scen * 100) / 100,
       difference: Math.round(r.diff * 100) / 100,
-      preset: presetKey,
+      allocated_budget_idr: inputs.allocatedBudgetIdr,
+      budget_status: budgetVerdict.status,
       baseline_period: baselinePax.label,
     }));
     downloadCsvRows(
       rows,
-      ['indicator', 'baseline_value', 'scenario_value', 'difference', 'preset', 'baseline_period'],
-      `spti_scenario_comparison_${presetKey}.csv`
+      [
+        'indicator',
+        'baseline_value',
+        'scenario_value',
+        'difference',
+        'allocated_budget_idr',
+        'budget_status',
+        'baseline_period',
+      ],
+      'spti_scenario_comparison.csv'
     );
   };
 
@@ -633,11 +779,11 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
     downloadJsonPayload(
       {
         exported_at_iso: new Date().toISOString(),
-        preset: presetKey,
         baseline_period: baselinePax.label,
         inputs,
         baseline: baselineState,
         scenario: scenarioState,
+        budget_comparison: budgetVerdict,
         apbd_benchmarks_idr: {
           apbd_2026: apbd2026,
           plan_2027: apbd2027Plan,
@@ -652,30 +798,31 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
         })),
         sensitivity_6_drivers: sensitivityRows,
       },
-      `spti_scenario_simulation_${presetKey}.json`
+      'spti_scenario_simulation.json'
     );
   };
 
   const opCostDiff = scenarioState.operatingCost - baselineState.operatingCost;
   const gapDiff = scenarioState.fundingGap - baselineState.fundingGap;
-  const opCostPctOf2026 = apbd2026 > 0 ? (scenarioState.annualOperatingCost / apbd2026) * 100 : 0;
-  const opCostPctOf2027Plan = apbd2027Plan > 0 ? (scenarioState.annualOperatingCost / apbd2027Plan) * 100 : 0;
-  const opCostPctOf2027Ideal = apbd2027Ideal > 0 ? (scenarioState.annualOperatingCost / apbd2027Ideal) * 100 : 0;
+  const budgetRatioPct =
+    budgetVerdict.allocatedBudgetIdr > 0
+      ? (budgetVerdict.totalRequiredIdr / budgetVerdict.allocatedBudgetIdr) * 100
+      : 0;
 
   return (
     <div className="space-y-6">
-      {/* Header Controls, Presets & Export */}
+      {/* Header Controls & Export */}
       <section className="spti-card p-4 sm:p-5 space-y-4">
         <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <Calculator size={20} weight="bold" className="text-[#315B91]" aria-hidden="true" />
               <h2 className="text-base sm:text-lg font-bold text-[#172B46]">
-                Simulator Kebijakan Armada, Tarif, &amp; Biaya Operasional (BBM + Pemeliharaan)
+                Simulator Kebijakan Armada, Kapasitas Penumpang, &amp; Anggaran Tahunan
               </h2>
             </div>
             <p className="text-xs text-[#475569]">
-              Simulasi deterministik berbasis {baselinePax.label} dengan tarif default Rp5.000/pax dan Operating Cost (BBM + Pemeliharaan).
+              Simulasi deterministik berbasis {baselinePax.label} dengan tarif default Rp5.000/pax, pertumbuhan ridership berbasis kapasitas armada tambahan, dan evaluasi langsung terhadap Alokasi Budget Tahunan.
             </p>
           </div>
 
@@ -705,44 +852,11 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
 
             <button
               type="button"
-              onClick={() => applyPreset('low')}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
-                presetKey === 'low'
-                  ? 'bg-[#15978C] text-white border-[#15978C]'
-                  : 'bg-white text-[#172B46] border-[#E2E8F0] hover:bg-[#F4F6F9]'
-              }`}
-            >
-              Low Scenario
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset('base')}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
-                presetKey === 'base'
-                  ? 'bg-[#315B91] text-white border-[#315B91]'
-                  : 'bg-white text-[#172B46] border-[#E2E8F0] hover:bg-[#F4F6F9]'
-              }`}
-            >
-              Base Scenario
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset('high')}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
-                presetKey === 'high'
-                  ? 'bg-[#D09B4E] text-white border-[#D09B4E]'
-                  : 'bg-white text-[#172B46] border-[#E2E8F0] hover:bg-[#F4F6F9]'
-              }`}
-            >
-              High Scenario
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPreset('base')}
+              onClick={resetScenario}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CBD5E1] bg-[#F4F6F9] text-xs font-semibold text-[#172B46] hover:bg-[#E2E8F0]"
             >
               <ArrowsCounterClockwise size={14} weight="bold" aria-hidden="true" />
-              <span>Reset Scenario</span>
+              <span>Reset Skenario</span>
             </button>
 
             <button
@@ -751,7 +865,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#172B46] text-white text-xs font-semibold hover:bg-[#233E63]"
             >
               <DownloadSimple size={14} weight="bold" aria-hidden="true" />
-              <span>Export CSV</span>
+              <span>Ekspor CSV</span>
             </button>
             <button
               type="button"
@@ -759,7 +873,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#315B91] text-[#315B91] bg-white text-xs font-semibold hover:bg-[#EFF6FF]"
             >
               <DownloadSimple size={14} weight="bold" aria-hidden="true" />
-              <span>Export JSON</span>
+              <span>Ekspor JSON</span>
             </button>
           </div>
         </div>
@@ -767,9 +881,9 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
         {/* 5 Summary KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <SptiKpiCard
-            label="Armada Aktif Skenario"
+            label="Armada & Kapasitas Skenario"
             value={`${formatInt(scenarioState.activeFleet)} unit`}
-            subValue={`Baseline aktif: ${formatInt(baselineState.activeFleet)} | Halte: ${formatInt(scenarioState.totalStopsCount)}`}
+            subValue={`Kapasitas serentak: ${formatInt(scenarioState.totalCapacityPax)} pax (Base ${formatInt(TOTAL_ACTIVE_CAPACITY_PAX)})`}
             dataStatus={null}
             variant="compact"
             accentColor="#172B46"
@@ -809,6 +923,157 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
         </div>
       </section>
 
+      {/* Budget Allocation Input + Live UNDERBUDGET / OVERBUDGET Verdict */}
+      <section className="spti-card p-4 sm:p-5 space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div className="lg:col-span-6 space-y-3">
+            <div className="flex items-center gap-2">
+              <Bank size={18} weight="bold" className="text-[#315B91]" aria-hidden="true" />
+              <h3 className="text-sm sm:text-base font-bold text-[#172B46]">
+                Alokasi Budget Tahunan (Rp)
+              </h3>
+            </div>
+            <p className="text-xs text-[#475569]">
+              Masukkan pagu anggaran tahunan (default Rencana Budget 2027 sebesar Rp378.000.000.000) untuk menguji kecukupan anggaran terhadap total biaya operasional tahunan ditambah CAPEX pengadaan.
+            </p>
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative flex-1 min-w-[220px]">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#475569]">
+                    Rp
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    aria-label="Alokasi Budget Tahunan (Rp)"
+                    value={INT_NO_PREFIX.format(inputs.allocatedBudgetIdr || 0)}
+                    onChange={(e) => handleBudgetTextChange(e.target.value)}
+                    className="w-full min-h-[40px] pl-9 pr-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm font-bold font-mono-num text-[#172B46] focus:outline-none focus:ring-2 focus:ring-[#315B91]"
+                  />
+                </div>
+                <span className="px-2.5 py-2 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0] text-xs font-bold font-mono-num text-[#315B91] whitespace-nowrap">
+                  {formatIdrCompact(inputs.allocatedBudgetIdr)}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => stepBudget(-50000000000)}
+                  className="px-2.5 py-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] font-semibold text-[#172B46] hover:bg-[#E2E8F0]"
+                >
+                  -Rp50 M
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepBudget(-10000000000)}
+                  className="px-2.5 py-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] font-semibold text-[#172B46] hover:bg-[#E2E8F0]"
+                >
+                  -Rp10 M
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepBudget(10000000000)}
+                  className="px-2.5 py-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] font-semibold text-[#172B46] hover:bg-[#E2E8F0]"
+                >
+                  +Rp10 M
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepBudget(50000000000)}
+                  className="px-2.5 py-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] font-semibold text-[#172B46] hover:bg-[#E2E8F0]"
+                >
+                  +Rp50 M
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateInput('allocatedBudgetIdr', apbd2026)}
+                  className="px-2.5 py-1 rounded border border-[#BFDBFE] bg-[#EFF6FF] font-semibold text-[#315B91] hover:bg-[#DBEAFE]"
+                >
+                  APBD 2026 ({formatIdrCompact(apbd2026)})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateInput('allocatedBudgetIdr', apbd2027Plan)}
+                  className="px-2.5 py-1 rounded border border-[#A7F3D0] bg-[#ECFDF5] font-semibold text-[#065F46] hover:bg-[#D1FAE5]"
+                >
+                  Rencana 2027 ({formatIdrCompact(apbd2027Plan)})
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Live Verdict Card */}
+          <div
+            className={`lg:col-span-6 rounded-xl border-2 p-4 sm:p-5 flex flex-col justify-between gap-3 ${
+              budgetVerdict.isOverBudget
+                ? 'border-[#FCA5A5] bg-[#FEF2F2]'
+                : 'border-[#6EE7B7] bg-[#ECFDF5]'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                {budgetVerdict.isOverBudget ? (
+                  <WarningCircle size={22} weight="bold" className="text-[#C65353]" aria-hidden="true" />
+                ) : (
+                  <CheckCircle size={22} weight="bold" className="text-[#15978C]" aria-hidden="true" />
+                )}
+                <span className="text-xs font-bold uppercase tracking-wider text-[#475569]">
+                  Status Kecukupan Anggaran Skenario
+                </span>
+              </div>
+
+              <span
+                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase border ${
+                  budgetVerdict.isOverBudget
+                    ? 'bg-[#C65353] text-white border-[#991B1B]'
+                    : 'bg-[#15978C] text-white border-[#065F46]'
+                }`}
+              >
+                {budgetVerdict.status}
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <div
+                className={`text-xl sm:text-2xl font-extrabold font-mono-num ${
+                  budgetVerdict.isOverBudget ? 'text-[#991B1B]' : 'text-[#065F46]'
+                }`}
+              >
+                {budgetVerdict.isOverBudget
+                  ? `Melebihi ${formatIdrFull(budgetVerdict.diffIdr)}`
+                  : `Sisa +${formatIdrFull(budgetVerdict.diffIdr)}`}
+              </div>
+              <div
+                className={`text-xs font-semibold tabular-nums ${
+                  budgetVerdict.isOverBudget ? 'text-[#991B1B]' : 'text-[#065F46]'
+                }`}
+              >
+                {budgetVerdict.isOverBudget
+                  ? `Defisit anggaran sebesar ${formatIdrCompact(Math.abs(budgetVerdict.diffIdr))} (${formatPct(budgetRatioPct, 1)} dari alokasi)`
+                  : `Surplus anggaran sebesar ${formatIdrCompact(budgetVerdict.diffIdr)} (terpakai ${formatPct(budgetRatioPct, 1)} dari alokasi)`}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-black/10 text-xs tabular-nums">
+              <div className="bg-white/80 rounded-lg p-2 border border-black/5">
+                <div className="text-[11px] text-[#475569]">OpCost (12 Bln)</div>
+                <div className="font-bold text-[#172B46]">{formatIdrCompact(scenarioState.annualOperatingCost)}</div>
+              </div>
+              <div className="bg-white/80 rounded-lg p-2 border border-black/5">
+                <div className="text-[11px] text-[#475569]">CAPEX Pengadaan</div>
+                <div className="font-bold text-[#6D28D9]">{formatIdrCompact(scenarioState.procurementCapex)}</div>
+              </div>
+              <div className="bg-white/80 rounded-lg p-2 border border-black/5">
+                <div className="text-[11px] text-[#475569]">Total Kebutuhan</div>
+                <div className="font-bold text-[#172B46]">{formatIdrCompact(budgetVerdict.totalRequiredIdr)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Interactive Sliders & Inputs (2 Balanced Columns) */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Column 1: Fleet & Halte Additions */}
@@ -821,41 +1086,41 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
           </div>
 
           <InputControlRow
-            label="+ Suroboyo Bus (Large Bus)"
+            label="+ Suroboyo Bus (Large Bus · 60 pax/unit)"
             value={inputs.addLargeBus}
             onChange={(v) => updateInput('addLargeBus', clamp(Math.round(v), 0, 100))}
             min={0}
             max={100}
             unit=" unit"
-            helper="Baseline 2026: 40 aktif (65 terdaftar)"
+            helper="Baseline 2026: 40 unit aktif (CAPEX Rp1,80 M/unit)"
           />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <InputControlRow
-              label="+ Gran Max"
+              label="+ Gran Max (11 pax)"
               value={inputs.addGranMax}
               onChange={(v) => updateInput('addGranMax', clamp(Math.round(v), 0, 150))}
               min={0}
               max={150}
               unit=" unit"
-              helper="Base: 99 aktif"
+              helper="Base: 99 aktif · Rp250 jt"
             />
             <InputControlRow
-              label="+ HiAce"
+              label="+ HiAce (15 pax)"
               value={inputs.addHiAce}
               onChange={(v) => updateInput('addHiAce', clamp(Math.round(v), 0, 80))}
               min={0}
               max={80}
               unit=" unit"
-              helper="Base: 20 aktif"
+              helper="Base: 20 aktif · Rp650 jt"
             />
             <InputControlRow
-              label="+ Microbus"
+              label="+ Microbus (24 pax)"
               value={inputs.addMicrobus}
               onChange={(v) => updateInput('addMicrobus', clamp(Math.round(v), 0, 80))}
               min={0}
               max={80}
               unit=" unit"
-              helper="Base: 21 aktif"
+              helper="Base: 21 aktif · Rp900 jt"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -866,7 +1131,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               min={0}
               max={200}
               unit=" halte"
-              helper="Baseline fisik: 77 lokasi"
+              helper="Baseline fisik: 77 lokasi · Rp60 jt/halte"
             />
             <InputControlRow
               label="+ Terminal"
@@ -875,29 +1140,20 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               min={0}
               max={40}
               unit=" terminal"
-              helper="Baseline fisik: 18 lokasi"
+              helper="Baseline fisik: 18 lokasi · Rp250 jt/terminal"
             />
           </div>
         </div>
 
-        {/* Column 2: Operations, BBM, Maintenance %, Tariff & Independent Ridership Assumption */}
+        {/* Column 2: Operations, BBM, Maintenance %, Tariff & Capacity-Driven Ridership */}
         <div className="spti-card p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
             <div className="flex items-center gap-2">
               <Info size={17} weight="bold" className="text-[#15978C]" aria-hidden="true" />
-              <h3 className="text-sm font-bold text-[#172B46]">2. Operasi, BBM, Pemeliharaan, Tarif &amp; Ridership</h3>
+              <h3 className="text-sm font-bold text-[#172B46]">2. Operasi, BBM, Pemeliharaan, Tarif &amp; Okupansi</h3>
             </div>
           </div>
 
-          <InputControlRow
-            label="Fleet Availability (%)"
-            value={inputs.availabilityPct}
-            onChange={(v) => updateInput('availabilityPct', clamp(v, 55, 100))}
-            min={55}
-            max={100}
-            step={0.5}
-            unit="%"
-          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <InputControlRow
               label="Operating Days / Bulan"
@@ -946,87 +1202,72 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
             max={10000}
             step={250}
             isCurrency
-            helper="Default Base saat ini: Rp5.000/pax"
+            helper="Default saat ini: Rp5.000/pax"
           />
-          <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 space-y-2">
+
+          <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5]/60 p-3 space-y-2">
             <InputControlRow
-              label="Asumsi Pertumbuhan Ridership (%)"
-              value={inputs.ridershipGrowthPct}
-              onChange={(v) => updateInput('ridershipGrowthPct', clamp(v, -40, 80))}
-              min={-40}
-              max={80}
+              label="Load Factor / Okupansi Armada Tambahan (%)"
+              value={inputs.loadFactorPct}
+              onChange={(v) => updateInput('loadFactorPct', clamp(Math.round(v), 10, 100))}
+              min={10}
+              max={100}
               step={1}
               unit="%"
             />
-            <div className="flex items-start gap-1.5 text-[11px] text-[#92400E] leading-snug">
-              <Warning size={14} weight="bold" className="shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                <strong>Asumsi skenario independen:</strong> penambahan armada tidak otomatis menaikkan jumlah penumpang kecuali Anda mengatur asumsi pertumbuhan ini secara eksplisit.
-              </span>
+            <div className="text-[11px] text-[#065F46] leading-snug space-y-1">
+              <div>
+                <strong>Pertumbuhan Ridership Berbasis Kapasitas:</strong>{' '}
+                Tambahan kapasitas{' '}
+                <span className="font-mono-num font-bold">+{formatInt(scenarioState.addedCapacityPax)} pax</span>{' '}
+                menghasilkan{' '}
+                <span className="font-mono-num font-bold">+{formatInt(scenarioState.additionalPaxMonthly)} pax/bln</span>{' '}
+                ({inputs.loadFactorPct}% okupansi x ritase harian x {inputs.operatingDays} hari) dan tambahan pendapatan{' '}
+                <span className="font-mono-num font-bold">
+                  +{formatIdrCompact(scenarioState.additionalPaxMonthly * inputs.effectiveFareIdr)}/bln
+                </span>
+                .
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Annualized Operating Subsidy vs APBD Budget Allocation Comparison */}
+      {/* Scenario Budget Requirement vs Allocated Budget Chart */}
       <section className="spti-card p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
               <Bank size={18} weight="bold" className="text-[#315B91]" aria-hidden="true" />
               <h3 className="text-sm sm:text-base font-bold text-[#172B46]">
-                Perbandingan Beban Tahunan Skenario vs Pagu Anggaran APBD Pemkot Surabaya
+                Perbandingan Kebutuhan Anggaran Skenario vs Alokasi Budget Tahunan
               </h3>
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
-              Membandingkan Operating Cost tahunan (BBM + Pemeliharaan x 12) dan subsidi neto skenario terhadap APBD 2026 (Rp368,06 M), Rencana 2027 (Rp378,0 M), dan Ideal 2027 (Rp660,0 M).
+              Membandingkan Alokasi Budget Tahunan ({formatIdrCompact(budgetVerdict.allocatedBudgetIdr)}) terhadap Total Kebutuhan Skenario ({formatIdrCompact(budgetVerdict.totalRequiredIdr)} = OpCost BBM+Pemeliharaan 12 bulan + CAPEX pengadaan).
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-            <div className="text-[#475569]">Alokasi APBD 2026</div>
-            <div className="text-base font-bold text-[#315B91] font-mono-num mt-0.5">
-              {formatIdrCompact(apbd2026)}
-            </div>
-            <div className="text-[11px] text-[#64748B] mt-0.5 tabular-nums">
-              Porsi OpCost (BBM+Maint) Skenario: {formatPct(opCostPctOf2026, 2)} dari APBD 2026
-            </div>
-          </div>
-          <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5]/60 p-3">
-            <div className="text-[#065F46]">Rencana Anggaran 2027 (+2,7%)</div>
-            <div className="text-base font-bold text-[#15978C] font-mono-num mt-0.5">
-              {formatIdrCompact(apbd2027Plan)}
-            </div>
-            <div className="text-[11px] text-[#065F46] mt-0.5 tabular-nums">
-              Porsi OpCost (BBM+Maint) Skenario: {formatPct(opCostPctOf2027Plan, 2)} dari Rencana 2027
-            </div>
-          </div>
-          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-            <div className="text-[#475569]">Kebutuhan Ideal 2027</div>
-            <div className="text-base font-bold text-[#172B46] font-mono-num mt-0.5">
-              {formatIdrCompact(apbd2027Ideal)}
-            </div>
-            <div className="text-[11px] text-[#64748B] mt-0.5 tabular-nums">
-              Porsi OpCost (BBM+Maint) Skenario: {formatPct(opCostPctOf2027Ideal, 2)} | Gap APBD: {formatIdrCompact(apbd2027Ideal - apbd2027Plan)}
-            </div>
-          </div>
-        </div>
-
-        <div className="h-[260px] w-full">
+        <div className="h-[270px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={budgetBenchmarkChartData} margin={{ top: 10, right: 16, left: 10, bottom: 8 }}>
+            <BarChart data={budgetComparisonChartData} margin={{ top: 10, right: 16, left: 10, bottom: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
               <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#172B46' }} interval={0} />
               <YAxis
                 tick={{ fontSize: 11, fill: '#475569' }}
                 tickFormatter={(v) => `Rp${Math.round(v / 1e9)}M`}
-                width={62}
+                width={64}
               />
               <Tooltip formatter={(val) => [formatIdrCompact(val), 'Nilai Tahunan']} />
+              <ReferenceLine
+                y={budgetVerdict.allocatedBudgetIdr}
+                stroke="#315B91"
+                strokeDasharray="4 4"
+                label={{ value: 'Alokasi Budget', position: 'top', fontSize: 10, fill: '#315B91' }}
+              />
               <Bar isAnimationActive={false} dataKey="amount_idr" name="Nilai Tahunan (Rp)" radius={[4, 4, 0, 0]} maxBarSize={54}>
-                {budgetBenchmarkChartData.map((entry) => (
+                {budgetComparisonChartData.map((entry) => (
                   <Cell key={entry.label} fill={entry.color} />
                 ))}
               </Bar>
@@ -1046,7 +1287,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               </h3>
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
-              Perbandingan realisasi/rencana pagu APBD transportasi umum terhadap kebutuhan ideal progresif tahunan (Rp380 M pada 2022 hingga Rp660 M pada 2027).
+              Perbandingan pagu APBD transportasi umum terhadap kebutuhan ideal tahunan berbasis armada aktif dan koridor operasional setiap tahun (2022-2027).
             </p>
           </div>
         </div>
@@ -1062,10 +1303,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
                   tickFormatter={(v) => `Rp${Math.round(v / 1e9)}M`}
                   width={62}
                 />
-                <Tooltip
-                  formatter={(val, name) => [formatIdrCompact(val), name]}
-                  labelFormatter={(yr) => `Tahun Anggaran ${yr}`}
-                />
+                <Tooltip content={<BudgetAnnualTooltip />} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
                 <Bar
                   isAnimationActive={false}
@@ -1125,15 +1363,15 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
         </div>
       </section>
 
-      {/* Baseline vs Scenario vs Difference Table (11 Indicators) */}
+      {/* Baseline vs Scenario vs Difference Table */}
       <section className="spti-card p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm sm:text-base font-bold text-[#172B46]">
-              Perbandingan Baseline vs Skenario Simulasi (11 Indikator Operasional &amp; Finansial)
+              Perbandingan Baseline vs Skenario Simulasi ({comparisonRows.length} Indikator Operasional &amp; Finansial)
             </h3>
             <p className="text-xs text-[#475569] mt-0.5">
-              Baseline memakai {baselinePax.label} pada preset {presetKey.toUpperCase()} (tarif default Rp5.000/pax, Operating Cost BBM + Pemeliharaan).
+              Baseline memakai {baselinePax.label} (tarif default Rp5.000/pax, Operating Cost BBM + Pemeliharaan).
             </p>
           </div>
         </div>
@@ -1165,7 +1403,9 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
                           ? 'text-[#64748B]'
                           : r.id === 'scenario_fare_revenue' ||
                             r.id === 'scenario_fbr' ||
-                            r.id === 'scenario_ridership'
+                            r.id === 'scenario_ridership' ||
+                            r.id === 'total_capacity_pax' ||
+                            r.id === 'active_fleet_inventory'
                           ? r.diff > 0
                             ? 'text-[#15978C]'
                             : 'text-[#C65353]'

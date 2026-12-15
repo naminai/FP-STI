@@ -61,6 +61,7 @@ spti_asset_register.csv,service_name,str,false,DERIVED,Kolom service_name pada s
 spti_asset_register.csv,asset_class,str,false,DERIVED,Kolom asset_class pada spti_asset_register.csv
 spti_asset_register.csv,asset_name,str,false,DERIVED,Kolom asset_name pada spti_asset_register.csv
 spti_asset_register.csv,quantity,int64,false,DERIVED,Kolom quantity pada spti_asset_register.csv
+spti_asset_register.csv,capacity_pax,float64,false,DERIVED,Kolom capacity_pax pada spti_asset_register.csv
 spti_asset_register.csv,acquisition_period,str,false,DERIVED,Kolom acquisition_period pada spti_asset_register.csv
 spti_asset_register.csv,ownership_status,str,false,DERIVED,Kolom ownership_status pada spti_asset_register.csv
 spti_asset_register.csv,operational_status,str,false,DERIVED,Kolom operational_status pada spti_asset_register.csv

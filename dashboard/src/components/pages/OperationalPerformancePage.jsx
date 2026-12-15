@@ -19,7 +19,6 @@ import {
   Bus,
   Calculator,
   DownloadSimple,
-  Gauge,
   Info,
   Wrench,
 } from '@phosphor-icons/react';
@@ -33,6 +32,13 @@ import {
   formatPct,
   formatYearMonthLabel,
 } from '../../utils/sptiFormatters.js';
+
+const VEHICLE_CAPACITY_MAP = {
+  'Large Bus': 60,
+  'Daihatsu Gran Max': 11,
+  'Toyota HiAce': 15,
+  Microbus: 24,
+};
 
 const VEHICLE_COLORS = {
   'Large Bus': '#315B91',
@@ -69,7 +75,7 @@ function formatAxisNum(v) {
 }
 
 export default function OperationalPerformancePage({ spti, filters }) {
-  const activeScenario = filters.scenario || 'base';
+  const activeScenario = 'base';
   const activeService = resolveServiceFilter(filters);
 
   const fleetItems = useMemo(
@@ -120,13 +126,11 @@ export default function OperationalPerformancePage({ spti, filters }) {
         year_month: row.year_month,
         calendar_days: row.calendar_days || 30,
         actual_passengers: 0,
-        total_fleet: 0,
         active_fleet: 0,
-        standby_fleet: 0,
-        maintenance_fleet: 0,
         total_trips: 0,
         vehicle_km: 0,
         fuel_liters: 0,
+        fare_revenue_idr: 0,
         fuel_cost_idr: 0,
         maintenance_cost_idr: 0,
         operating_cost_idr: 0,
@@ -134,16 +138,14 @@ export default function OperationalPerformancePage({ spti, filters }) {
         ww_fleet: 0,
       };
       existing.actual_passengers += Number(row.actual_passengers || 0);
-      existing.total_fleet += Number(row.total_fleet || 0);
       existing.active_fleet += Number(row.active_fleet || 0);
-      existing.standby_fleet += Number(row.standby_fleet || 0);
-      existing.maintenance_fleet += Number(row.maintenance_fleet || 0);
       existing.total_trips += Number(row.total_trips || 0);
       existing.vehicle_km += Number(row.vehicle_km || 0);
       existing.fuel_liters += Number(row.fuel_liters || 0);
 
       const fin = filteredFinMap.get(`${row.service_name}|${row.year_month}`);
       if (fin) {
+        existing.fare_revenue_idr += Number(fin.fare_revenue_idr || 0);
         existing.fuel_cost_idr += Number(fin.fuel_cost_idr || 0);
         existing.maintenance_cost_idr += Number(fin.maintenance_cost_idr || 0);
         existing.operating_cost_idr += Number(fin.operating_cost_idr ?? fin.cash_opex_idr ?? 0);
@@ -161,12 +163,12 @@ export default function OperationalPerformancePage({ spti, filters }) {
       .sort((a, b) => a.year_month.localeCompare(b.year_month))
       .map((r) => ({
         ...r,
-        availability_pct: r.total_fleet > 0 ? (r.active_fleet / r.total_fleet) * 100 : null,
         pax_per_trip: r.total_trips > 0 ? r.actual_passengers / r.total_trips : null,
         pax_per_vehicle_day:
           r.active_fleet > 0 && r.calendar_days > 0
             ? r.actual_passengers / (r.active_fleet * r.calendar_days)
             : null,
+        fbr_pct: r.operating_cost_idr > 0 ? (r.fare_revenue_idr / r.operating_cost_idr) * 100 : null,
         cost_per_vkm_idr: r.vehicle_km > 0 ? r.operating_cost_idr / r.vehicle_km : null,
         fuel_eff_km_l: r.fuel_liters > 0 ? r.vehicle_km / r.fuel_liters : null,
       }));
@@ -174,7 +176,7 @@ export default function OperationalPerformancePage({ spti, filters }) {
 
   const fleetRampSeries = useMemo(() => {
     const combined = Array.isArray(spti?.fleet_history_combined) ? spti.fleet_history_combined : [];
-    const availLookup = new Map(monthlyAggregated.map((m) => [m.year_month, m]));
+    const activeLookup = new Map(monthlyAggregated.map((m) => [m.year_month, m]));
     return combined
       .filter((row) => {
         const yr = row.year_month.slice(0, 4);
@@ -184,16 +186,14 @@ export default function OperationalPerformancePage({ spti, filters }) {
         return true;
       })
       .map((row) => {
-        const op = availLookup.get(row.year_month);
+        const op = activeLookup.get(row.year_month);
         const sbQty = activeService === 'WiraWiri Suroboyo' ? 0 : row.suroboyo_bus_fleet;
         const wwQty = activeService === 'Suroboyo Bus' ? 0 : row.wirawiri_fleet;
         return {
           year_month: row.year_month,
           suroboyo_bus_fleet: sbQty,
           wirawiri_fleet: wwQty,
-          total_fleet: sbQty + wwQty,
           active_fleet: op ? op.active_fleet : null,
-          availability_pct: op ? op.availability_pct : null,
         };
       });
   }, [spti, monthlyAggregated, filters.year, filters.month, activeService]);
@@ -209,11 +209,15 @@ export default function OperationalPerformancePage({ spti, filters }) {
     const rows = filteredOps.filter((r) => r.year_month === ym);
     return rows.map((r) => {
       const fin = filteredFinMap.get(`${r.service_name}|${r.year_month}`);
+      const opCost = fin?.operating_cost_idr ?? fin?.cash_opex_idr ?? null;
+      const fareRev = fin?.fare_revenue_idr ?? null;
       return {
         ...r,
+        fare_revenue_idr: fareRev,
         fuel_cost_idr: fin?.fuel_cost_idr ?? null,
         maintenance_cost_idr: fin?.maintenance_cost_idr ?? null,
-        operating_cost_idr: fin?.operating_cost_idr ?? fin?.cash_opex_idr ?? null,
+        operating_cost_idr: opCost,
+        fbr_pct: opCost && opCost > 0 && fareRev !== null ? (fareRev / opCost) * 100 : null,
         cost_per_vkm_idr: fin?.cost_per_vkm_idr ?? null,
       };
     });
@@ -230,19 +234,13 @@ export default function OperationalPerformancePage({ spti, filters }) {
           vehicle_type: it.vehicle_type,
           service_name: it.service_name,
           quantity: activeQty,
-          registered_qty: it.quantity,
           share_pct: (activeQty / totalActiveAll) * 100,
           fuel_eff_base: it.fuel_efficiency_km_per_liter_base,
-          fuel_eff_active:
-            activeScenario === 'low'
-              ? it.fuel_efficiency_km_per_liter_low
-              : activeScenario === 'high'
-              ? it.fuel_efficiency_km_per_liter_high
-              : it.fuel_efficiency_km_per_liter_base,
+          fuel_eff_active: it.fuel_efficiency_km_per_liter_base,
           color: VEHICLE_COLORS[it.vehicle_type] || '#315B91',
         };
       });
-  }, [fleetItems, activeService, activeScenario]);
+  }, [fleetItems, activeService]);
 
   const drillVehicleItem = useMemo(() => {
     return (
@@ -287,10 +285,10 @@ export default function OperationalPerformancePage({ spti, filters }) {
         <div className="flex items-start gap-2.5 text-xs text-[#172B46] leading-relaxed">
           <Info size={18} weight="bold" className="text-[#315B91] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <span className="font-semibold">Operasional Armada Aktif (Skenario {activeScenario.toUpperCase()}):</span>{' '}
+            <span className="font-semibold">Operasional Armada Aktif:</span>{' '}
             Armada aktif saat ini berjumlah{' '}
             <span className="font-semibold">180 unit pada 17 koridor</span>{' '}
-            (40 unit Suroboyo Bus di R1, R2, R4, R5 dari 65 unit terdaftar + 140 unit WiraWiri di FD 02 s.d. FD 14). Indikator{' '}
+            (40 unit Suroboyo Bus di R1, R2, R4, R5 + 140 unit WiraWiri di FD 02 s.d. FD 14). Indikator{' '}
             <span className="font-semibold">Passengers per Trip</span> mengukur rata-rata naik per perjalanan dan bukan merupakan load factor kapasitas kursi.
           </div>
         </div>
@@ -312,11 +310,11 @@ export default function OperationalPerformancePage({ spti, filters }) {
           accentColor="#315B91"
         />
         <SptiKpiCard
-          label="Fleet Availability (%)"
-          value={latestPeriod ? formatPct(latestPeriod.availability_pct, 2) : 'N/A'}
+          label="Farebox Recovery Ratio (FBR)"
+          value={latestPeriod ? formatPct(latestPeriod.fbr_pct, 2) : 'N/A'}
           subValue={
             latestPeriod
-              ? `${formatInt(latestPeriod.active_fleet)} aktif / ${formatInt(latestPeriod.total_fleet)} terdaftar`
+              ? `Fare Rev ${formatIdrCompact(latestPeriod.fare_revenue_idr)} / OpCost`
               : undefined
           }
           dataStatus={null}
@@ -538,10 +536,10 @@ export default function OperationalPerformancePage({ spti, filters }) {
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-[#172B46]">
-                Tren Historis Kapasitas Armada &amp; Availability (2018-2026)
+                Tren Historis Armada Aktif per Layanan (2018-2026)
               </h3>
               <p className="text-xs text-[#475569] mt-0.5">
-                Ramp-up bertahap armada menuju 40 SB aktif (65 terdaftar) dan 140 WiraWiri aktif pada 2026.
+                Ramp-up bertahap armada menuju 40 unit Suroboyo Bus aktif dan 140 unit WiraWiri aktif pada 2026.
               </p>
             </div>
           </div>
@@ -551,20 +549,9 @@ export default function OperationalPerformancePage({ spti, filters }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis dataKey="year_month" tick={{ fontSize: 11, fill: '#475569' }} minTickGap={24} />
                 <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#475569' }} width={44} />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  domain={[50, 100]}
-                  tick={{ fontSize: 11, fill: '#475569' }}
-                  tickFormatter={(v) => `${v}%`}
-                  width={44}
-                />
                 <Tooltip
                   labelFormatter={(ym) => formatYearMonthLabel(ym)}
-                  formatter={(val, name) => [
-                    name.includes('%') ? formatPct(val, 2) : formatInt(val),
-                    name,
-                  ]}
+                  formatter={(val, name) => [`${formatInt(val)} unit`, name]}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
                 {(activeService === 'Semua' || activeService === 'Suroboyo Bus') && (
@@ -595,17 +582,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
                   name="Armada Aktif"
                   stroke="#172B46"
                   strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  isAnimationActive={false}
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="availability_pct"
-                  name="Availability (%)"
-                  stroke="#D09B4E"
-                  strokeWidth={2}
-                  strokeDasharray="4 2"
                   dot={false}
                 />
               </ComposedChart>
@@ -774,7 +750,7 @@ export default function OperationalPerformancePage({ spti, filters }) {
                 Efisiensi BBM per Tipe Kendaraan (km / Liter)
               </h3>
               <p className="text-xs text-[#475569] mt-0.5">
-                Perbandingan efisiensi bahan bakar antar tipe kendaraan pada skenario {activeScenario.toUpperCase()}.
+                Perbandingan efisiensi bahan bakar antar tipe kendaraan operasional.
               </p>
             </div>
           </div>
@@ -811,7 +787,7 @@ export default function OperationalPerformancePage({ spti, filters }) {
                 Tren Biaya BBM &amp; Pemeliharaan per Vehicle-km (Rp / vkm)
               </h3>
               <p className="text-xs text-[#475569] mt-0.5">
-                Biaya BBM + Pemeliharaan operasional dibagi total vehicle-km bulanan ({activeScenario.toUpperCase()}).
+                Biaya BBM + Pemeliharaan operasional dibagi total vehicle-km bulanan.
               </p>
             </div>
           </div>
@@ -850,7 +826,7 @@ export default function OperationalPerformancePage({ spti, filters }) {
             <div className="flex items-center gap-2">
               <Bus size={18} weight="bold" className="text-[#315B91]" aria-hidden="true" />
               <h3 className="text-base font-bold text-[#172B46]">
-                Matriks Perbandingan Layanan ({latestPeriod ? latestPeriod.year_month : 'N/A'}, Skenario {activeScenario.toUpperCase()})
+                Matriks Perbandingan Layanan ({latestPeriod ? latestPeriod.year_month : 'N/A'})
               </h3>
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
@@ -864,15 +840,14 @@ export default function OperationalPerformancePage({ spti, filters }) {
             <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
               <tr>
                 <th className="px-3 py-2.5 font-semibold text-[#475569]">Layanan</th>
-                <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Terdaftar</th>
-                <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Aktif / Standby / Maint</th>
-                <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Availability</th>
+                <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Armada Aktif</th>
                 <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Total Trips</th>
                 <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Vehicle-km</th>
                 <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Pax / Trip</th>
                 <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Pax / Unit / Hari</th>
                 <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Biaya BBM</th>
                 <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Pemeliharaan</th>
+                <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">FBR</th>
                 <th className="px-3 py-2.5 font-semibold text-[#475569] text-right">Biaya / vkm</th>
               </tr>
             </thead>
@@ -886,14 +861,8 @@ export default function OperationalPerformancePage({ spti, filters }) {
                         {row.service_name}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono-num font-semibold">
-                      {formatInt(row.total_fleet)}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono-num text-[#475569]">
-                      {formatInt(row.active_fleet)} / {formatInt(row.standby_fleet)} / {formatInt(row.maintenance_fleet)}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono-num font-semibold text-[#15978C]">
-                      {formatPct(row.availability_pct, 2)}
+                    <td className="px-3 py-2.5 text-right font-mono-num font-semibold text-[#172B46]">
+                      {formatInt(row.active_fleet)} unit
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono-num">
                       {formatInt(row.total_trips)}
@@ -912,6 +881,9 @@ export default function OperationalPerformancePage({ spti, filters }) {
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono-num text-[#C65353] font-semibold">
                       {formatIdrCompact(row.maintenance_cost_idr)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono-num text-[#15978C] font-semibold">
+                      {row.fbr_pct !== null ? formatPct(row.fbr_pct, 2) : 'N/A'}
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono-num text-[#172B46] font-semibold">
                       {formatIdrFull(row.cost_per_vkm_idr)}
@@ -982,9 +954,9 @@ export default function OperationalPerformancePage({ spti, filters }) {
                   </div>
                 </div>
                 <div className="bg-white p-2.5 rounded border border-[#E2E8F0]">
-                  <div className="text-[#475569]">Kapasitas Kursi / Crush</div>
+                  <div className="text-[#475569]">Kapasitas Maks / Unit</div>
                   <div className="font-bold text-sm text-[#172B46] font-mono-num mt-0.5">
-                    {drillVehicleItem.seat_capacity_est} / {drillVehicleItem.crush_capacity_est} pax
+                    {formatInt(drillVehicleItem.capacity_pax ?? drillVehicleItem.crush_capacity_est ?? VEHICLE_CAPACITY_MAP[drillVehicleItem.vehicle_type] ?? 0)} pax
                   </div>
                 </div>
                 <div className="bg-white p-2.5 rounded border border-[#E2E8F0]">
@@ -994,23 +966,25 @@ export default function OperationalPerformancePage({ spti, filters }) {
                   </div>
                 </div>
                 <div className="bg-white p-2.5 rounded border border-[#E2E8F0]">
-                  <div className="text-[#475569]">Efisiensi Low / Base / High</div>
+                  <div className="text-[#475569]">Efisiensi BBM</div>
                   <div className="font-bold text-sm text-[#15978C] font-mono-num mt-0.5">
-                    {formatDec(drillVehicleItem.fuel_efficiency_km_per_liter_low, 1)} /{' '}
-                    {formatDec(drillVehicleItem.fuel_efficiency_km_per_liter_base, 1)} /{' '}
-                    {formatDec(drillVehicleItem.fuel_efficiency_km_per_liter_high, 1)} km/L
+                    {formatDec(drillVehicleItem.fuel_efficiency_km_per_liter_base, 1)} km/L
                   </div>
                 </div>
                 <div className="bg-white p-2.5 rounded border border-[#E2E8F0]">
-                  <div className="text-[#475569]">Periode Pengadaan</div>
+                  <div className="text-[#475569]">Layanan</div>
                   <div className="font-semibold text-[#172B46] mt-0.5">
-                    {drillVehicleItem.acquisition_period}
+                    {drillVehicleItem.service_name}
                   </div>
                 </div>
                 <div className="bg-white p-2.5 rounded border border-[#E2E8F0]">
-                  <div className="text-[#475569]">Status Operasional</div>
-                  <div className="font-semibold text-[#15978C] mt-0.5">
-                    {drillVehicleItem.operational_status}
+                  <div className="text-[#475569]">Total Kapasitas Armada</div>
+                  <div className="font-semibold text-[#15978C] font-mono-num mt-0.5">
+                    {formatInt(
+                      (drillVehicleItem.active_quantity_2026 ?? drillVehicleItem.quantity ?? 0) *
+                        (drillVehicleItem.capacity_pax ?? drillVehicleItem.crush_capacity_est ?? VEHICLE_CAPACITY_MAP[drillVehicleItem.vehicle_type] ?? 0)
+                    )}{' '}
+                    pax
                   </div>
                 </div>
               </div>
@@ -1021,18 +995,12 @@ export default function OperationalPerformancePage({ spti, filters }) {
               <div className="flex items-center gap-2">
                 <Calculator size={16} weight="bold" className="text-[#315B91]" aria-hidden="true" />
                 <h4 className="text-sm font-bold text-[#172B46]">
-                  Formula Operasional &amp; Parameter Aktif (Skenario {activeScenario.toUpperCase()})
+                  Formula Operasional &amp; Parameter Aktif
                 </h4>
               </div>
 
               {activeOperatingAssumption && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-                  <div className="bg-white p-2 rounded border border-[#E2E8F0]">
-                    <div className="text-[#475569]">Target Availability</div>
-                    <div className="font-mono-num font-bold text-[#172B46]">
-                      {formatPct(activeOperatingAssumption.availability_pct, 1)}
-                    </div>
-                  </div>
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
                   <div className="bg-white p-2 rounded border border-[#E2E8F0]">
                     <div className="text-[#475569]">Ritase / Unit / Hari</div>
                     <div className="font-mono-num font-bold text-[#172B46]">
@@ -1056,13 +1024,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
                 <li>Pax / Trip = Actual Boardings / Total Trips (bukan load factor)</li>
                 <li>Pax / Veh / Day = Actual Boardings / (Active Fleet * Calendar Days)</li>
               </ul>
-
-              <div className="flex items-center gap-2 text-[11px] text-[#475569]">
-                <Gauge size={14} weight="bold" className="text-[#15978C]" aria-hidden="true" />
-                <span>
-                  Basis sumber: {drillVehicleItem.source_basis}
-                </span>
-              </div>
             </div>
           </div>
         )}

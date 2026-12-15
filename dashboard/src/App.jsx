@@ -12,8 +12,6 @@ const OperationalPerformancePage = lazy(() => import('./components/pages/Operati
 const AssetManagementPage = lazy(() => import('./components/pages/AssetManagementPage.jsx'));
 const ForecastingPage = lazy(() => import('./components/pages/ForecastingPage.jsx'));
 const ScenarioAnalysisPage = lazy(() => import('./components/pages/ScenarioAnalysisPage.jsx'));
-const DataExplorerPage = lazy(() => import('./components/pages/DataExplorerPage.jsx'));
-const MethodologyPage = lazy(() => import('./components/pages/MethodologyPage.jsx'));
 
 const PAGE_META = {
   overview: {
@@ -22,11 +20,11 @@ const PAGE_META = {
   },
   geospatial: {
     title: 'Geospatial Intelligence',
-    subtitle: 'Analisis spasial 31 kecamatan Kota Surabaya, 765 titik pemberhentian, 17 koridor aktif, dan cakupan 400m',
+    subtitle: 'Analisis spasial 31 kecamatan Kota Surabaya, 765 titik pemberhentian, 18 trayek Surabaya, dan cakupan 400m',
   },
   ridership: {
     title: 'Ridership Analytics',
-    subtitle: 'Analisis boardings aktual Suroboyo Bus & WiraWiri Suroboyo across 17 koridor',
+    subtitle: 'Analisis boardings aktual Suroboyo Bus & WiraWiri Suroboyo pada 17 koridor aktif',
   },
   operational: {
     title: 'Operational Performance',
@@ -34,7 +32,7 @@ const PAGE_META = {
   },
   assets: {
     title: 'Fleet & Stop Inventory',
-    subtitle: 'Inventaris 180 armada aktif di 17 koridor dan audit 765 titik pemberhentian terklasifikasi',
+    subtitle: 'Inventaris 180 armada aktif (4.293 pax kapasitas) dan 765 titik pemberhentian terklasifikasi',
   },
   forecasting: {
     title: 'Forecasting & Anomaly Detection',
@@ -42,15 +40,7 @@ const PAGE_META = {
   },
   scenario: {
     title: 'Scenario Analysis',
-    subtitle: 'Simulator kebijakan ekspansi armada, tarif efektif, efisiensi BBM, dan sensitivitas 6 driver',
-  },
-  explorer: {
-    title: 'Data Explorer',
-    subtitle: 'Inspeksi tabel terstruktur 10 dataset SPTI dengan pencarian, pengurutan, dan ekspor CSV',
-  },
-  methodology: {
-    title: 'Data & Methodology',
-    subtitle: 'Kerangka CRISP-DM, taksonomi keandalan data, formula matematis, dan registri sumber',
+    subtitle: 'Simulator kapasitas armada, proyeksi ridership berbasis okupansi, dan kecukupan anggaran tahunan',
   },
 };
 
@@ -218,8 +208,6 @@ export default function App() {
             {activePage === 'assets' && <AssetManagementPage {...sharedPageProps} />}
             {activePage === 'forecasting' && <ForecastingPage {...sharedPageProps} />}
             {activePage === 'scenario' && <ScenarioAnalysisPage {...sharedPageProps} />}
-            {activePage === 'explorer' && <DataExplorerPage {...sharedPageProps} />}
-            {activePage === 'methodology' && <MethodologyPage {...sharedPageProps} />}
           </Suspense>
         </main>
 
