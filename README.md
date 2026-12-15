@@ -32,8 +32,9 @@ Dashboard menyajikan `7` halaman analitis ringkas yang berorientasi pada pengamb
 | **Daftar Task (Issues)** | https://github.com/naminai/FP-STI/issues | Aktif |
 | **Dashboard Web (Vercel - Utama)** | https://dashboard-sti.vercel.app | Aktif (Production `main`, Auto-deploy Git) |
 | **Dashboard Web (Vercel - Mirror Sebelumnya)** | https://fp-sti.vercel.app | Aktif (Project tim terpisah) |
-| **Google Colab** | [Google Colab Notebook](https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing) | Aktif |
-| **Notebook CRISP-DM SPTI** | [notebooks/FP_STI_CRISP_DM.ipynb](notebooks/FP_STI_CRISP_DM.ipynb) | Aktif (Eksekusi Lokal & Colab) |
+| **Google Colab (One-Click GitHub `main`)** | [Buka Langsung di Google Colab](https://colab.research.google.com/github/naminai/FP-STI/blob/main/notebooks/FP_STI_CRISP_DM.ipynb) | Aktif (Launch langsung dari branch `main`) |
+| **Google Colab (Drive Tim)** | [Google Colab Notebook (Drive)](https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing) | Aktif (Salinan Google Drive) |
+| **Notebook CRISP-DM SPTI** | [notebooks/FP_STI_CRISP_DM.ipynb](notebooks/FP_STI_CRISP_DM.ipynb) | Aktif (Eksekusi Lokal & [Colab GitHub](https://colab.research.google.com/github/naminai/FP-STI/blob/main/notebooks/FP_STI_CRISP_DM.ipynb)) |
 
 Catatan deployment: `https://dashboard-sti.vercel.app` adalah deployment produksi utama SPTI (`prj_bjNHL1dQZw3YAYKo8of5Os2QJDkY`) yang ter-deploy otomatis dari direktori `dashboard/` pada branch `main` repositori `naminai/FP-STI`, sedangkan tag `pre-performance-dashboard-redesign` (`fe7ffad`) dipertahankan sebagai titik rollback ke baseline metropolitan.
 

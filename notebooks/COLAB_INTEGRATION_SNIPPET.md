@@ -1,22 +1,33 @@
-# Panduan Integrasi Google Colab - GitHub - Vercel (`naminai/FP-STI`)
+# Panduan Integrasi Google Colab - GitHub - Vercel (`naminai/FP-STI` SPTI R3)
 
-Dokumen ini berisi potongan sel siap salin untuk [Google Colab Notebook](https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing) (Issue #18 - Analisis CRISP-DM) serta referensi notebook lokal [`notebooks/FP_STI_CRISP_DM.ipynb`](FP_STI_CRISP_DM.ipynb) untuk evaluasi kinerja Kota Surabaya (`feature/surabaya-performance-intelligence`). Seluruh skrip sinkronisasi terhubung dengan modul [`scripts/colab_github_sync.py`](../scripts/colab_github_sync.py) pada repositori publik `naminai/FP-STI`.
+Dokumen ini berisi potongan sel siap salin untuk menjalankan dan menyinkronkan analisis **Surabaya Public Transport Intelligence (SPTI R3)** pada branch `main` antara Google Colab, GitHub, dan dashboard web produksi.
+
+**Tautan Utama SPTI R3 (`main`):**
+- **Buka Notebook Langsung di Google Colab (One-Click GitHub):** [Launch `FP_STI_CRISP_DM.ipynb` di Colab](https://colab.research.google.com/github/naminai/FP-STI/blob/main/notebooks/FP_STI_CRISP_DM.ipynb)
+- **Notebook Lokal Repositori:** [`notebooks/FP_STI_CRISP_DM.ipynb`](FP_STI_CRISP_DM.ipynb)
+- **Google Colab (Salinan Drive Tim):** [Google Colab Notebook (Drive)](https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing)
+- **Dashboard Web (Vercel - Utama):** [https://dashboard-sti.vercel.app](https://dashboard-sti.vercel.app)
+- **Dashboard Web (Vercel - Mirror Sebelumnya):** [https://fp-sti.vercel.app](https://fp-sti.vercel.app)
+- **Repositori & Modul Sinkronisasi:** [https://github.com/naminai/FP-STI](https://github.com/naminai/FP-STI) dan [`scripts/colab_github_sync.py`](../scripts/colab_github_sync.py)
+
+> **Intisari Singkat:** Karena repositori `naminai/FP-STI` bersifat **publik**, siapa pun dapat membuka tautan Colab di atas lalu memilih `Runtime -> Run all` tanpa perlu memasukkan token GitHub. Semua dataset SPTI R3 otomatis ditarik langsung dari branch `main`.
 
 ---
 
-## 1. Cell Header Markdown (Letakkan di Paling Atas Notebook)
+## 1. Cell Header Markdown (Letakkan di Sel Paling Atas Notebook)
 
-Salin blok Markdown berikut ke cell pertama di Google Colab:
+Salin blok Markdown berikut ke sel pertama notebook jika membuat salinan baru di Google Colab agar identitas analisis, cakupan wilayah, dan tautan produksi selalu seragam:
 
 ```markdown
-# Analisis Potensi Kebutuhan dan Kesenjangan Pelayanan Transportasi Umum Kawasan Metropolitan Surabaya (CRISP-DM)
+# Surabaya Public Transport Intelligence (SPTI R3) - Analisis CRISP-DM
 
-Analisis pemetaan potensi kebutuhan perjalanan, ketersediaan infrastruktur angkutan umum, dan kesenjangan pelayanan pada 67 kecamatan di Kota Surabaya, Kabupaten Sidoarjo, dan Kabupaten Gresik menggunakan metodologi **CRISP-DM**.
+Evaluasi kinerja operasional, finansial, pengelolaan aset, peramalan penumpang, dan konteks spasial transportasi publik **Kota Surabaya (`31` kecamatan, `3.003.860` jiwa, `334,50 km2`)** untuk layanan **Suroboyo Bus** (`104` bulan) dan **WiraWiri Suroboyo** (`42` bulan) menggunakan metodologi **CRISP-DM**.
 
+- **Buka di Google Colab:** [Launch dari GitHub `main`](https://colab.research.google.com/github/naminai/FP-STI/blob/main/notebooks/FP_STI_CRISP_DM.ipynb)
 - **Repositori GitHub:** [https://github.com/naminai/FP-STI](https://github.com/naminai/FP-STI)
 - **GitHub Project Board:** [https://github.com/users/naminai/projects/4](https://github.com/users/naminai/projects/4)
-- **Dashboard Web (Vercel - Utama):** [https://fp-sti.vercel.app](https://fp-sti.vercel.app)
-- **Dashboard Web (Vercel - Backup):** [https://dashboard-sti.vercel.app](https://dashboard-sti.vercel.app)
+- **Dashboard Web (Utama):** [https://dashboard-sti.vercel.app](https://dashboard-sti.vercel.app)
+- **Dashboard Web (Mirror Sebelumnya):** [https://fp-sti.vercel.app](https://fp-sti.vercel.app)
 
 **Tim Penyusun:**
 - **Donny** - Project Management & Dashboard Developer
@@ -26,252 +37,132 @@ Analisis pemetaan potensi kebutuhan perjalanan, ketersediaan infrastruktur angku
 
 ---
 
-## 2. Cell 0 - Setup & Tarik Dataset Terbaru dari GitHub (`Run All` Tanpa Token)
+## 2. Cell 0 - Setup & Tarik Dataset SPTI R3 dari Branch `main` (`Run All` Tanpa Token)
 
-Karena repositori `naminai/FP-STI` bersifat **publik**, sel ini dapat langsung dijalankan saat `Runtime -> Run all` **tanpa memerlukan token apa pun**. Skrip `colab_github_sync.py` otomatis diunduh dari branch `main` lalu mengambil dataset olahan terbaru.
+Potongan kode berikut menarik seluruh file sumber utama SPTI R3 langsung dari `https://raw.githubusercontent.com/naminai/FP-STI/main/...` serta memverifikasi angka kunci baseline Kota Surabaya.
 
 ```python
-import os
+import json
 import urllib.request
 import pandas as pd
 
 GITHUB_OWNER = "naminai"
 GITHUB_REPO = "FP-STI"
 GITHUB_BRANCH = "main"
+RAW_BASE_URL = f"https://raw.githubusercontent.com/{GITHUB_OWNER}/{GITHUB_REPO}/{GITHUB_BRANCH}"
 
-SYNC_SCRIPT_URL = (
-    f"https://raw.githubusercontent.com/{GITHUB_OWNER}/{GITHUB_REPO}/{GITHUB_BRANCH}"
-    "/scripts/colab_github_sync.py"
-)
-urllib.request.urlretrieve(SYNC_SCRIPT_URL, "colab_github_sync.py")
+# 1. Tarik JSON terintegrasi dashboard SPTI R3
+with urllib.request.urlopen(f"{RAW_BASE_URL}/data/processed/spti_dashboard_data.json", timeout=30) as resp:
+    spti_data = json.loads(resp.read().decode("utf-8"))
 
-from colab_github_sync import (
-    get_github_token,
-    load_csv_from_github,
-    load_geojson_from_github,
-    validate_colab_outputs,
-    push_file_to_github,
-    verify_vercel_sync,
-)
+# 2. Tarik tabel asumsi & hasil pemodelan SPTI R3 dari branch main
+df_budget = pd.read_csv(f"{RAW_BASE_URL}/data/assumptions/budget_allocation.csv")
+df_fleet_baseline = pd.read_csv(f"{RAW_BASE_URL}/data/assumptions/fleet_baseline.csv")
+df_operational = pd.read_csv(f"{RAW_BASE_URL}/data/estimated/spti_operational_monthly.csv")
+df_financial = pd.read_csv(f"{RAW_BASE_URL}/data/estimated/spti_financial_monthly.csv")
+df_forecast = pd.read_csv(f"{RAW_BASE_URL}/data/estimated/spti_ridership_forecast.csv")
 
-# Token opsional untuk operasi baca (hanya diperlukan saat push ke GitHub)
-GITHUB_TOKEN = get_github_token()
+# 3. Verifikasi cepat cakupan Surabaya & baseline operasional 2026
+meta = spti_data["metadata"]
+fleet_active = spti_data["active_fleet_corridors"]
+stops_summary = spti_data["stop_points_summary"]
+active_cap_total = int((df_fleet_baseline["active_quantity_2026"] * df_fleet_baseline["capacity_pax"]).sum())
 
-# Tarik dataset utama (67 kecamatan di Surabaya, Sidoarjo, Gresik)
-df_master = load_csv_from_github(
-    repo_path="data/processed/master_dataset.csv",
-    owner=GITHUB_OWNER,
-    repo=GITHUB_REPO,
-    branch=GITHUB_BRANCH,
-    token=GITHUB_TOKEN,
-)
-df_ridership = load_csv_from_github(
-    repo_path="data/processed/ridership_monthly.csv",
-    owner=GITHUB_OWNER,
-    repo=GITHUB_REPO,
-    branch=GITHUB_BRANCH,
-    token=GITHUB_TOKEN,
-)
-admin_geojson = load_geojson_from_github(
-    repo_path="data/processed/administrative_boundaries.geojson",
-    owner=GITHUB_OWNER,
-    repo=GITHUB_REPO,
-    branch=GITHUB_BRANCH,
-    token=GITHUB_TOKEN,
-    as_gdf=False,
-)
-routes_geojson = load_geojson_from_github(
-    repo_path="data/processed/transport_routes.geojson",
-    owner=GITHUB_OWNER,
-    repo=GITHUB_REPO,
-    branch=GITHUB_BRANCH,
-    token=GITHUB_TOKEN,
-    as_gdf=False,
-)
+assert meta["total_kecamatan"] == 31, f"Harus 31 kecamatan Surabaya, ditemukan {meta['total_kecamatan']}"
+assert fleet_active["total_active"] == 180, f"Armada aktif harus 180 unit, ditemukan {fleet_active['total_active']}"
+assert active_cap_total == 4293, f"Kapasitas serentak harus 4.293 pax, ditemukan {active_cap_total}"
+assert stops_summary["total_physical_sites"] == 765, f"Titik henti harus 765, ditemukan {stops_summary['total_physical_sites']}"
 
-assert len(df_master) == 67, f"Jumlah baris harus 67, ditemukan {len(df_master)}"
-assert df_master["bps_region_code"].nunique() == 67, "bps_region_code harus unik (67 kecamatan)"
-
-print(f"Master dataset berhasil dimuat: {df_master.shape[0]} kecamatan, {df_master.shape[1]} kolom")
-print(f"Data penumpang bulanan dimuat: {df_ridership.shape[0]} baris")
-print(f"Layer batas kecamatan: {len(admin_geojson.get('features', []))} poligon")
-print(f"Layer rute trayek: {len(routes_geojson.get('features', []))} trayek")
-df_master.head(3)
+print(f"Cakupan wilayah : {meta['geographic_scope']} | Populasi: {meta['total_population']:,} jiwa")
+print(f"Armada aktif    : {fleet_active['total_active']} unit ({fleet_active['suroboyo_bus_active']} SB + {fleet_active['wirawiri_active']} WW) di {fleet_active['corridors_count']} koridor")
+print(f"Kapasitas duduk : {active_cap_total:,} penumpang serentak")
+print(f"Titik henti     : {stops_summary['total_physical_sites']} lokasi ({stops_summary['terminal']} Terminal, {stops_summary['standard_shelter']} Halte Standar Bershelter, {stops_summary['simple_stop']} Bus Stop Sederhana)")
+print(f"Baris tabel     : budget={len(df_budget)}, fleet={len(df_fleet_baseline)}, operational={len(df_operational)}, financial={len(df_financial)}, forecast={len(df_forecast)}")
 ```
 
----
-
-## 3. Kontrak Output Skema CRISP-DM (`outputs/`)
-
-Agar hasil pemodelan CRISP-DM di Colab dapat digabungkan otomatis oleh `scripts/merge_colab_outputs.py` dan lulus pemeriksaan `scripts/validate_no_fake_data.py`, pastikan notebook menghasilkan tepat **3 berkas** berikut di dalam folder `outputs/`:
-
-### A. `outputs/model_results.csv`
-| Kolom Wajib | Tipe | Aturan Validasi |
-|---|---|---|
-| `bps_region_code` | `str` | Tepat 67 kode unik sesuai `master_dataset.csv` (contoh `"35.78.10"`). |
-| `cluster_id` | `int` / `str` | ID klaster hasil pemodelan (tidak boleh `NaN`). |
-| `cluster_label` | `str` | Label deskriptif klaster (tidak boleh kosong atau `NaN`). |
-
-### B. `outputs/regional_priority.csv`
-| Kolom Wajib | Tipe | Aturan Validasi |
-|---|---|---|
-| `bps_region_code` | `str` | Tepat 67 kode unik sesuai `master_dataset.csv`. |
-| `final_priority_rank` | `int` | Peringkat unik `1` sampai `67` tanpa duplikat dan tanpa `NaN`. |
-| `final_priority_tier` | `str` | Kategori prioritas (contoh: `"Prioritas Tinggi"`, `"Prioritas Menengah"`, `"Relatif Terlayani"`). |
-| `recommended_intervention` | `str` | Rekomendasi intervensi layanan untuk tiap kecamatan (tidak boleh `NaN`). |
-
-### C. `outputs/crisp_dm_summary.json`
-| Kunci Wajib | Tipe | Aturan Validasi |
-|---|---|---|
-| `model_name` | `str` | Nama model/algoritma CRISP-DM terpilih (contoh `"K-Means (k=3)"`). |
-| `k_clusters` | `int` | Jumlah klaster (`>= 2`). |
-| `silhouette_score` | `float` | Wajib berada di rentang `-1.0 <= silhouette_score <= 1.0`. |
-| `davies_bouldin_index` | `float` | Wajib `>= 0.0`. |
-| `calinski_harabasz_index` | `float` | Wajib `>= 0.0`. |
-| `features_used` | `list[str]` | Daftar nama kolom fitur dari `master_dataset.csv` yang dipakai dalam model. |
-| `cluster_profiles` | `list[dict]` | Ringkasan profil tiap klaster (`cluster_id`, `cluster_label`, `count`, rata-rata indikator). |
-| `generated_at_wib` | `str` | Waktu pembuatan model dalam format ISO-8601 zona waktu WIB (`+07:00`). |
-
-> **Catatan Keamanan & Kualitas Data:** Dilarang menyertakan nilai buatan/placeholder maupun token GitHub (`ghp_`, `github_pat_`) di dalam berkas CSV, JSON, maupun kode notebook.
+**Cara Membaca Hasil Sel di Atas:**
+- Jika seluruh `assert` lolos tanpa pesan error, notebook sudah membaca data resmi SPTI R3 pada branch `main` (`31` kecamatan, `180` unit armada aktif, kapasitas `4.293` pax, `765` titik pemberhentian).
+- Kolom `active_quantity_2026` dan `capacity_pax` di `data/assumptions/fleet_baseline.csv` menjadi dasar perhitungan kapasitas angkut armada (`60` pax Large Bus, `11` pax Gran Max, `15` pax HiAce, `24` pax Microbus).
 
 ---
 
-## 4. Cell Export, Validasi & Push ke GitHub (`colab_github_sync.py`)
+## 3. Contoh Ringkasan KPI Operasional, Finansial, Anggaran, & Forecast
 
-### Persiapan Token (Sekali Saja di Google Colab)
-1. Buat **Fine-Grained Personal Access Token** di GitHub (`Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens`) dengan akses khusus ke repositori `naminai/FP-STI` dan izin **Repository permissions -> Contents: Read and write**.
-2. Di panel kiri Google Colab, buka ikon **Kunci (Secrets)**, tambahkan secret bernama `GITHUB_TOKEN`, tempel token Anda, lalu aktifkan toggle **Notebook access**.
-
-### Cell Ekspor, Validasi, dan Push Otomatis
-Sesuaikan variabel `model_results_df`, `regional_priority_df`, dan `crisp_dm_summary` dengan objek hasil pemodelan CRISP-DM pada sel analisis Anda sebelum menjalankan blok ini:
+Setelah sel di atas berjalan, gunakan potongan berikut untuk memeriksa angka ringkasan utama yang tampil pada dashboard web (`https://dashboard-sti.vercel.app`):
 
 ```python
-import json
-import os
-from datetime import datetime, timezone, timedelta
+# Kinerja gabungan November 2026 (skenario referensi utama "base")
+fin_nov = df_financial[(df_financial["year_month"] == "2026-11") & (df_financial["scenario"] == "base")]
+total_pax = int(fin_nov["actual_passengers"].sum())
+total_rev = float(fin_nov["fare_revenue_idr"].sum())
+total_opex = float(fin_nov["operating_cost_idr"].sum())
+fbr_pct = (total_rev / total_opex) * 100
 
-os.makedirs("outputs", exist_ok=True)
+print(f"November 2026 -> Penumpang: {total_pax:,} | Fare Revenue: Rp{total_rev/1e9:,.2f} M | Operating Cost: Rp{total_opex/1e9:,.2f} M | FBR: {fbr_pct:.2f}%")
 
-# Pastikan tipe bps_region_code tetap string sebelum ekspor
-model_results_df["bps_region_code"] = model_results_df["bps_region_code"].astype(str).str.strip()
-regional_priority_df["bps_region_code"] = regional_priority_df["bps_region_code"].astype(str).str.strip()
-
-# Tambahkan timestamp WIB jika belum terisi pada crisp_dm_summary
-if "generated_at_wib" not in crisp_dm_summary:
-    wib_tz = timezone(timedelta(hours=7))
-    crisp_dm_summary["generated_at_wib"] = datetime.now(wib_tz).isoformat(timespec="seconds")
-
-# Validasi skema 67 kecamatan dan batas metrik sebelum menulis dan push
-validation_status = validate_colab_outputs(
-    model_df=model_results_df,
-    priority_df=regional_priority_df,
-    summary_dict=crisp_dm_summary,
-    reference_codes=df_master["bps_region_code"].tolist(),
+# Ringkasan APBD vs Kebutuhan Ideal 2027
+row_2027 = df_budget[df_budget["year"] == 2027].iloc[0]
+print(
+    f"Anggaran 2027 -> Alokasi: Rp{row_2027['allocated_budget_idr']/1e9:,.2f} M | "
+    f"Kebutuhan Ideal: Rp{row_2027['ideal_budget_idr']/1e9:,.2f} M | "
+    f"Selisih: Rp{row_2027['gap_to_ideal_idr']/1e9:,.2f} M"
 )
-print("Validasi skema CRISP-DM lulus:", validation_status)
 
-# Simpan ketiga berkas kontrak ke folder lokal outputs/
-model_results_df.to_csv("outputs/model_results.csv", index=False)
-regional_priority_df.to_csv("outputs/regional_priority.csv", index=False)
-with open("outputs/crisp_dm_summary.json", "w", encoding="utf-8") as f:
-    json.dump(crisp_dm_summary, f, indent=2, ensure_ascii=False)
-
-# Push ke repositori GitHub
-token = get_github_token()
-last_commit_sha = None
-
-if token:
-    targets = [
-        ("outputs/model_results.csv", "outputs/model_results.csv"),
-        ("outputs/regional_priority.csv", "outputs/regional_priority.csv"),
-        ("outputs/crisp_dm_summary.json", "outputs/crisp_dm_summary.json"),
-    ]
-    for local_path, repo_path in targets:
-        resp = push_file_to_github(
-            local_path=local_path,
-            repo_path=repo_path,
-            commit_message=f"chore(colab): update {repo_path} from CRISP-DM notebook",
-            owner=GITHUB_OWNER,
-            repo=GITHUB_REPO,
-            branch=GITHUB_BRANCH,
-            token=token,
-        )
-        if isinstance(resp, dict):
-            last_commit_sha = (
-                resp.get("commit", {}).get("sha")
-                or resp.get("commit_sha")
-                or resp.get("sha")
-                or last_commit_sha
-            )
-        elif isinstance(resp, str):
-            last_commit_sha = resp
-        print(f"Berhasil push: {repo_path}")
-else:
-    print(
-        "GITHUB_TOKEN belum tersedia di Colab Secrets. "
-        "Silakan unduh 3 berkas dari folder outputs/ lalu unggah manual via GitHub Web UI."
-    )
+# Ringkasan proyeksi 6 bulan (2026-12 s.d. 2027-05)
+fc_future = df_forecast[df_forecast["record_type"] == "forecast"]
+print(f"Baris forecast 6 bulan ke depan: {len(fc_future)} baris ({fc_future['year_month'].min()} s.d. {fc_future['year_month'].max()})")
 ```
-
-### Alternatif Fallback via GitHub Web UI (Jika Tanpa `GITHUB_TOKEN`)
-Jika `GITHUB_TOKEN` belum diatur di Colab Secrets, unduh ketiga berkas dari Colab menggunakan perintah berikut:
-
-```python
-from google.colab import files
-
-files.download("outputs/model_results.csv")
-files.download("outputs/regional_priority.csv")
-files.download("outputs/crisp_dm_summary.json")
-```
-
-Setelah terunduh ke komputer:
-1. Buka repositori [https://github.com/naminai/FP-STI](https://github.com/naminai/FP-STI) lalu masuk ke folder `outputs/`.
-2. Klik **Add file -> Upload files**, pilih ketiga berkas tersebut (`model_results.csv`, `regional_priority.csv`, `crisp_dm_summary.json`).
-3. Pilih **Commit directly to the `main` branch** dan klik **Commit changes**.
 
 ---
 
-## 5. Cell Verifikasi Sinkronisasi Vercel & Simpan Notebook ke GitHub
+## 4. Verifikasi Sinkronisasi Live Dashboard Vercel (`https://dashboard-sti.vercel.app`)
 
-### A. Verifikasi Sinkronisasi Dashboard Vercel (`verify_vercel_sync()`)
-Setelah berkas `outputs/` masuk ke branch `main`, GitHub Actions akan menjalankan `merge_colab_outputs.py`, `validate_no_fake_data.py`, memperbarui `data/processed/` serta `dashboard/public/data/`, dan membangun ulang dashboard. Jalankan sel ini setelah sekitar 1-2 menit untuk memastikan API dashboard utama (`https://fp-sti.vercel.app`) dan mirror backup (`https://dashboard-sti.vercel.app`) membaca commit terbaru:
-
-```python
-verify_vercel_sync(
-    vercel_url="https://fp-sti.vercel.app",
-    expected_sha=last_commit_sha,
-    backup_vercel_url="https://dashboard-sti.vercel.app",
-)
-```
-
-### B. Simpan Notebook `.ipynb` Final ke Folder `notebooks/` (3 Langkah)
-Setelah seluruh sel di Google Colab selesai dijalankan dan tervalidasi tanpa error, simpan salinan final `.ipynb` ke repositori GitHub:
-
-1. Pada menu Google Colab, klik **File -> Save a copy in GitHub**.
-2. Pada kolom **Repository**, pilih **`naminai/FP-STI`** dan pastikan **Branch** adalah **`main`** (atau **`feature/surabaya-performance-intelligence`** untuk pratinjau redesign SPTI).
-3. Isi **File path** dengan `notebooks/FP_STI_CRISP_DM.ipynb` (atau `notebooks/FP_STI_CRISP_DM_Analysis.ipynb` untuk arsip 67-kecamatan), tulis pesan commit (misalnya `docs(notebook): add final CRISP-DM analysis notebook`), lalu klik **OK**.
-
----
-
-## 6. Sinkronisasi Dataset Surabaya Public Transport Intelligence (`?mode=spti`)
-
-Untuk pemodelan kinerja operasional, finansial, aset, dan peramalan Kota Surabaya (31 kecamatan) pada [`notebooks/FP_STI_CRISP_DM.ipynb`](FP_STI_CRISP_DM.ipynb), dataset SPTI dapat dimuat langsung dari branch kerja atau GitHub tanpa token:
+Gunakan modul [`scripts/colab_github_sync.py`](../scripts/colab_github_sync.py) dari branch `main` untuk memeriksa apakah dashboard produksi (`https://dashboard-sti.vercel.app`) sudah terhubung ke commit data terbaru di GitHub:
 
 ```python
 import json
 import urllib.request
 
-SPTI_BRANCH = "feature/surabaya-performance-intelligence"  # ubah ke "main" setelah merge
-SPTI_JSON_URL = (
-    f"https://raw.githubusercontent.com/{GITHUB_OWNER}/{GITHUB_REPO}/{SPTI_BRANCH}"
-    "/data/processed/spti_dashboard_data.json"
+urllib.request.urlretrieve(
+    f"{RAW_BASE_URL}/scripts/colab_github_sync.py",
+    "colab_github_sync.py",
 )
-with urllib.request.urlopen(SPTI_JSON_URL, timeout=30) as resp:
-    spti_data = json.loads(resp.read().decode("utf-8"))
 
-print("SPTI version:", spti_data.get("metadata", {}).get("schema_version"))
-print("Fleet baseline units:", len(spti_data.get("fleet_baseline", [])))
-print("Operational monthly rows:", len(spti_data.get("operational_monthly", [])))
+from colab_github_sync import verify_vercel_sync
+
+sync_status = verify_vercel_sync(
+    vercel_url="https://dashboard-sti.vercel.app",
+    backup_vercel_url="https://fp-sti.vercel.app",
+)
+
+# Verifikasi endpoint mode SPTI secara langsung
+with urllib.request.urlopen("https://dashboard-sti.vercel.app/api/transit-data?mode=spti&meta=1", timeout=20) as resp:
+    spti_meta = json.loads(resp.read().decode("utf-8"))
+
+print("Mode API SPTI :", spti_meta.get("datasetMode"), "| Commit SHA:", spti_meta.get("sync", {}).get("commitSha"))
 ```
 
-Verifikasi endpoint produksi (`https://fp-sti.vercel.app/api/transit-data?mode=spti&meta=1` dan `https://dashboard-sti.vercel.app/api/transit-data?mode=spti&meta=1`) tetap menggunakan kedua URL Vercel resmi di atas.
+---
+
+## 5. Menyimpan Perubahan Notebook ke GitHub & Pemetaan 7 Halaman Dashboard
+
+### A. Simpan Salinan Notebook dari Google Colab ke Branch `main`
+Setelah seluruh sel di Google Colab selesai dijalankan dan tervalidasi tanpa error:
+1. Pada menu Google Colab, klik **File -> Save a copy in GitHub**.
+2. Pada kolom **Repository**, pilih **`naminai/FP-STI`** dan pastikan **Branch** adalah **`main`**.
+3. Isi **File path** dengan **`notebooks/FP_STI_CRISP_DM.ipynb`**, tulis pesan commit yang jelas, lalu klik **OK**.
+
+> **Catatan Token GitHub:** Token (`GITHUB_TOKEN` di Colab Secrets) hanya diperlukan jika Anda ingin mengunggah file hasil olahan balik ke GitHub langsung dari skrip Python (`push_file_to_github`). Untuk membaca data dan menjalankan seluruh notebook, **tidak diperlukan token apa pun**. Jangan pernah menulis token (`ghp_...` atau `github_pat_...`) di dalam sel kode atau output notebook.
+
+### B. Pemetaan Dataset ke 7 Halaman Dashboard (`https://dashboard-sti.vercel.app`)
+Agar analisis di Colab selaras dengan tampilan web bagi pengambil keputusan, setiap berkas SPTI R3 terhubung ke halaman berikut:
+1. **Executive Overview**: Ringkasan ridership, `180` armada aktif, *Fare Revenue* (`Rp5.000/pax`), *Operating Cost* (BBM + pemeliharaan), `765` titik henti, *Farebox Recovery Ratio*, dan perbandingan APBD vs Kebutuhan Ideal `2022-2027` (`Rp378 M` vs `Rp660 M` pada 2027).
+2. **Geospatial Intelligence**: Peta `31` kecamatan Kota Surabaya, `18` Terminal, `77` Halte Standar Bershelter, `670` Bus Stop Sederhana, `18` geometri rute GeoJSON, cakupan `400 m`, dan `5` rekomendasi trayek baru.
+3. **Ridership Analytics**: Tren bulanan Suroboyo Bus (`104` bulan) dan WiraWiri Suroboyo (`42` bulan), pertumbuhan YoY/MoM, serta tabel performa `17` koridor aktif.
+4. **Operational Performance**: Metrik `spti_operational_monthly.csv` dan `spti_financial_monthly.csv` (ritase, *vehicle-km*, `Pax/Trip`, `Pax/Unit/Hari`, BBM, biaya per penumpang, dan FBR per layanan).
+5. **Asset Management**: Inventarisasi armada (`60 / 11 / 15 / 24` pax, kapasitas serentak `4.293` pax pada `180` armada aktif) serta aset titik pemberhentian (`765` lokasi).
+6. **Forecasting**: Evaluasi model pada holdout `2026-06..2026-11`, proyeksi 6 bulan (`2026-12..2027-05`) dari `spti_ridership_forecast.csv`, dan deteksi anomali.
+7. **Scenario Analysis**: Simulasi alokasi anggaran tahunan (`Rp378 M` pada 2027) serta sensitivitas armada, tarif, dan biaya operasional.
+
+### C. Catatan Arsip Baseline Metropolitan (Opsional)
+Untuk kebutuhan pembandingan historis dengan arsip metropolitan `67` kecamatan (tag `pre-performance-dashboard-redesign`), helper `load_csv_from_github`, `validate_colab_outputs`, dan `push_file_to_github` tetap tersedia di [`scripts/colab_github_sync.py`](../scripts/colab_github_sync.py) guna memvalidasi `outputs/model_results.csv`, `outputs/regional_priority.csv`, dan `outputs/crisp_dm_summary.json`. Alur analisis utama SPTI R3 di branch `main` berfokus penuh pada `31` kecamatan Kota Surabaya.
