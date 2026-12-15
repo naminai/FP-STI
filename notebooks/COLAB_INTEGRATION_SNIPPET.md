@@ -1,6 +1,6 @@
 # Panduan Integrasi Google Colab - GitHub - Vercel (`naminai/FP-STI`)
 
-Dokumen ini berisi potongan sel siap salin untuk [Google Colab Notebook](https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing) (Issue #18 - Analisis CRISP-DM). Seluruh skrip sinkronisasi terhubung dengan modul [`scripts/colab_github_sync.py`](../scripts/colab_github_sync.py) pada repositori publik `naminai/FP-STI`.
+Dokumen ini berisi potongan sel siap salin untuk [Google Colab Notebook](https://colab.research.google.com/drive/1jAUSYABlaBsfFw_qgFEdiI3o4lEbzHrg?usp=sharing) (Issue #18 - Analisis CRISP-DM) serta referensi notebook lokal [`notebooks/FP_STI_CRISP_DM.ipynb`](FP_STI_CRISP_DM.ipynb) untuk evaluasi kinerja Kota Surabaya (`feature/surabaya-performance-intelligence`). Seluruh skrip sinkronisasi terhubung dengan modul [`scripts/colab_github_sync.py`](../scripts/colab_github_sync.py) pada repositori publik `naminai/FP-STI`.
 
 ---
 
@@ -248,5 +248,30 @@ verify_vercel_sync(
 Setelah seluruh sel di Google Colab selesai dijalankan dan tervalidasi tanpa error, simpan salinan final `.ipynb` ke repositori GitHub:
 
 1. Pada menu Google Colab, klik **File -> Save a copy in GitHub**.
-2. Pada kolom **Repository**, pilih **`naminai/FP-STI`** dan pastikan **Branch** adalah **`main`**.
-3. Isi **File path** dengan `notebooks/FP_STI_CRISP_DM_Analysis.ipynb`, tulis pesan commit (misalnya `docs(notebook): add final CRISP-DM analysis notebook`), lalu klik **OK**.
+2. Pada kolom **Repository**, pilih **`naminai/FP-STI`** dan pastikan **Branch** adalah **`main`** (atau **`feature/surabaya-performance-intelligence`** untuk pratinjau redesign SPTI).
+3. Isi **File path** dengan `notebooks/FP_STI_CRISP_DM.ipynb` (atau `notebooks/FP_STI_CRISP_DM_Analysis.ipynb` untuk arsip 67-kecamatan), tulis pesan commit (misalnya `docs(notebook): add final CRISP-DM analysis notebook`), lalu klik **OK**.
+
+---
+
+## 6. Sinkronisasi Dataset Surabaya Public Transport Intelligence (`?mode=spti`)
+
+Untuk pemodelan kinerja operasional, finansial, aset, dan peramalan Kota Surabaya (31 kecamatan) pada [`notebooks/FP_STI_CRISP_DM.ipynb`](FP_STI_CRISP_DM.ipynb), dataset SPTI dapat dimuat langsung dari branch kerja atau GitHub tanpa token:
+
+```python
+import json
+import urllib.request
+
+SPTI_BRANCH = "feature/surabaya-performance-intelligence"  # ubah ke "main" setelah merge
+SPTI_JSON_URL = (
+    f"https://raw.githubusercontent.com/{GITHUB_OWNER}/{GITHUB_REPO}/{SPTI_BRANCH}"
+    "/data/processed/spti_dashboard_data.json"
+)
+with urllib.request.urlopen(SPTI_JSON_URL, timeout=30) as resp:
+    spti_data = json.loads(resp.read().decode("utf-8"))
+
+print("SPTI version:", spti_data.get("metadata", {}).get("schema_version"))
+print("Fleet baseline units:", len(spti_data.get("fleet_baseline", [])))
+print("Operational monthly rows:", len(spti_data.get("operational_monthly", [])))
+```
+
+Verifikasi endpoint produksi (`https://fp-sti.vercel.app/api/transit-data?mode=spti&meta=1` dan `https://dashboard-sti.vercel.app/api/transit-data?mode=spti&meta=1`) tetap menggunakan kedua URL Vercel resmi di atas.
