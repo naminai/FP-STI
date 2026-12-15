@@ -1,0 +1,147 @@
+service_name,year_month,active_corridors_observed,large_bus_qty,gran_max_qty,hiace_qty,microbus_qty,total_fleet,data_status,assumption_note
+Suroboyo Bus,2018-04,1,8,0,0,0,8,ESTIMATED,Peluncuran awal Koridor R1 (tahap 1)
+Suroboyo Bus,2018-05,1,8,0,0,0,8,ESTIMATED,Peluncuran awal Koridor R1 (tahap 1)
+Suroboyo Bus,2018-06,1,8,0,0,0,8,ESTIMATED,Peluncuran awal Koridor R1 (tahap 1)
+Suroboyo Bus,2018-07,1,8,0,0,0,8,ESTIMATED,Peluncuran awal Koridor R1 (tahap 1)
+Suroboyo Bus,2018-08,1,8,0,0,0,8,ESTIMATED,Peluncuran awal Koridor R1 (tahap 1)
+Suroboyo Bus,2018-09,1,12,0,0,0,12,ESTIMATED,Ekspansi unit tahun pertama Koridor R1
+Suroboyo Bus,2018-10,1,12,0,0,0,12,ESTIMATED,Ekspansi unit tahun pertama Koridor R1
+Suroboyo Bus,2018-11,1,12,0,0,0,12,ESTIMATED,Ekspansi unit tahun pertama Koridor R1
+Suroboyo Bus,2018-12,1,12,0,0,0,12,ESTIMATED,Ekspansi unit tahun pertama Koridor R1
+Suroboyo Bus,2019-01,1,16,0,0,0,16,ESTIMATED,Penambahan armada semester 1 2019
+Suroboyo Bus,2019-02,1,16,0,0,0,16,ESTIMATED,Penambahan armada semester 1 2019
+Suroboyo Bus,2019-03,1,16,0,0,0,16,ESTIMATED,Penambahan armada semester 1 2019
+Suroboyo Bus,2019-04,1,16,0,0,0,16,ESTIMATED,Penambahan armada semester 1 2019
+Suroboyo Bus,2019-05,1,16,0,0,0,16,ESTIMATED,Penambahan armada semester 1 2019
+Suroboyo Bus,2019-06,1,16,0,0,0,16,ESTIMATED,Penambahan armada semester 1 2019
+Suroboyo Bus,2019-07,1,20,0,0,0,20,ESTIMATED,Penambahan armada semester 2 2019
+Suroboyo Bus,2019-08,1,20,0,0,0,20,ESTIMATED,Penambahan armada semester 2 2019
+Suroboyo Bus,2019-09,1,20,0,0,0,20,ESTIMATED,Penambahan armada semester 2 2019
+Suroboyo Bus,2019-10,1,20,0,0,0,20,ESTIMATED,Penambahan armada semester 2 2019
+Suroboyo Bus,2019-11,1,20,0,0,0,20,ESTIMATED,Penambahan armada semester 2 2019
+Suroboyo Bus,2019-12,1,20,0,0,0,20,ESTIMATED,Penambahan armada semester 2 2019
+Suroboyo Bus,2020-01,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-02,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-03,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-04,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-05,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-06,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-07,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-08,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-09,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-10,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-11,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2020-12,1,28,0,0,0,28,ESTIMATED,Pengadaan bertahap 2020
+Suroboyo Bus,2021-01,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-02,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-03,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-04,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-05,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-06,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-07,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-08,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-09,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-10,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-11,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2021-12,1,32,0,0,0,32,ESTIMATED,Pengadaan bertahap 2021
+Suroboyo Bus,2022-01,1,32,0,0,0,32,ESTIMATED,Pra-peluncuran Koridor R2
+Suroboyo Bus,2022-02,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2022-03,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2022-04,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2022-05,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2022-06,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2022-07,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2022-08,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2022-09,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2022-10,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2022-11,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2022-12,2,45,0,0,0,45,ESTIMATED,Peluncuran Koridor R2 (Feb 2022)
+Suroboyo Bus,2023-01,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-02,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-03,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-04,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-05,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-06,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-07,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-08,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-09,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-10,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-11,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2023-12,2,48,0,0,0,48,ESTIMATED,Penambahan operasional koridor trunk 2023
+Suroboyo Bus,2024-01,2,52,0,0,0,52,ESTIMATED,Ekspansi kapasitas trunk 2024
+Suroboyo Bus,2024-02,2,52,0,0,0,52,ESTIMATED,Ekspansi kapasitas trunk 2024
+Suroboyo Bus,2024-03,2,52,0,0,0,52,ESTIMATED,Ekspansi kapasitas trunk 2024
+Suroboyo Bus,2024-04,2,52,0,0,0,52,ESTIMATED,Ekspansi kapasitas trunk 2024
+Suroboyo Bus,2024-05,2,52,0,0,0,52,ESTIMATED,Ekspansi kapasitas trunk 2024
+Suroboyo Bus,2024-06,2,52,0,0,0,52,ESTIMATED,Ekspansi kapasitas trunk 2024
+Suroboyo Bus,2024-07,2,52,0,0,0,52,ESTIMATED,Ekspansi kapasitas trunk 2024
+Suroboyo Bus,2024-08,2,52,0,0,0,52,ESTIMATED,Ekspansi kapasitas trunk 2024
+Suroboyo Bus,2024-09,2,52,0,0,0,52,ESTIMATED,Ekspansi kapasitas trunk 2024
+Suroboyo Bus,2024-10,2,52,0,0,0,52,ESTIMATED,Ekspansi kapasitas trunk 2024
+Suroboyo Bus,2024-11,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2024-12,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-01,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-02,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-03,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-04,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-05,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-06,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-07,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-08,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-09,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-10,3,58,0,0,0,58,ESTIMATED,Peluncuran Koridor R4 (Nov 2024)
+Suroboyo Bus,2025-11,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2025-12,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-01,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-02,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-03,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-04,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-05,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-06,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-07,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-08,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-09,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-10,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+Suroboyo Bus,2026-11,4,65,0,0,0,65,ESTIMATED,Peluncuran Koridor R5 & pencapaian baseline 65 unit (Nov 2025-2026)
+WiraWiri Suroboyo,2023-06,5,0,38,7,7,52,ESTIMATED,Peluncuran perdana WiraWiri Suroboyo FD 01-05 (52 unit)
+WiraWiri Suroboyo,2023-07,7,0,49,10,9,68,ESTIMATED,Penambahan koridor FD 06-07 (68 unit)
+WiraWiri Suroboyo,2023-08,6,0,49,10,9,68,ESTIMATED,Penambahan koridor FD 06-07 (68 unit)
+WiraWiri Suroboyo,2023-09,6,0,49,10,9,68,ESTIMATED,Penambahan koridor FD 06-07 (68 unit)
+WiraWiri Suroboyo,2023-10,6,0,49,10,9,68,ESTIMATED,Penambahan koridor FD 06-07 (68 unit)
+WiraWiri Suroboyo,2023-11,6,0,49,10,9,68,ESTIMATED,Penambahan koridor FD 06-07 (68 unit)
+WiraWiri Suroboyo,2023-12,6,0,49,10,9,68,ESTIMATED,Penambahan koridor FD 06-07 (68 unit)
+WiraWiri Suroboyo,2024-01,6,0,55,11,10,76,ESTIMATED,Ekspansi awal 2024 (76 unit)
+WiraWiri Suroboyo,2024-02,6,0,55,11,10,76,ESTIMATED,Ekspansi awal 2024 (76 unit)
+WiraWiri Suroboyo,2024-03,6,0,55,11,10,76,ESTIMATED,Ekspansi awal 2024 (76 unit)
+WiraWiri Suroboyo,2024-04,6,0,55,11,10,76,ESTIMATED,Ekspansi awal 2024 (76 unit)
+WiraWiri Suroboyo,2024-05,7,0,62,12,12,86,ESTIMATED,Peluncuran FD 08 Mei 2024 (86 unit)
+WiraWiri Suroboyo,2024-06,7,0,62,12,12,86,ESTIMATED,Peluncuran FD 08 Mei 2024 (86 unit)
+WiraWiri Suroboyo,2024-07,7,0,62,12,12,86,ESTIMATED,Peluncuran FD 08 Mei 2024 (86 unit)
+WiraWiri Suroboyo,2024-08,7,0,62,12,12,86,ESTIMATED,Peluncuran FD 08 Mei 2024 (86 unit)
+WiraWiri Suroboyo,2024-09,8,0,62,12,12,86,ESTIMATED,Peluncuran FD 08 Mei 2024 (86 unit)
+WiraWiri Suroboyo,2024-10,10,0,76,15,16,107,ESTIMATED,Peluncuran FD 09-11 Okt-Nov 2024 (107 unit)
+WiraWiri Suroboyo,2024-11,11,0,76,15,16,107,ESTIMATED,Peluncuran FD 09-11 Okt-Nov 2024 (107 unit)
+WiraWiri Suroboyo,2024-12,11,0,76,15,16,107,ESTIMATED,Peluncuran FD 09-11 Okt-Nov 2024 (107 unit)
+WiraWiri Suroboyo,2025-01,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-02,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-03,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-04,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-05,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-06,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-07,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-08,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-09,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-10,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-11,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2025-12,11,0,81,17,17,115,ESTIMATED,Optimalisasi armada feeder 2025 (115 unit)
+WiraWiri Suroboyo,2026-01,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)
+WiraWiri Suroboyo,2026-02,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)
+WiraWiri Suroboyo,2026-03,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)
+WiraWiri Suroboyo,2026-04,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)
+WiraWiri Suroboyo,2026-05,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)
+WiraWiri Suroboyo,2026-06,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)
+WiraWiri Suroboyo,2026-07,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)
+WiraWiri Suroboyo,2026-08,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)
+WiraWiri Suroboyo,2026-09,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)
+WiraWiri Suroboyo,2026-10,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)
+WiraWiri Suroboyo,2026-11,12,0,89,18,19,126,ESTIMATED,Peluncuran FD 12-13 & pencapaian baseline 126 unit (2026)

@@ -1,0 +1,12 @@
+category_id,asset_group,asset_name,useful_life_years,residual_value_pct,depreciation_method,source_basis,data_status,notes
+VEH_SB_LARGE,Rolling Stock,Large Bus,10,10,Straight-Line,Owner baseline & standar umur ekonomis bus kota,ESTIMATED,(117M * 90%) / 10 = Rp10.530.000.000/thn
+VEH_WW_GRANMAX,Rolling Stock,Daihatsu Gran Max,8,10,Straight-Line,Owner baseline & standar umur ekonomis feeder niaga ringan,ESTIMATED,(22.25M * 90%) / 8 = Rp2.503.125.000/thn
+VEH_WW_HIACE,Rolling Stock,Toyota HiAce,8,10,Straight-Line,Owner baseline & standar umur ekonomis commuter,ESTIMATED,(11.70M * 90%) / 8 = Rp1.316.250.000/thn
+VEH_WW_MICROBUS,Rolling Stock,Microbus,8,10,Straight-Line,Owner baseline & standar umur ekonomis microbus,ESTIMATED,(17.10M * 90%) / 8 = Rp1.923.750.000/thn
+SUP_GPS,Support Equipment,GPS Tracker,5,10,Straight-Line,Section 8 equipment lifecycle specification,ESTIMATED,Umur ekonomis perangkat elektronik kendaraan 5 tahun
+SUP_CCTV,Support Equipment,Vehicle CCTV,5,10,Straight-Line,Section 8 equipment lifecycle specification,ESTIMATED,Umur ekonomis perangkat elektronik kendaraan 5 tahun
+SUP_TICKET,Support Equipment,Ticketing Device (QRIS/EDC),5,10,Straight-Line,Section 8 equipment lifecycle specification,ESTIMATED,Umur ekonomis perangkat transaksi elektronik 5 tahun
+INF_PREMIUM,Infrastructure,Halte Premium / Terminal,15,10,Straight-Line,Section 9 civil structure lifecycle assumption,ESTIMATED,Struktur sipil utama halte besar/terminal 15 tahun
+INF_STANDAR,Infrastructure,Halte Standar Bershelter,15,10,Straight-Line,Section 9 civil structure lifecycle assumption,ESTIMATED,Struktur kanopi dan peron halte standar 15 tahun
+INF_SEDERHANA,Infrastructure,Bus Stop Sederhana (Rambu),10,10,Straight-Line,Section 9 signage lifecycle assumption,ESTIMATED,Tiang rambu dan marka bus stop 10 tahun
+INF_UNIDENTIFIED,Infrastructure,Titik Pemberhentian Tanpa Bangunan Teridentifikasi,0,0,Not Depreciated,Section 9 conservative audit guard,DERIVED,Tidak disusutkan karena nilai penggantian Rp0

@@ -1,0 +1,7 @@
+fuel_type,scenario,price_per_liter_idr,effective_period,source_basis,data_status,notes
+Solar / Biosolar (B35),low,6800,2022-2026,Harga resmi Biosolar subsidi Pertamina,ESTIMATED,"Harga eceran BBM bersubsidi Biosolar Rp6.800/liter"
+Solar / Biosolar (B35),base,8500,2018-2026,Asumsi campuran Biosolar subsidi & cadangan operasional,ESTIMATED,"Baseline campuran biaya solar operasional Rp8.500/liter"
+Solar / Biosolar (B35),high,13500,2022-2026,Referensi harga Dexlite non-subsidi Pertamina,ESTIMATED,"Skenario stres apabila menggunakan solar non-subsidi"
+Pertalite / Bensin,low,10000,2022-2026,Harga resmi Pertalite Pertamina,ESTIMATED,"Harga eceran Pertalite Rp10.000/liter untuk Daihatsu Gran Max"
+Pertalite / Bensin,base,10500,2023-2026,Asumsi campuran Pertalite & penyesuaian operasional,ESTIMATED,"Baseline biaya bensin feeder Rp10.500/liter"
+Pertalite / Bensin,high,12800,2023-2026,Referensi harga Pertamax non-subsidi Pertamina,ESTIMATED,"Skenario stres apabila menggunakan BBM non-subsidi RON 92"
