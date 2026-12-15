@@ -4,15 +4,11 @@ import {
   Bus,
   Compass,
   Crosshair,
-  Info,
   MagnifyingGlass,
-  MapPin,
   MapTrifold,
   Stack,
-  Train,
   X,
 } from '@phosphor-icons/react';
-import { DataStatusBadge } from '../SptiKpiCard.jsx';
 import {
   formatDec,
   formatInt,
@@ -24,7 +20,6 @@ const CHOROPLETH_LAYERS = [
   {
     key: 'surabaya_gap_index',
     label: 'Surabaya Gap Index',
-    status: 'DERIVED',
     legend: [
       { color: '#C65353', label: '>= +15 (Gap Kritis)' },
       { color: '#DC7676', label: '0 s.d. +14,99 (Defisit)' },
@@ -36,7 +31,6 @@ const CHOROPLETH_LAYERS = [
   {
     key: 'surabaya_demand_index',
     label: 'Surabaya Demand Index',
-    status: 'DERIVED',
     legend: [
       { color: '#172B46', label: '>= 60 (Sangat Tinggi)' },
       { color: '#315B91', label: '45 s.d. 59,99' },
@@ -48,7 +42,6 @@ const CHOROPLETH_LAYERS = [
   {
     key: 'surabaya_supply_index',
     label: 'Surabaya Supply Index',
-    status: 'DERIVED',
     legend: [
       { color: '#0E6B63', label: '>= 65 (Tinggi)' },
       { color: '#15978C', label: '45 s.d. 64,99' },
@@ -60,7 +53,6 @@ const CHOROPLETH_LAYERS = [
   {
     key: 'population_density',
     label: 'Kepadatan Penduduk',
-    status: 'ACTUAL',
     legend: [
       { color: '#172B46', label: '>= 20.000 jiwa/km2' },
       { color: '#315B91', label: '12.000 s.d. 19.999' },
@@ -72,7 +64,6 @@ const CHOROPLETH_LAYERS = [
   {
     key: 'bus_400m_area_pct',
     label: 'Cakupan Buffer 400m (%)',
-    status: 'DERIVED',
     legend: [
       { color: '#0E6B63', label: '>= 65%' },
       { color: '#15978C', label: '45% s.d. 64,9%' },
@@ -84,7 +75,6 @@ const CHOROPLETH_LAYERS = [
   {
     key: 'stops_per_km2',
     label: 'Kepadatan Halte (/km2)',
-    status: 'DERIVED',
     legend: [
       { color: '#0E6B63', label: '>= 5,0 titik/km2' },
       { color: '#15978C', label: '3,0 s.d. 4,99' },
@@ -96,7 +86,6 @@ const CHOROPLETH_LAYERS = [
   {
     key: 'dedup_bus_stops_count',
     label: 'Jumlah Titik Pemberhentian',
-    status: 'DERIVED',
     legend: [
       { color: '#172B46', label: '>= 40 titik' },
       { color: '#315B91', label: '25 s.d. 39 titik' },
@@ -108,25 +97,32 @@ const CHOROPLETH_LAYERS = [
 ];
 
 const ASSET_STOP_STYLE = {
-  'Halte Premium / Terminal': {
+  Terminal: {
     color: '#172B46',
     fillColor: '#172B46',
     radius: 6.5,
-    shortLabel: 'Halte Premium',
+    shortLabel: 'Terminal',
   },
   'Halte Standar Bershelter': {
     color: '#315B91',
     fillColor: '#315B91',
     radius: 5,
-    shortLabel: 'Halte Standar',
+    shortLabel: 'Halte Standar Bershelter',
   },
-  'Bus Stop Sederhana (Rambu)': {
+  'Bus Stop Sederhana': {
     color: '#15978C',
     fillColor: '#15978C',
     radius: 3.8,
     shortLabel: 'Bus Stop Sederhana',
   },
 };
+
+const STOP_CLASS_OPTIONS = [
+  { value: 'Semua', label: 'Semua Titik' },
+  { value: 'Terminal', label: 'Terminal' },
+  { value: 'Halte Standar Bershelter', label: 'Halte Standar Bershelter' },
+  { value: 'Bus Stop Sederhana', label: 'Bus Stop Sederhana' },
+];
 
 function escapeHtml(val) {
   if (val === null || val === undefined) return '';
@@ -151,8 +147,7 @@ export default function GeospatialPage({
   const [routeServiceFilter, setRouteServiceFilter] = useState('Semua');
   const [showRoutes, setShowRoutes] = useState(true);
   const [showBusAssets, setShowBusAssets] = useState(true);
-  const [showContextTransJatim, setShowContextTransJatim] = useState(false);
-  const [showContextRail, setShowContextRail] = useState(true);
+  const [stopClassFilter, setStopClassFilter] = useState('Semua');
   const [showBufferOverlay, setShowBufferOverlay] = useState(false);
   const [bufferRadiusM, setBufferRadiusM] = useState(400);
 
@@ -212,29 +207,25 @@ export default function GeospatialPage({
     return allRoutes.filter((f) => {
       const p = f.properties || {};
       const st = p.service_type || '';
-      if (st === 'Trans Jatim' && !showContextTransJatim) return false;
+      if (st !== 'Suroboyo Bus' && st !== 'WiraWiri Suroboyo') return false;
       if (effectiveFilter !== 'Semua') {
-        if (st === 'Trans Jatim') return showContextTransJatim;
         return st === effectiveFilter;
       }
       return true;
     });
-  }, [allRoutes, filters.service, routeServiceFilter, showContextTransJatim]);
+  }, [allRoutes, filters.service, routeServiceFilter]);
 
   const stopCounts = useMemo(() => {
     const counts = {
-      premium: 0,
+      terminal: 0,
       standar: 0,
       sederhana: 0,
-      trans_jatim: 0,
-      railway_station: 0,
     };
     const features = Array.isArray(stopsAssets?.features) ? stopsAssets.features : [];
     for (const f of features) {
       const p = f.properties || {};
-      if (p.stop_type === 'railway_station') counts.railway_station += 1;
-      else if (p.stop_type === 'trans_jatim') counts.trans_jatim += 1;
-      else if (p.asset_class === 'Halte Premium / Terminal') counts.premium += 1;
+      if (p.stop_type && p.stop_type !== 'bus_stop_site') continue;
+      if (p.asset_class === 'Terminal') counts.terminal += 1;
       else if (p.asset_class === 'Halte Standar Bershelter') counts.standar += 1;
       else counts.sederhana += 1;
     }
@@ -257,7 +248,7 @@ export default function GeospatialPage({
     L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       {
-        attribution: 'Tiles &copy; Esri | Batas &amp; Simpul: OpenStreetMap &amp; HDX (31 Kec. Surabaya)',
+        attribution: 'Tiles &copy; Esri | Kota Surabaya (31 Kecamatan)',
         maxZoom: 18,
       }
     ).addTo(map);
@@ -376,12 +367,10 @@ export default function GeospatialPage({
       {
         style: (feature) => {
           const p = feature.properties || {};
-          const isTj = p.service_type === 'Trans Jatim';
           return {
             color: p.color || (p.service_type === 'WiraWiri Suroboyo' ? '#15978C' : '#315B91'),
-            weight: isTj ? 2.5 : 3.2,
-            opacity: isTj ? 0.65 : 0.88,
-            dashArray: isTj ? '6 4' : undefined,
+            weight: 3.2,
+            opacity: 0.88,
           };
         },
         onEachFeature: (feature, rLayer) => {
@@ -423,7 +412,8 @@ export default function GeospatialPage({
 
     for (const f of stopsAssets.features) {
       const p = f.properties || {};
-      if (p.stop_type !== 'bus_stop_site') continue;
+      if (p.stop_type && p.stop_type !== 'bus_stop_site') continue;
+      if (stopClassFilter !== 'Semua' && p.asset_class !== stopClassFilter) continue;
       if (filteredCodeSet.size > 0 && !filteredCodeSet.has(p.bps_region_code)) continue;
       const coords = f.geometry?.coordinates;
       if (!Array.isArray(coords) || coords.length < 2) continue;
@@ -439,7 +429,7 @@ export default function GeospatialPage({
         interactive: false,
       }).addTo(bufferGroup);
     }
-  }, [stopsAssets, showBufferOverlay, bufferRadiusM, filteredCodeSet]);
+  }, [stopsAssets, showBufferOverlay, bufferRadiusM, filteredCodeSet, stopClassFilter]);
 
   useEffect(() => {
     const stopsGroup = stopsLayerRef.current;
@@ -447,14 +437,12 @@ export default function GeospatialPage({
     if (!stopsGroup || !renderer || !stopsAssets?.features) return;
 
     stopsGroup.clearLayers();
+    if (!showBusAssets) return;
 
     for (const f of stopsAssets.features) {
       const p = f.properties || {};
-      const st = p.stop_type;
-
-      if (st === 'bus_stop_site' && !showBusAssets) continue;
-      if (st === 'trans_jatim' && !showContextTransJatim) continue;
-      if (st === 'railway_station' && !showContextRail) continue;
+      if (p.stop_type && p.stop_type !== 'bus_stop_site') continue;
+      if (stopClassFilter !== 'Semua' && p.asset_class !== stopClassFilter) continue;
       if (filteredCodeSet.size > 0 && p.bps_region_code && !filteredCodeSet.has(p.bps_region_code)) {
         continue;
       }
@@ -463,32 +451,18 @@ export default function GeospatialPage({
       if (!Array.isArray(coords) || coords.length < 2) continue;
 
       const [lon, lat] = coords;
-      let style = ASSET_STOP_STYLE[p.asset_class] || {
-        color: '#15978C',
-        fillColor: '#15978C',
-        radius: 3.8,
-      };
-      if (st === 'railway_station') {
-        style = { color: '#172B46', fillColor: '#FFFFFF', radius: 6 };
-      } else if (st === 'trans_jatim') {
-        style = { color: '#D09B4E', fillColor: '#D09B4E', radius: 4.8 };
-      }
+      const style = ASSET_STOP_STYLE[p.asset_class] || ASSET_STOP_STYLE['Bus Stop Sederhana'];
 
       const marker = L.circleMarker([lat, lon], {
         renderer,
         radius: style.radius,
         color: style.color,
         fillColor: style.fillColor,
-        weight: st === 'railway_station' ? 2.2 : 1.2,
+        weight: 1.2,
         fillOpacity: 0.9,
       });
 
-      const categoryLabel =
-        st === 'railway_station'
-          ? 'Stasiun KAI (Konteks)'
-          : st === 'trans_jatim'
-          ? 'Halte Trans Jatim (Konteks)'
-          : 'Titik Pemberhentian Surabaya';
+      const categoryLabel = p.asset_class || 'Titik Pemberhentian Surabaya';
 
       marker.bindPopup(
         `<div style="min-width:220px;font-family:'Inter',sans-serif;">
@@ -496,21 +470,11 @@ export default function GeospatialPage({
             ${escapeHtml(categoryLabel)}
           </div>
           <div style="font-size:13px;font-weight:700;color:#172B46;margin-bottom:6px;">
-            ${escapeHtml(p.stop_name || 'Titik Tanpa Nama')}
+            ${escapeHtml(p.stop_name || 'Titik Pemberhentian')}
           </div>
           <div style="font-size:12px;color:#0F172A;line-height:1.5;">
             <div><span style="color:#475569;">Klasifikasi:</span> <strong>${escapeHtml(p.asset_class || 'N/A')}</strong></div>
             <div><span style="color:#475569;">Kecamatan:</span> <strong>${escapeHtml(p.district || 'N/A')}</strong></div>
-            ${
-              p.dedup_count > 1
-                ? `<div><span style="color:#475569;">Titik OSM Tergabung (35m):</span> ${escapeHtml(p.dedup_count)}</div>`
-                : ''
-            }
-            ${
-              p.osm_tags
-                ? `<div style="margin-top:3px;font-size:11px;color:#475569;">OSM: ${escapeHtml(p.osm_tags)}</div>`
-                : ''
-            }
           </div>
         </div>`
       );
@@ -520,8 +484,7 @@ export default function GeospatialPage({
   }, [
     stopsAssets,
     showBusAssets,
-    showContextTransJatim,
-    showContextRail,
+    stopClassFilter,
     filteredCodeSet,
   ]);
 
@@ -604,9 +567,8 @@ export default function GeospatialPage({
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-[#475569] font-medium">Cakupan Spasial:</span>
           <span className="px-2 py-1 rounded-md bg-[#EFF6FF] border border-[#BFDBFE] text-[#315B91] font-semibold">
-            Kota Surabaya Only (31 Kecamatan)
+            Kota Surabaya (31 Kecamatan)
           </span>
-          <DataStatusBadge status="DERIVED" compact />
         </div>
       </div>
 
@@ -620,7 +582,6 @@ export default function GeospatialPage({
                   Peta Spasial, 17 Koridor &amp; Titik Pemberhentian Surabaya
                 </h2>
               </div>
-              <DataStatusBadge status={activeLayerMeta.status} compact />
             </div>
 
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Pilih metrik koroplet">
@@ -657,7 +618,7 @@ export default function GeospatialPage({
               >
                 <Bus size={14} weight="bold" />
                 <span>
-                  Titik Pemberhentian ({formatInt(stopCounts.premium + stopCounts.standar + stopCounts.sederhana)})
+                  Titik Pemberhentian ({formatInt(stopCounts.terminal + stopCounts.standar + stopCounts.sederhana)})
                 </span>
               </button>
 
@@ -677,34 +638,6 @@ export default function GeospatialPage({
 
               <button
                 type="button"
-                onClick={() => setShowContextRail((v) => !v)}
-                aria-pressed={showContextRail}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
-                  showContextRail
-                    ? 'bg-[#F1F5F9] text-[#172B46] border-[#172B46]'
-                    : 'bg-white text-[#475569] border-[#E2E8F0]'
-                }`}
-              >
-                <Train size={14} weight="bold" />
-                <span>Stasiun KA Konteks ({formatInt(stopCounts.railway_station)})</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowContextTransJatim((v) => !v)}
-                aria-pressed={showContextTransJatim}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
-                  showContextTransJatim
-                    ? 'bg-[#FFFBEB] text-[#92400E] border-[#D09B4E]'
-                    : 'bg-white text-[#475569] border-[#E2E8F0]'
-                }`}
-              >
-                <MapPin size={14} weight="bold" />
-                <span>Trans Jatim Konteks ({formatInt(stopCounts.trans_jatim)})</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={() => setShowBufferOverlay((v) => !v)}
                 aria-pressed={showBufferOverlay}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
@@ -719,31 +652,54 @@ export default function GeospatialPage({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[#475569] font-medium">Filter Rute Peta:</span>
-                {['Semua', 'Suroboyo Bus', 'WiraWiri Suroboyo'].map((svc) => {
-                  const active =
-                    (filters.service !== 'Semua' ? filters.service : routeServiceFilter) === svc;
-                  return (
-                    <button
-                      key={svc}
-                      type="button"
-                      onClick={() => {
-                        setRouteServiceFilter(svc);
-                        if (filters.service !== 'Semua') {
-                          setFilters((prev) => ({ ...prev, service: svc }));
-                        }
-                      }}
-                      className={`px-2 py-1 rounded-md border text-[11px] font-semibold ${
-                        active
-                          ? 'bg-[#172B46] text-white border-[#172B46]'
-                          : 'bg-[#F4F6F9] text-[#475569] border-[#E2E8F0]'
-                      }`}
-                    >
-                      {svc}
-                    </button>
-                  );
-                })}
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[#475569] font-medium">Rute:</span>
+                  {['Semua', 'Suroboyo Bus', 'WiraWiri Suroboyo'].map((svc) => {
+                    const active =
+                      (filters.service !== 'Semua' ? filters.service : routeServiceFilter) === svc;
+                    return (
+                      <button
+                        key={svc}
+                        type="button"
+                        onClick={() => {
+                          setRouteServiceFilter(svc);
+                          if (filters.service !== 'Semua') {
+                            setFilters((prev) => ({ ...prev, service: svc }));
+                          }
+                        }}
+                        className={`px-2 py-1 rounded-md border text-[11px] font-semibold ${
+                          active
+                            ? 'bg-[#172B46] text-white border-[#172B46]'
+                            : 'bg-[#F4F6F9] text-[#475569] border-[#E2E8F0]'
+                        }`}
+                      >
+                        {svc}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[#475569] font-medium">Titik:</span>
+                  {STOP_CLASS_OPTIONS.map((opt) => {
+                    const active = stopClassFilter === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setStopClassFilter(opt.value)}
+                        className={`px-2 py-1 rounded-md border text-[11px] font-semibold ${
+                          active
+                            ? 'bg-[#315B91] text-white border-[#315B91]'
+                            : 'bg-[#F4F6F9] text-[#475569] border-[#E2E8F0]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {showBufferOverlay && (
@@ -776,8 +732,9 @@ export default function GeospatialPage({
                 Legenda: {activeLayerMeta.label}
               </span>
               <span className="text-[11px] text-[#475569]">
-                Halte Surabaya: {formatInt(stopCounts.premium)} Premium |{' '}
-                {formatInt(stopCounts.standar)} Standar | {formatInt(stopCounts.sederhana)} Sederhana
+                Titik Pemberhentian: {formatInt(stopCounts.terminal)} Terminal ·{' '}
+                {formatInt(stopCounts.standar)} Halte Standar Bershelter ·{' '}
+                {formatInt(stopCounts.sederhana)} Bus Stop Sederhana
               </span>
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1.5">
@@ -789,6 +746,18 @@ export default function GeospatialPage({
                     aria-hidden="true"
                   />
                   <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1.5 border-t border-[#E2E8F0]">
+              {Object.entries(ASSET_STOP_STYLE).map(([clsName, st]) => (
+                <div key={clsName} className="inline-flex items-center gap-1.5 text-[11px] text-[#475569]">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: st.fillColor }}
+                    aria-hidden="true"
+                  />
+                  <span>{st.shortLabel}</span>
                 </div>
               ))}
             </div>
@@ -894,8 +863,8 @@ export default function GeospatialPage({
                 <div>
                   <h4 className="font-bold text-[#172B46] mb-1.5">Audit Titik Pemberhentian Kecamatan</h4>
                   <dl className="grid grid-cols-2 gap-y-1.5 border-t border-[#E2E8F0] pt-1.5 tabular-nums">
-                    <dt className="text-[#475569]">Halte Premium</dt>
-                    <dd className="text-right font-semibold">{formatInt(selectedDistrict.halte_premium_count)}</dd>
+                    <dt className="text-[#475569]">Terminal</dt>
+                    <dd className="text-right font-semibold">{formatInt(selectedDistrict.terminal_count)}</dd>
                     <dt className="text-[#475569]">Halte Standar Bershelter</dt>
                     <dd className="text-right font-semibold">{formatInt(selectedDistrict.halte_standar_count)}</dd>
                     <dt className="text-[#475569]">Bus Stop Sederhana</dt>
@@ -931,10 +900,10 @@ export default function GeospatialPage({
                 <div className="p-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
                   <div className="text-[11px] text-[#475569]">Titik Pemberhentian</div>
                   <div className="text-base font-bold text-[#172B46] mt-0.5">
-                    {formatInt(spti?.stop_points_summary?.total_physical_sites || 765)} lokasi
+                    {formatInt(spti?.stop_points_summary?.total_physical_sites ?? 765)} lokasi
                   </div>
                   <div className="text-[10px] text-[#475569]">
-                    {formatInt(stopCounts.premium)} Prem · {formatInt(stopCounts.standar)} Std · {formatInt(stopCounts.sederhana)} Sed
+                    {formatInt(stopCounts.terminal)} Terminal · {formatInt(stopCounts.standar)} Halte Standar · {formatInt(stopCounts.sederhana)} Sederhana
                   </div>
                 </div>
                 <div className="p-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
@@ -979,13 +948,6 @@ export default function GeospatialPage({
                     </button>
                   );
                 })}
-              </div>
-
-              <div className="p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[11px] text-[#92400E] flex items-start gap-2">
-                <Info size={14} weight="bold" className="shrink-0 mt-0.5" />
-                <span>
-                  10 Stasiun KAI dan 37 titik Trans Jatim ditampilkan sebagai konteks integrasi antarmoda di luar 765 titik pemberhentian Suroboyo Bus &amp; WiraWiri.
-                </span>
               </div>
             </div>
           )}

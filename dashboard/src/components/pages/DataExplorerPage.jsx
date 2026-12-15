@@ -41,7 +41,7 @@ const DATASET_SPECS = [
     label: 'Anggaran APBD (2022-2027)',
     defaultStatus: 'ACTUAL',
     sourceNote: 'data/assumptions/budget_allocation.csv (APBD Pemkot Surabaya)',
-    description: 'Alokasi dana anggaran transportasi umum Pemkot Surabaya (2022-2027) dibandingkan kebutuhan ideal Rp660 M.',
+    description: 'Alokasi dana anggaran transportasi umum Pemkot Surabaya (2022-2027) dibandingkan kebutuhan ideal per tahun (Rp380 M pada 2022 hingga Rp660 M pada 2027).',
   },
   {
     id: 'fleet_baseline',
@@ -69,7 +69,7 @@ const DATASET_SPECS = [
     label: 'Financial Model Bulanan',
     defaultStatus: 'DERIVED',
     sourceNote: 'data/estimated/spti_financial_monthly.csv',
-    description: 'Model pendapatan tarif Rp5.000/pax, biaya BBM + Pemeliharaan bulanan disubsidi, dan Net Operational Gap.',
+    description: 'Model pendapatan tarif Rp5.000/pax, biaya BBM + Pemeliharaan operasional bulanan, dan Net Operational Gap.',
   },
   {
     id: 'asset_register',
@@ -80,10 +80,10 @@ const DATASET_SPECS = [
   },
   {
     id: 'infra_assets',
-    label: 'Titik Pemberhentian (Surabaya)',
+    label: 'Infrastructure Assets (Surabaya)',
     defaultStatus: 'DERIVED',
-    sourceNote: 'data/processed/surabaya_stops_assets.geojson (Audit OSM 35m)',
-    description: '765 lokasi titik pemberhentian fisik terdeduplikasi di 31 kecamatan Kota Surabaya beserta 47 simpul konteks (KAI/Trans Jatim).',
+    sourceNote: 'data/processed/surabaya_stops_assets.geojson',
+    description: '765 lokasi titik pemberhentian terdeduplikasi di 31 kecamatan Kota Surabaya (18 Terminal, 77 Halte Standar Bershelter, 670 Bus Stop Sederhana).',
   },
   {
     id: 'estimation_assumptions',
@@ -486,7 +486,9 @@ export default function DataExplorerPage({ spti, stopsAssets }) {
             <div className="flex flex-wrap items-center gap-2">
               <Table size={15} weight="bold" className="text-[#315B91]" aria-hidden="true" />
               <span className="text-xs font-bold text-[#172B46]">{activeSpec.label}</span>
-              <DataStatusBadge status={activeSpec.defaultStatus} compact />
+              {activeSpec.defaultStatus === 'FORECAST' && (
+                <DataStatusBadge status="FORECAST" compact />
+              )}
               <span className="text-[11px] font-mono-num text-[#475569]">
                 {formatInt(sortedRows.length)} / {formatInt(rawRows.length)} baris
               </span>
@@ -698,9 +700,13 @@ export default function DataExplorerPage({ spti, stopsAssets }) {
                     {activeColumns.map((col) => {
                       const rawVal = row[col];
                       if (col === 'data_status' && rawVal) {
+                        const normalized = normalizeStatus(rawVal, 'DERIVED');
                         return (
-                          <td key={col} className="px-3 py-2 whitespace-nowrap">
-                            <DataStatusBadge status={normalizeStatus(rawVal, 'DERIVED')} compact />
+                          <td
+                            key={col}
+                            className="px-3 py-2 whitespace-nowrap text-[#475569] font-mono-num text-[11px]"
+                          >
+                            {normalized}
                           </td>
                         );
                       }

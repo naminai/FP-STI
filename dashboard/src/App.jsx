@@ -9,7 +9,6 @@ import { formatTimestampWib } from './utils/sptiFormatters.js';
 const GeospatialPage = lazy(() => import('./components/pages/GeospatialPage.jsx'));
 const RidershipAnalyticsPage = lazy(() => import('./components/pages/RidershipAnalyticsPage.jsx'));
 const OperationalPerformancePage = lazy(() => import('./components/pages/OperationalPerformancePage.jsx'));
-const FinancialPerformancePage = lazy(() => import('./components/pages/FinancialPerformancePage.jsx'));
 const AssetManagementPage = lazy(() => import('./components/pages/AssetManagementPage.jsx'));
 const ForecastingPage = lazy(() => import('./components/pages/ForecastingPage.jsx'));
 const ScenarioAnalysisPage = lazy(() => import('./components/pages/ScenarioAnalysisPage.jsx'));
@@ -32,10 +31,6 @@ const PAGE_META = {
   operational: {
     title: 'Operational Performance',
     subtitle: 'Utilisasi 180 armada aktif di 17 koridor, ritase, vehicle-km, dan produktivitas penumpang',
-  },
-  financial: {
-    title: 'Financial Performance',
-    subtitle: 'Pendapatan tarif Rp5.000/pax, biaya subsidi BBM & pemeliharaan, serta alokasi anggaran 2022-2027',
   },
   assets: {
     title: 'Fleet & Stop Inventory',
@@ -220,7 +215,6 @@ export default function App() {
             {activePage === 'geospatial' && <GeospatialPage {...sharedPageProps} />}
             {activePage === 'ridership' && <RidershipAnalyticsPage {...sharedPageProps} />}
             {activePage === 'operational' && <OperationalPerformancePage {...sharedPageProps} />}
-            {activePage === 'financial' && <FinancialPerformancePage {...sharedPageProps} />}
             {activePage === 'assets' && <AssetManagementPage {...sharedPageProps} />}
             {activePage === 'forecasting' && <ForecastingPage {...sharedPageProps} />}
             {activePage === 'scenario' && <ScenarioAnalysisPage {...sharedPageProps} />}

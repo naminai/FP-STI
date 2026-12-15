@@ -4,7 +4,9 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  ComposedChart,
   Legend,
+  Line,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -21,7 +23,7 @@ import {
   Warning,
   WarningCircle,
 } from '@phosphor-icons/react';
-import { DataStatusBadge, SptiKpiCard } from '../SptiKpiCard.jsx';
+import { SptiKpiCard } from '../SptiKpiCard.jsx';
 import {
   downloadCsvRows,
   downloadJsonPayload,
@@ -67,7 +69,7 @@ function getPresetInputs(spti, presetKey, baselinePax) {
   const availWw = Number(op.availability_pct_ww ?? 100);
   const blendedAvail = (sbQty * availSb + wwQty * availWw) / Math.max(1, totalVehicles);
 
-  const tripsSb = Number(op.trips_per_day_sb ?? 8);
+  const tripsSb = Number(op.trips_per_day_sb ?? 10);
   const tripsWw = Number(op.trips_per_day_ww ?? 12);
   const blendedTrips = (sbQty * tripsSb + wwQty * tripsWw) / Math.max(1, totalVehicles);
 
@@ -85,11 +87,11 @@ function getPresetInputs(spti, presetKey, baselinePax) {
     addHiAce: 0,
     addMicrobus: 0,
     addHalteStandar: 0,
-    addHaltePremium: 0,
+    addTerminal: 0,
     availabilityPct: Number(blendedAvail.toFixed(2)),
     operatingDays: Number(op.operating_days ?? 30),
     ritasePerDay: Number(blendedTrips.toFixed(2)),
-    fuelPriceSolar: Number(op.fuel_price_solar_idr ?? 8500),
+    fuelPriceSolar: Number(op.fuel_price_solar_idr ?? 14500),
     maintFactorPct: Number(op.crew_maint_factor_pct ?? 100),
     effectiveFareIdr: Math.round(weightedFare),
     ridershipGrowthPct: Number(op.ridership_growth_pct ?? 0),
@@ -99,9 +101,8 @@ function getPresetInputs(spti, presetKey, baselinePax) {
 function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
   const sd = spti?.scenario_defaults || {};
   const fq = sd.fleet_quantities || { large_bus: 65, gran_max: 99, hiace: 20, microbus: 21 };
-  const iq = sd.infra_quantities || { halte_premium: 18, halte_standar: 183, bus_stop_sederhana: 564 };
+  const iq = sd.infra_quantities || { terminal: 18, halte_standar: 77, bus_stop_sederhana: 670 };
   const baseParams = sd.operating_params?.[presetKey] || sd.operating_params?.base || {};
-  const baseUnitPrices = sd.unit_prices_idr?.[presetKey] || sd.unit_prices_idr?.base || {};
 
   const opMap = buildLookupMap(spti?.assumptions?.operating, (r) => `${r.service_name}__${r.scenario}`);
   const fareMap = buildLookupMap(spti?.assumptions?.fare, (r) => `${r.service_name}__${r.scenario}`);
@@ -134,11 +135,11 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
 
   const baseTotalFleet = fq.large_bus + fq.gran_max + fq.hiace + fq.microbus;
   const totalStopsCount =
-    iq.halte_premium +
-    iq.halte_standar +
-    iq.bus_stop_sederhana +
+    Number(iq.terminal ?? 18) +
+    Number(iq.halte_standar ?? 77) +
+    Number(iq.bus_stop_sederhana ?? 670) +
     inputs.addHalteStandar +
-    inputs.addHaltePremium;
+    inputs.addTerminal;
 
   const baseAvailSb = Number(baseParams.availability_pct_sb ?? opSb.availability_pct ?? 61.54);
   const baseAvailWw = Number(baseParams.availability_pct_ww ?? opWw.availability_pct ?? 100);
@@ -153,7 +154,7 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
   const activeSb = Math.max(1, roundHalfEven((sbFleet * availSb) / 100));
   const activeWw = Math.max(1, roundHalfEven((wwFleet * availWw) / 100));
 
-  const baseTripsSb = Number(baseParams.trips_per_day_sb ?? opSb.trips_per_active_veh_day ?? 8);
+  const baseTripsSb = Number(baseParams.trips_per_day_sb ?? opSb.trips_per_active_veh_day ?? 10);
   const baseTripsWw = Number(baseParams.trips_per_day_ww ?? opWw.trips_per_active_veh_day ?? 12);
   const baseBlendedTrips =
     (fq.large_bus * baseTripsSb + (baseTotalFleet - fq.large_bus) * baseTripsWw) /
@@ -171,19 +172,19 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
 
   const totalTripsSb = Math.round(activeSb * tripsDaySb * opDays);
   const totalTripsWw = Math.round(activeWw * tripsDayWw * opDays);
-  const avgKmSb = Number(baseParams.avg_trip_distance_km_sb ?? opSb.avg_trip_distance_km ?? 22);
-  const avgKmWw = Number(baseParams.avg_trip_distance_km_ww ?? opWw.avg_trip_distance_km ?? 14.5);
+  const avgKmSb = Number(baseParams.avg_trip_distance_km_sb ?? opSb.avg_trip_distance_km ?? 21);
+  const avgKmWw = Number(baseParams.avg_trip_distance_km_ww ?? opWw.avg_trip_distance_km ?? 18);
   const vkmSb = totalTripsSb * avgKmSb;
   const vkmWw = totalTripsWw * avgKmWw;
 
   const effCol = `fuel_efficiency_km_per_liter_${presetKey}`;
-  const effLarge = Number(fleetMap.get('VEH_SB_LARGE')?.[effCol] ?? 3.0);
-  const effGranMax = Number(fleetMap.get('VEH_WW_GRANMAX')?.[effCol] ?? 10.0);
-  const effHiAce = Number(fleetMap.get('VEH_WW_HIACE')?.[effCol] ?? 7.5);
-  const effMicro = Number(fleetMap.get('VEH_WW_MICROBUS')?.[effCol] ?? 6.0);
+  const effLarge = Number(fleetMap.get('VEH_SB_LARGE')?.[effCol] ?? 2.8);
+  const effGranMax = Number(fleetMap.get('VEH_WW_GRANMAX')?.[effCol] ?? 8.2);
+  const effHiAce = Number(fleetMap.get('VEH_WW_HIACE')?.[effCol] ?? 7.6);
+  const effMicro = Number(fleetMap.get('VEH_WW_MICROBUS')?.[effCol] ?? 7.2);
 
-  const solarBasePrice = Number(fuelSolarObj.price_per_liter_idr ?? 8500);
-  const bensinBasePrice = Number(fuelBensinObj.price_per_liter_idr ?? 10500);
+  const solarBasePrice = Number(fuelSolarObj.price_per_liter_idr ?? 14500);
+  const bensinBasePrice = Number(fuelBensinObj.price_per_liter_idr ?? 10000);
   const solarPrice = inputs.fuelPriceSolar * fuelMult;
   const bensinPrice =
     bensinBasePrice * (solarBasePrice > 0 ? solarPrice / solarBasePrice : 1);
@@ -199,33 +200,21 @@ function runSimulation(spti, inputs, presetKey, baselinePax, overrides = {}) {
   const fuelCost = fuelCostSb + fuelCostWw;
 
   const maintScale = Number(inputs.maintFactorPct ?? 100) / 100;
-  const maintKey = `annual_maint_pct_${presetKey}`;
-  const mPctSb = Number(maintMap.get('VEH_SB_LARGE')?.[maintKey] ?? 5.5) / 100;
-  const mPctGran = Number(maintMap.get('VEH_WW_GRANMAX')?.[maintKey] ?? 6.0) / 100;
-  const mPctHiAce = Number(maintMap.get('VEH_WW_HIACE')?.[maintKey] ?? 6.0) / 100;
-  const mPctMicro = Number(maintMap.get('VEH_WW_MICROBUS')?.[maintKey] ?? 6.0) / 100;
-  const mPctSup = Number(maintMap.get('SUP_GPS')?.[maintKey] ?? 5.0) / 100;
+  const maintKmKey = `maint_idr_per_km_${presetKey}`;
+  const mKmSb = Number(maintMap.get('VEH_SB_LARGE')?.[maintKmKey] ?? baseParams.maint_idr_per_km_sb ?? 14500);
+  const mKmGran = Number(maintMap.get('VEH_WW_GRANMAX')?.[maintKmKey] ?? baseParams.maint_idr_per_km_granmax ?? 3900);
+  const mKmHiAce = Number(maintMap.get('VEH_WW_HIACE')?.[maintKmKey] ?? baseParams.maint_idr_per_km_hiace ?? 4200);
+  const mKmMicro = Number(maintMap.get('VEH_WW_MICROBUS')?.[maintKmKey] ?? baseParams.maint_idr_per_km_microbus ?? 4500);
 
-  const priceLargeBus = Number(baseUnitPrices.large_bus ?? 1800000000);
-  const priceGranMax = Number(baseUnitPrices.gran_max ?? 250000000);
-  const priceHiAce = Number(baseUnitPrices.hiace ?? 650000000);
-  const priceMicrobus = Number(baseUnitPrices.microbus ?? 900000000);
-  const supPricePerVeh = Number(baseUnitPrices.support_per_vehicle ?? 12000000);
-
-  const vehMaintSb = (qtyLargeBus * priceLargeBus * mPctSb) / 12;
-  const vehMaintWw =
-    (qtyGranMax * priceGranMax * mPctGran +
-      qtyHiAce * priceHiAce * mPctHiAce +
-      qtyMicrobus * priceMicrobus * mPctMicro) /
-    12;
-  const supMaintSb = (sbFleet * supPricePerVeh * mPctSup) / 12;
-  const supMaintWw = (wwFleet * supPricePerVeh * mPctSup) / 12;
-
-  const maintCostSb = (vehMaintSb + supMaintSb) * maintScale * maintShock;
-  const maintCostWw = (vehMaintWw + supMaintWw) * maintScale * maintShock;
+  const maintCostSb = vkmSb * mKmSb * maintScale * maintShock;
+  const maintCostWw =
+    vkmWw *
+    (wwShareGran * mKmGran + wwShareHiAce * mKmHiAce + wwShareMicro * mKmMicro) *
+    maintScale *
+    maintShock;
   const maintCost = maintCostSb + maintCostWw;
 
-  // Subsidized Operating Cost = BBM + Pemeliharaan ONLY
+  // Operating Cost = BBM + Pemeliharaan (per vehicle-km)
   const operatingCost = fuelCost + maintCost;
 
   const baseSbPax = baselinePax?.sbPax ?? 579766;
@@ -477,6 +466,17 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
       .sort((a, b) => b.spread - a.spread);
   }, [spti, inputs, presetKey, baselinePax, scenarioState.fundingGap]);
 
+  const budgetAnnualRows = useMemo(() => {
+    const raw = Array.isArray(spti?.budget_allocation?.annual) ? spti.budget_allocation.annual : [];
+    return raw.map((r) => ({
+      ...r,
+      yearLabel: String(r.year),
+      allocated_m: Number(r.allocated_budget_idr || 0) / 1e9,
+      ideal_m: Number(r.ideal_budget_idr || 0) / 1e9,
+      gap_m: Number(r.gap_to_ideal_idr || 0) / 1e9,
+    }));
+  }, [spti]);
+
   const budgetBenchmarkChartData = useMemo(() => {
     const annualNetSubsidyNeed = Math.max(0, scenarioState.annualFundingGap);
     return [
@@ -621,11 +621,10 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
       difference: Math.round(r.diff * 100) / 100,
       preset: presetKey,
       baseline_period: baselinePax.label,
-      data_status: 'DERIVED',
     }));
     downloadCsvRows(
       rows,
-      ['indicator', 'baseline_value', 'scenario_value', 'difference', 'preset', 'baseline_period', 'data_status'],
+      ['indicator', 'baseline_value', 'scenario_value', 'difference', 'preset', 'baseline_period'],
       `spti_scenario_comparison_${presetKey}.csv`
     );
   };
@@ -636,7 +635,6 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
         exported_at_iso: new Date().toISOString(),
         preset: presetKey,
         baseline_period: baselinePax.label,
-        data_status: 'DERIVED',
         inputs,
         baseline: baselineState,
         scenario: scenarioState,
@@ -673,9 +671,8 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
             <div className="flex flex-wrap items-center gap-2">
               <Calculator size={20} weight="bold" className="text-[#315B91]" aria-hidden="true" />
               <h2 className="text-base sm:text-lg font-bold text-[#172B46]">
-                Simulator Kebijakan Armada, Tarif, &amp; Subsidi BBM + Pemeliharaan
+                Simulator Kebijakan Armada, Tarif, &amp; Biaya Operasional (BBM + Pemeliharaan)
               </h2>
-              <DataStatusBadge status="DERIVED" compact />
             </div>
             <p className="text-xs text-[#475569]">
               Simulasi deterministik berbasis {baselinePax.label} dengan tarif default Rp5.000/pax dan Operating Cost (BBM + Pemeliharaan).
@@ -773,7 +770,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
             label="Armada Aktif Skenario"
             value={`${formatInt(scenarioState.activeFleet)} unit`}
             subValue={`Baseline aktif: ${formatInt(baselineState.activeFleet)} | Halte: ${formatInt(scenarioState.totalStopsCount)}`}
-            dataStatus="DERIVED"
+            dataStatus={null}
             variant="compact"
             accentColor="#172B46"
           />
@@ -781,7 +778,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
             label="Operating Cost (BBM + Maint)"
             value={formatIdrCompact(scenarioState.operatingCost)}
             subValue={`Delta: ${opCostDiff >= 0 ? '+' : ''}${formatIdrCompact(opCostDiff)}/bln`}
-            dataStatus="DERIVED"
+            dataStatus={null}
             variant="compact"
             accentColor={opCostDiff > 0 ? '#C65353' : '#315B91'}
           />
@@ -789,7 +786,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
             label="Monthly Fare Revenue"
             value={formatIdrCompact(scenarioState.fareRevenue)}
             subValue={`${formatInt(scenarioState.passengers)} pax @ ${formatIdrFull(inputs.effectiveFareIdr)}`}
-            dataStatus="DERIVED"
+            dataStatus={null}
             variant="compact"
             accentColor="#15978C"
           />
@@ -797,7 +794,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
             label="Farebox Recovery Ratio"
             value={formatPct(scenarioState.fareboxRecoveryPct, 2)}
             subValue={`Baseline: ${formatPct(baselineState.fareboxRecoveryPct, 2)}`}
-            dataStatus="DERIVED"
+            dataStatus={null}
             variant="compact"
             accentColor="#15978C"
           />
@@ -805,7 +802,7 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
             label="Net Operational Gap / Bln"
             value={formatIdrCompact(scenarioState.fundingGap)}
             subValue={`Selisih: ${gapDiff >= 0 ? '+' : ''}${formatIdrCompact(gapDiff)}`}
-            dataStatus="DERIVED"
+            dataStatus={null}
             variant="compact"
             accentColor={scenarioState.fundingGap > 0 ? '#C65353' : '#315B91'}
           />
@@ -821,7 +818,6 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               <Sliders size={17} weight="bold" className="text-[#315B91]" aria-hidden="true" />
               <h3 className="text-sm font-bold text-[#172B46]">1. Ekspansi Armada &amp; Titik Pemberhentian</h3>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
 
           <InputControlRow
@@ -870,15 +866,15 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               min={0}
               max={200}
               unit=" halte"
-              helper="Baseline fisik: 183 lokasi"
+              helper="Baseline fisik: 77 lokasi"
             />
             <InputControlRow
-              label="+ Halte Premium / Terminal"
-              value={inputs.addHaltePremium}
-              onChange={(v) => updateInput('addHaltePremium', clamp(Math.round(v), 0, 40))}
+              label="+ Terminal"
+              value={inputs.addTerminal}
+              onChange={(v) => updateInput('addTerminal', clamp(Math.round(v), 0, 40))}
               min={0}
               max={40}
-              unit=" halte"
+              unit=" terminal"
               helper="Baseline fisik: 18 lokasi"
             />
           </div>
@@ -891,7 +887,6 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               <Info size={17} weight="bold" className="text-[#15978C]" aria-hidden="true" />
               <h3 className="text-sm font-bold text-[#172B46]">2. Operasi, BBM, Pemeliharaan, Tarif &amp; Ridership</h3>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
 
           <InputControlRow
@@ -927,9 +922,9 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
             <InputControlRow
               label="Harga Solar / BBM (Rp/L)"
               value={inputs.fuelPriceSolar}
-              onChange={(v) => updateInput('fuelPriceSolar', clamp(v, 5000, 18000))}
-              min={5000}
-              max={18000}
+              onChange={(v) => updateInput('fuelPriceSolar', clamp(v, 8000, 22000))}
+              min={8000}
+              max={22000}
               step={250}
               isCurrency
             />
@@ -984,10 +979,9 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               </h3>
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
-              Membandingkan Operating Cost tahunan (BBM + Pemeliharaan x 12) dan potensi subsidi neto skenario terhadap APBD 2026 (Rp368,06 M), Rencana 2027 (Rp378,0 M), dan Ideal 2027 (Rp660,0 M).
+              Membandingkan Operating Cost tahunan (BBM + Pemeliharaan x 12) dan subsidi neto skenario terhadap APBD 2026 (Rp368,06 M), Rencana 2027 (Rp378,0 M), dan Ideal 2027 (Rp660,0 M).
             </p>
           </div>
-          <DataStatusBadge status="DERIVED" compact />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -1041,6 +1035,96 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
         </div>
       </section>
 
+      {/* Alokasi Anggaran vs Kebutuhan Ideal per Tahun (2022-2027) */}
+      <section className="spti-card p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <Bank size={18} weight="bold" className="text-[#15978C]" aria-hidden="true" />
+              <h3 className="text-sm sm:text-base font-bold text-[#172B46]">
+                Alokasi Anggaran vs Kebutuhan Ideal per Tahun (2022-2027)
+              </h3>
+            </div>
+            <p className="text-xs text-[#475569] mt-0.5">
+              Perbandingan realisasi/rencana pagu APBD transportasi umum terhadap kebutuhan ideal progresif tahunan (Rp380 M pada 2022 hingga Rp660 M pada 2027).
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-6 h-[280px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={budgetAnnualRows} margin={{ top: 10, right: 16, left: 6, bottom: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <XAxis dataKey="yearLabel" tick={{ fontSize: 11, fill: '#172B46' }} />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#475569' }}
+                  tickFormatter={(v) => `Rp${Math.round(v / 1e9)}M`}
+                  width={62}
+                />
+                <Tooltip
+                  formatter={(val, name) => [formatIdrCompact(val), name]}
+                  labelFormatter={(yr) => `Tahun Anggaran ${yr}`}
+                />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="allocated_budget_idr"
+                  name="Alokasi Anggaran APBD"
+                  fill="#315B91"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={42}
+                />
+                <Line
+                  isAnimationActive={false}
+                  type="monotone"
+                  dataKey="ideal_budget_idr"
+                  name="Kebutuhan Ideal Tahunan"
+                  stroke="#D09B4E"
+                  strokeWidth={2.5}
+                  dot={{ r: 4, fill: '#D09B4E', stroke: '#172B46', strokeWidth: 1 }}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="lg:col-span-6 overflow-x-auto border border-[#E2E8F0] rounded-lg">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-[#F4F6F9] text-[#475569] uppercase tracking-wider text-[11px]">
+                <tr>
+                  <th className="px-3 py-2.5 font-semibold">Tahun</th>
+                  <th className="px-3 py-2.5 font-semibold">Basis</th>
+                  <th className="px-3 py-2.5 font-semibold text-right">Alokasi APBD</th>
+                  <th className="px-3 py-2.5 font-semibold text-right">Kebutuhan Ideal</th>
+                  <th className="px-3 py-2.5 font-semibold text-right">Gap Ideal</th>
+                  <th className="px-3 py-2.5 font-semibold text-right">Pemenuhan</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0] tabular-nums bg-white">
+                {budgetAnnualRows.map((b) => (
+                  <tr key={b.year} className="hover:bg-[#F8FAFC]">
+                    <td className="px-3 py-2 font-bold text-[#172B46]">{b.year}</td>
+                    <td className="px-3 py-2 text-[#475569] font-sans">{b.budget_basis}</td>
+                    <td className="px-3 py-2 text-right font-semibold text-[#315B91]">
+                      {formatIdrCompact(b.allocated_budget_idr)}
+                    </td>
+                    <td className="px-3 py-2 text-right font-semibold text-[#172B46]">
+                      {formatIdrCompact(b.ideal_budget_idr)}
+                    </td>
+                    <td className="px-3 py-2 text-right text-[#C65353] font-semibold">
+                      {formatIdrCompact(b.gap_to_ideal_idr)}
+                    </td>
+                    <td className="px-3 py-2 text-right font-bold text-[#15978C]">
+                      {formatPct(b.fulfillment_pct, 2)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       {/* Baseline vs Scenario vs Difference Table (11 Indicators) */}
       <section className="spti-card p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1052,7 +1136,6 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               Baseline memakai {baselinePax.label} pada preset {presetKey.toUpperCase()} (tarif default Rp5.000/pax, Operating Cost BBM + Pemeliharaan).
             </p>
           </div>
-          <DataStatusBadge status="DERIVED" />
         </div>
 
         <div className="overflow-x-auto border border-[#E2E8F0] rounded-lg">
@@ -1112,7 +1195,6 @@ export default function ScenarioAnalysisPage({ spti, filters }) {
               Mengukur deviasi Net Operational Gap bulanan (Rp juta) dari skenario saat ini ketika setiap variabel digeser secara terpisah.
             </p>
           </div>
-          <DataStatusBadge status="DERIVED" />
         </div>
 
         <div className="h-[320px] w-full">

@@ -18,7 +18,6 @@ import {
   CaretRight,
   ChartBar,
   CheckCircle,
-  Info,
   MapTrifold,
   SlidersHorizontal,
   TrendUp,
@@ -318,7 +317,6 @@ export default function ExecutiveOverviewPage({
             subValue={`Periode ${latestYmLabel} | ${ridershipSeries.length} bln observasi`}
             deltaLabel={momPct !== null ? `MoM ${formatPct(momPct, 2, true)}` : undefined}
             deltaDirection={momPct > 0 ? 'up' : momPct < 0 ? 'down' : 'neutral'}
-            dataStatus="ACTUAL"
             accentColor="#315B91"
           />
 
@@ -326,7 +324,6 @@ export default function ExecutiveOverviewPage({
             label="Armada Aktif Operasional"
             value={`${formatInt(activeFleetDisplay)} unit`}
             subValue={activeFleetSub}
-            dataStatus="DERIVED"
             accentColor="#172B46"
           />
 
@@ -338,7 +335,6 @@ export default function ExecutiveOverviewPage({
                 ? `Tarif ${formatIdrFull(latestAgg.revenue_per_pax_idr)}/pax | ${formatYearMonthLabel(latestAgg.year_month)}`
                 : undefined
             }
-            dataStatus="DERIVED"
             accentColor="#15978C"
           />
 
@@ -350,15 +346,13 @@ export default function ExecutiveOverviewPage({
                 ? `BBM ${formatIdrCompact(latestAgg.fuel_cost_idr)} · Maint ${formatIdrCompact(latestAgg.maintenance_cost_idr)}`
                 : undefined
             }
-            dataStatus="DERIVED"
             accentColor="#C65353"
           />
 
           <SptiKpiCard
-            label="Titik Pemberhentian Surabaya"
-            value={`${formatInt(stopSummary.total_physical_sites || 765)} lokasi fisik`}
-            subValue={`${formatInt(stopSummary.premium || 18)} Premium · ${formatInt(stopSummary.standard || 183)} Standar · ${formatInt(stopSummary.simple || 564)} Sederhana (${formatInt(stopSummary.raw_osm_points || 1038)} OSM)`}
-            dataStatus="DERIVED"
+            label="Titik Pemberhentian"
+            value={`${formatInt(stopSummary.total_physical_sites ?? 765)} lokasi`}
+            subValue={`${formatInt(stopSummary.terminal ?? 18)} Terminal · ${formatInt(stopSummary.standard_shelter ?? 77)} Halte Standar · ${formatInt(stopSummary.simple_stop ?? 670)} Bus Stop Sederhana`}
             accentColor="#D09B4E"
           />
 
@@ -368,17 +362,14 @@ export default function ExecutiveOverviewPage({
             subValue="Fare Revenue / Operating Cost"
             deltaLabel={
               latestAgg
-                ? latestAgg.farebox_recovery_pct >= 100
-                  ? 'Surplus BBM+Maint'
-                  : latestAgg.farebox_recovery_pct >= 60
-                  ? 'Recovery >= 60%'
-                  : 'Recovery < 60%'
+                ? latestAgg.funding_gap_idr > 0
+                  ? `Defisit ${formatIdrCompact(latestAgg.funding_gap_idr)}`
+                  : 'Surplus Operasional'
                 : undefined
             }
             deltaDirection={
-              latestAgg && latestAgg.farebox_recovery_pct >= 60 ? 'up' : 'down'
+              latestAgg && latestAgg.farebox_recovery_pct >= 100 ? 'up' : 'down'
             }
-            dataStatus="DERIVED"
             accentColor="#315B91"
           />
         </div>
@@ -391,7 +382,6 @@ export default function ExecutiveOverviewPage({
             label="MoM Growth"
             value={momPct !== null ? formatPct(momPct, 2, true) : 'N/A'}
             subValue="vs bulan sebelumnya"
-            dataStatus="DERIVED"
             accentColor={momPct >= 0 ? '#15978C' : '#C65353'}
           />
           <SptiKpiCard
@@ -399,7 +389,6 @@ export default function ExecutiveOverviewPage({
             label="YoY Growth"
             value={yoyPct !== null ? formatPct(yoyPct, 2, true) : 'N/A'}
             subValue="vs tahun lalu"
-            dataStatus="DERIVED"
             accentColor={yoyPct >= 0 ? '#15978C' : '#C65353'}
           />
           <SptiKpiCard
@@ -407,23 +396,20 @@ export default function ExecutiveOverviewPage({
             label="Pax / Armada Aktif / Hari"
             value={latestAgg ? formatDec(latestAgg.pax_per_vehicle_day, 1) : 'N/A'}
             subValue={latestAgg ? `${formatDec(latestAgg.pax_per_trip, 1)} pax/rit` : undefined}
-            dataStatus="DERIVED"
             accentColor="#315B91"
           />
           <SptiKpiCard
             variant="compact"
-            label="Subsidi Cost / Penumpang"
-            value={latestAgg ? formatIdrFull(latestAgg.opex_per_pax_idr) : 'N/A'}
-            subValue="BBM + Pemeliharaan / Pax"
-            dataStatus="DERIVED"
-            accentColor="#172B46"
+            label="Defisit / Subsidi Operasional"
+            value={latestAgg ? formatIdrCompact(latestAgg.funding_gap_idr) : 'N/A'}
+            subValue={latestAgg ? `Cost/Pax ${formatIdrFull(latestAgg.opex_per_pax_idr)}` : undefined}
+            accentColor="#C65353"
           />
           <SptiKpiCard
             variant="compact"
             label="Alokasi Anggaran 2026"
             value={formatIdrCompact(budgetSummary.year_2026_est_idr)}
             subValue={`${formatIdrCompact(budgetSummary.monthly_2026_idr)}/bulan`}
-            dataStatus="DERIVED"
             accentColor="#315B91"
           />
           <SptiKpiCard
@@ -431,7 +417,6 @@ export default function ExecutiveOverviewPage({
             label="Rencana Anggaran 2027"
             value={formatIdrCompact(budgetSummary.plan_2027_idr, 1)}
             subValue={`+${formatDec(budgetSummary.yoy_2027_pct, 1)}% | Ideal ${formatIdrCompact(budgetSummary.ideal_2027_idr, 0)}`}
-            dataStatus="DERIVED"
             accentColor="#D09B4E"
           />
         </div>
@@ -445,11 +430,10 @@ export default function ExecutiveOverviewPage({
                 Monthly Ridership Trend (Actual vs 6M Forecast)
               </h2>
               <p className="text-xs text-[#475569]">
-                Boardings aktual (24 bulan terakhir) serta proyeksi SARIMA 2026-12 s.d. 2027-05
+                Perjalanan penumpang 24 bulan terakhir serta proyeksi 2026-12 s.d. 2027-05
               </p>
             </div>
             <div className="flex items-center gap-1.5">
-              <DataStatusBadge status="ACTUAL" compact />
               <DataStatusBadge status="FORECAST" compact />
             </div>
           </div>
@@ -508,10 +492,9 @@ export default function ExecutiveOverviewPage({
                 Service Performance (Suroboyo Bus vs WiraWiri)
               </h2>
               <p className="text-xs text-[#475569]">
-                Perbandingan boardings bulanan 18 bulan terakhir tanpa imputasi sintetis
+                Perbandingan penumpang bulanan Suroboyo Bus dan WiraWiri Suroboyo (18 bulan terakhir)
               </p>
             </div>
-            <DataStatusBadge status="ACTUAL" compact />
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -552,13 +535,12 @@ export default function ExecutiveOverviewPage({
           <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
               <h2 className="text-sm font-bold text-[#172B46]">
-                Alokasi Dana Anggaran Pemkot Surabaya (2022-2027 vs Ideal Rp660 M)
+                Alokasi Anggaran vs Kebutuhan Ideal 2022-2027
               </h2>
               <p className="text-xs text-[#475569]">
-                Rencana 2027 Rp378,0 M (+2,7% vs 2026) baru memenuhi 57,27% kebutuhan ideal Rp660 M/tahun
+                Perbandingan alokasi APBD terhadap kebutuhan ideal progresif Rp380 M (2022) hingga Rp660 M (2027); pemenuhan 2027 sebesar {formatDec(budgetSummary.fulfillment_2027_pct || 57.27, 2)}%
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -575,12 +557,6 @@ export default function ExecutiveOverviewPage({
                 />
                 <Tooltip content={<CustomTooltip mode="idr" />} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <ReferenceLine
-                  y={budgetSummary.ideal_2027_idr || 660000000000}
-                  stroke="#C65353"
-                  strokeDasharray="5 4"
-                  strokeWidth={2}
-                />
                 <Bar
                   dataKey="allocated_budget_idr"
                   name="Alokasi Anggaran APBD"
@@ -595,14 +571,23 @@ export default function ExecutiveOverviewPage({
                     />
                   ))}
                 </Bar>
+                <Bar
+                  dataKey="ideal_budget_idr"
+                  name="Kebutuhan Ideal"
+                  fill="#CBD5E1"
+                  radius={[4, 4, 0, 0]}
+                  isAnimationActive={false}
+                />
                 <Line
                   type="monotone"
                   dataKey="ideal_budget_idr"
-                  name="Kebutuhan Ideal (Rp660 M)"
+                  name="Tren Kebutuhan Ideal"
                   stroke="#C65353"
-                  strokeWidth={2}
+                  strokeWidth={2.2}
                   strokeDasharray="5 4"
-                  dot={false}
+                  dot={{ r: 3, fill: '#C65353' }}
+                  legendType="none"
+                  tooltipType="none"
                   isAnimationActive={false}
                 />
               </ComposedChart>
@@ -617,10 +602,9 @@ export default function ExecutiveOverviewPage({
                 Fare Revenue vs Operating Cost (BBM &amp; Pemeliharaan)
               </h2>
               <p className="text-xs text-[#475569]">
-                Pendapatan tiket Rp5.000/pax dibandingkan biaya subsidi langsung BBM &amp; pemeliharaan ({(filters.scenario || 'base').toUpperCase()})
+                Pendapatan tiket Rp5.000/pax dibandingkan biaya operasional BBM &amp; pemeliharaan ({(filters.scenario || 'base').toUpperCase()})
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -667,7 +651,6 @@ export default function ExecutiveOverviewPage({
                 Biru: Suroboyo Bus (40 unit di 4 koridor) | Teal: WiraWiri Suroboyo (140 unit di 13 koridor)
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -717,7 +700,6 @@ export default function ExecutiveOverviewPage({
                 Komposisi bulanan biaya operasional subsidi langsung 12 bulan terakhir ({latestAgg ? formatYearMonthLabel(latestAgg.year_month) : 'N/A'}: BBM {formatDec(latestCostSplit.fuelPct, 1)}% | Maint {formatDec(latestCostSplit.maintPct, 1)}%)
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -763,10 +745,9 @@ export default function ExecutiveOverviewPage({
                 Tren Defisit Operasional (Operating Cost - Fare Revenue)
               </h2>
               <p className="text-xs text-[#475569]">
-                Nilai positif menunjukkan defisit BBM+Pemeliharaan; nilai negatif berarti Fare Revenue melampaui biaya BBM+Pemeliharaan
+                Defisit operasional bulanan (Operating Cost BBM &amp; Pemeliharaan dikurangi Fare Revenue)
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="h-[270px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -810,7 +791,6 @@ export default function ExecutiveOverviewPage({
                 Ringkasan produktivitas armada aktif, koridor, dan biaya subsidi BBM+Pemeliharaan per penumpang
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
@@ -884,7 +864,7 @@ export default function ExecutiveOverviewPage({
               Dynamic Management Insights
             </h2>
             <p className="text-xs text-[#475569]">
-              Ringkasan terstruktur yang dihitung otomatis dari data terfilter aktif (Observation, Interpretation, Recommended Follow-up, Data Limitation)
+              Ringkasan manajerial terstruktur dari data terfilter aktif (Observation, Interpretation, Recommended Follow-up)
             </p>
           </div>
         </div>
@@ -892,14 +872,11 @@ export default function ExecutiveOverviewPage({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {insights.map((ins) => (
             <article key={ins.id} className="spti-card p-4 sm:p-5 space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#315B91]">
-                    {ins.category}
-                  </span>
-                  <h3 className="text-sm font-bold text-[#172B46] mt-0.5">{ins.title}</h3>
-                </div>
-                <DataStatusBadge status={ins.data_status} compact />
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#315B91]">
+                  {ins.category}
+                </span>
+                <h3 className="text-sm font-bold text-[#172B46] mt-0.5">{ins.title}</h3>
               </div>
 
               <div className="space-y-2 text-xs leading-relaxed">
@@ -925,13 +902,6 @@ export default function ExecutiveOverviewPage({
                     Recommended Follow-up
                   </span>
                   <p className="text-[#0F172A]">{ins.follow_up}</p>
-                </div>
-
-                <div className="pt-1.5 border-t border-[#E2E8F0] text-[11px] text-[#475569] flex items-start gap-1.5">
-                  <Info size={13} weight="bold" className="text-[#D09B4E] shrink-0 mt-0.5" />
-                  <span>
-                    <strong className="text-[#172B46]">Data Limitation:</strong> {ins.limitation}
-                  </span>
                 </div>
               </div>
             </article>

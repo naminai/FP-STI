@@ -1,7 +1,7 @@
 year,allocated_budget_idr,ideal_budget_idr,gap_to_ideal_idr,yoy_change_pct,monthly_budget_idr,budget_basis,notes
-2022,68200000000,660000000000,591800000000,,5683333333.33,Tercatat,"Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2022 sebesar Rp68,2 M"
-2023,59400000000,660000000000,600600000000,-12.90,4950000000.00,Tercatat,"Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2023 sebesar Rp59,4 M"
-2024,108300000000,660000000000,551700000000,82.32,9025000000.00,Tercatat,"Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2024 sebesar Rp108,3 M"
-2025,238181158715,660000000000,421818841285,119.93,19848429892.92,Estimasi Interpolasi,"Estimasi interpolasi transisi 2024-2026 sebesar Rp238,18 M"
-2026,368062317429,660000000000,291937682571,54.53,30671859785.75,Diturunkan dari Rencana 2027,"Dihitung dari rencana 2027 Rp378 M / 1.027 (karena 2027 naik 2,7% vs 2026)"
+2022,68200000000,380000000000,311800000000,,5683333333.33,Tercatat,"Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2022 sebesar Rp68,2 M vs kebutuhan ideal Rp380,0 M (pemenuhan 17,95%)"
+2023,59400000000,445000000000,385600000000,-12.90,4950000000.00,Tercatat,"Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2023 sebesar Rp59,4 M vs kebutuhan ideal Rp445,0 M (pemenuhan 13,35%)"
+2024,108300000000,510000000000,401700000000,82.32,9025000000.00,Tercatat,"Anggaran transportasi umum Pemkot Surabaya tercatat tahun 2024 sebesar Rp108,3 M vs kebutuhan ideal Rp510,0 M (pemenuhan 21,24%)"
+2025,238181158715,565000000000,326818841285,119.93,19848429892.92,Estimasi Interpolasi,"Estimasi interpolasi transisi 2024-2026 sebesar Rp238,18 M vs kebutuhan ideal Rp565,0 M (pemenuhan 42,16%)"
+2026,368062317429,615000000000,246937682571,54.53,30671859785.75,Diturunkan dari Rencana 2027,"Dihitung dari rencana 2027 Rp378 M / 1.027 vs kebutuhan ideal Rp615,0 M (pemenuhan 59,85%)"
 2027,378000000000,660000000000,282000000000,2.70,31500000000.00,Rencana (+2.7% YoY),"Rencana anggaran 2027 Rp378,0 M (+2,7% vs 2026) vs kebutuhan ideal Rp660,0 M (gap Rp282,0 M; pemenuhan 57,27%)"

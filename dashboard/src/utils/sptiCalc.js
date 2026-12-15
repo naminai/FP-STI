@@ -255,21 +255,18 @@ export function generateDynamicInsights(spti, filters, monthlyAgg, ridershipSeri
     insights.push({
       id: 'insight-ridership',
       category: 'Permintaan Penumpang',
-      data_status: 'ACTUAL',
       title: `Volume Penumpang Periode ${ymLabel}`,
-      observation: `Pada ${ymLabel}, tercatat ${formatInt(latestRidership.selected_passengers)} passenger boardings (rata-rata periode terpilih ${formatInt(avgMonthlyPax)}/bulan pada ${ridershipSeries.length} bulan observasi).${
+      observation: `Pada ${ymLabel}, tercatat ${formatInt(latestRidership.selected_passengers)} perjalanan penumpang (rata-rata periode terpilih ${formatInt(avgMonthlyPax)}/bulan pada ${ridershipSeries.length} bulan).${
         yoyPct !== null ? ` Pertumbuhan YoY mencapai ${formatPct(yoyPct, 2, true)}.` : ''
       }${momPct !== null ? ` Perubahan MoM sebesar ${formatPct(momPct, 2, true)}.` : ''}`,
       interpretation:
         sbShare !== null && resolveEffectiveService(filters) === 'Semua'
-          ? `Suroboyo Bus menyumbang ${formatDec(sbShare, 1)}% dari total boardings bulan terakhir, sementara WiraWiri berperan sebagai feeder pada koridor FD 02 s.d. FD 14 (catatan: ridership FD 14 tercatat N/A pada data sumber).`
-          : `Tren boardings mencerminkan utilisasi layanan pada segmen filter aktif tanpa pengisian data sintetis pada bulan non-operasional.`,
+          ? `Suroboyo Bus menyumbang ${formatDec(sbShare, 1)}% dari total penumpang bulan terakhir, sementara WiraWiri Suroboyo melayani jaringan pengumpan pada koridor FD 02 s.d. FD 14.`
+          : `Tren perjalanan mencerminkan tingkat utilisasi layanan pada segmen filter aktif.`,
       follow_up:
         yoyPct !== null && yoyPct > 10
           ? 'Evaluasi kecukupan headway jam sibuk pada koridor berpermintaan tinggi dan pertahankan keandalan jadwal feeder.'
           : 'Pantau tren musiman 3 bulan terakhir terhadap baseline tahun sebelumnya sebelum penyesuaian kapasitas.',
-      limitation:
-        'Data ridership resmi mengukur jumlah naik kendaraan (boardings), bukan individu unik, serta belum tersedia pada level kecamatan maupun koridor FD 14.',
     });
   }
 
@@ -287,31 +284,25 @@ export function generateDynamicInsights(spti, filters, monthlyAgg, ridershipSeri
 
     insights.push({
       id: 'insight-financial',
-      category: 'Keuangan Operasional & APBD',
-      data_status: 'DERIVED',
-      title: `Tarif Rp5.000/pax, Biaya BBM + Pemeliharaan & Gap Anggaran (${scenarioLabel})`,
-      observation: `Pada ${formatYearMonthLabel(latestAgg.year_month)}, pendapatan tarif (${formatIdrCompact(latestAgg.fare_revenue_idr)} pada tarif efektif ${formatIdrFull(latestAgg.revenue_per_pax_idr)}/pax) menutup ${formatDec(latestAgg.farebox_recovery_pct, 2)}% dari biaya operasional subsidi BBM dan pemeliharaan (${formatIdrCompact(latestAgg.operating_cost_idr)}). Pada sisi APBD Pemkot Surabaya, rencana anggaran 2027 sebesar ${formatIdrCompact(budgetSummary.plan_2027_idr, 1)} (+${formatDec(budgetSummary.yoy_2027_pct, 1)}% dari 2026 sebesar ${formatIdrCompact(budgetSummary.year_2026_est_idr)}) baru memenuhi ${formatDec(fulfill2027, 2)}% kebutuhan ideal ${formatIdrCompact(budgetSummary.ideal_2027_idr, 0)} (gap ${formatIdrCompact(gap2027, 0)}/tahun).`,
-      interpretation: `Struktur biaya subsidi langsung didominasi BBM (${formatDec(fuelPct, 1)}% atau ${formatIdrCompact(latestAgg.fuel_cost_idr)}) dan pemeliharaan armada (${formatDec(maintPct, 1)}% atau ${formatIdrCompact(latestAgg.maintenance_cost_idr)}), dengan biaya subsidi per penumpang ${formatIdrFull(latestAgg.opex_per_pax_idr)}. Selisih anggaran APBD tahunan terhadap kebutuhan ideal mencerminkan ruang ekspansi armada, layanan feeder, dan subsidi penuh non-BBM.`,
+      category: 'Keuangan Operasional & Anggaran',
+      title: `Kinerja Tarif, Biaya Operasional & Gap Anggaran (${scenarioLabel})`,
+      observation: `Pada ${formatYearMonthLabel(latestAgg.year_month)}, Fare Revenue mencapai ${formatIdrCompact(latestAgg.fare_revenue_idr)} (${formatIdrFull(latestAgg.revenue_per_pax_idr)}/pax) dibandingkan Operating Cost BBM dan pemeliharaan sebesar ${formatIdrCompact(latestAgg.operating_cost_idr)}, menghasilkan Defisit Operasional ${formatIdrCompact(latestAgg.funding_gap_idr)} dengan Farebox Recovery ${formatDec(latestAgg.farebox_recovery_pct, 2)}%. Pada alokasi anggaran 2027 sebesar ${formatIdrCompact(budgetSummary.plan_2027_idr, 1)} (+${formatDec(budgetSummary.yoy_2027_pct, 1)}% dari 2026 sebesar ${formatIdrCompact(budgetSummary.year_2026_est_idr)}), pemenuhan mencapai ${formatDec(fulfill2027, 2)}% dari kebutuhan ideal ${formatIdrCompact(budgetSummary.ideal_2027_idr, 0)} (gap ${formatIdrCompact(gap2027, 0)}/tahun).`,
+      interpretation: `Struktur biaya operasional didominasi pemeliharaan armada (${formatDec(maintPct, 1)}% atau ${formatIdrCompact(latestAgg.maintenance_cost_idr)}) dan BBM (${formatDec(fuelPct, 1)}% atau ${formatIdrCompact(latestAgg.fuel_cost_idr)}), dengan biaya subsidi ${formatIdrFull(latestAgg.opex_per_pax_idr)} per penumpang. Kesenjangan anggaran tahunan terhadap target ideal menunjukkan perlunya optimalisasi efisiensi operasional dan dukungan pendanaan bertahap.`,
       follow_up:
-        'Gunakan halaman Scenario Analysis untuk menguji dampak perubahan tarif efektif, harga BBM, dan penambahan armada aktif terhadap kesenjangan anggaran APBD 2026-2027.',
-      limitation:
-        'Operating Cost pada model ini mencakup biaya operasional subsidi langsung (BBM dan pemeliharaan armada) serta tidak menghitung gaji kru, overhead manajemen, maupun penyusutan aset.',
+        'Gunakan halaman Scenario Analysis untuk menguji dampak perubahan tarif efektif, harga BBM, dan penambahan armada aktif terhadap defisit operasional serta kesenjangan anggaran 2026-2027.',
     });
 
     insights.push({
       id: 'insight-operational',
       category: 'Produktivitas 17 Koridor Aktif',
-      data_status: 'DERIVED',
       title: `Utilisasi ${formatInt(corridorsMeta.total_active || 180)} Armada Aktif pada ${formatInt(corridorsMeta.corridors_count || 17)} Koridor`,
       observation: `Tercatat ${formatInt(latestAgg.active_fleet)} unit aktif beroperasi pada periode ${formatYearMonthLabel(latestAgg.year_month)} (komposisi target 2026: ${formatInt(corridorsMeta.suroboyo_bus_active || 40)} Suroboyo Bus pada 4 koridor R1/R2/R4/R5 dari ${formatInt(corridorsMeta.suroboyo_bus_registered || 65)} unit terdaftar, serta ${formatInt(corridorsMeta.wirawiri_active || 140)} WiraWiri pada 13 koridor FD 02-FD 14), menghasilkan ${formatDec(latestAgg.pax_per_vehicle_day, 1)} pax/armada/hari dan ${formatDec(latestAgg.pax_per_trip, 1)} pax/rit.`,
       interpretation:
         latestAgg.pax_per_vehicle_day < 150
-          ? 'Produktivitas rata-rata antar koridor menunjukkan ketimpangan beban antara koridor trunk Suroboyo Bus dan koridor feeder WiraWiri pada jam luar sibuk.'
+          ? 'Produktivitas rata-rata antar koridor menunjukkan ketimpangan beban antara koridor utama Suroboyo Bus dan koridor pengumpan WiraWiri pada jam luar sibuk.'
           : 'Tingkat okupansi per armada berada pada zona produktif untuk layanan perkotaan terintegrasi.',
       follow_up:
         'Evaluasi realokasi unit antar koridor FD 02-FD 14 pada halaman Operational Performance berdasarkan metrik pax/unit/hari.',
-      limitation:
-        'Ritase harian dan jarak tempuh per koridor diturunkan dari parameter jadwal operasional standar dan panjang rute GeoJSON, bukan telemetri GPS real-time.',
     });
   }
 
@@ -326,13 +317,10 @@ export function generateDynamicInsights(spti, filters, monthlyAgg, ridershipSeri
     insights.push({
       id: 'insight-spatial-stops',
       category: 'Spasial & Titik Pemberhentian',
-      data_status: 'DERIVED',
-      title: `Cakupan 31 Kecamatan & ${formatInt(stopsMeta.total_physical_sites || 765)} Titik Pemberhentian`,
-      observation: `Dari ${districts.length} kecamatan Kota Surabaya, Kecamatan ${topDistrict.district} memiliki Surabaya Gap Index tertinggi (${topDistrict.surabaya_gap_index > 0 ? '+' : ''}${formatDec(topDistrict.surabaya_gap_index, 2)}, Demand ${formatDec(topDistrict.surabaya_demand_index, 1)} vs Supply ${formatDec(topDistrict.surabaya_supply_index, 1)}). Cakupan buffer 400m menjangkau ${formatDec(summary.pct_pop_400m, 2)}% populasi (${formatInt(summary.total_est_pop_400m)} jiwa) melalui ${formatInt(stopsMeta.total_physical_sites || 765)} titik fisik hasil deduplikasi ${formatInt(stopsMeta.raw_osm_points || 1038)} titik OSM.`,
-      interpretation: `Klasifikasi titik pemberhentian terdiri atas ${formatInt(stopsMeta.premium || 18)} Halte Premium, ${formatInt(stopsMeta.standard || 183)} Halte Standar Bershelter, dan ${formatInt(stopsMeta.simple || 564)} Bus Stop Sederhana, didukung ${formatInt(stopsMeta.railway_stations_context || 10)} stasiun KAI sebagai simpul integrasi antarmoda.`,
+      title: `Cakupan 31 Kecamatan & ${formatInt(stopsMeta.total_physical_sites ?? 765)} Titik Pemberhentian`,
+      observation: `Dari ${districts.length} kecamatan Kota Surabaya, Kecamatan ${topDistrict.district} memiliki Surabaya Gap Index tertinggi (${topDistrict.surabaya_gap_index > 0 ? '+' : ''}${formatDec(topDistrict.surabaya_gap_index, 2)}, Demand ${formatDec(topDistrict.surabaya_demand_index, 1)} vs Supply ${formatDec(topDistrict.surabaya_supply_index, 1)}). Cakupan buffer 400m menjangkau ${formatDec(summary.pct_pop_400m, 2)}% populasi (${formatInt(summary.total_est_pop_400m)} jiwa) melalui ${formatInt(stopsMeta.total_physical_sites ?? 765)} titik pemberhentian.`,
+      interpretation: `Klasifikasi titik pemberhentian terdiri atas ${formatInt(stopsMeta.terminal ?? 18)} Terminal, ${formatInt(stopsMeta.standard_shelter ?? 77)} Halte Standar Bershelter, dan ${formatInt(stopsMeta.simple_stop ?? 670)} Bus Stop Sederhana.`,
       follow_up: `Prioritaskan inspeksi jaringan di Kecamatan ${topDistrict.district} melalui halaman Geospatial Intelligence untuk mengevaluasi penambahan shelter atau ekstensi koridor feeder.`,
-      limitation:
-        'Buffer 400m dihitung secara Euclidean (bukan jarak jaringan jalan kaki) dan kelengkapan atribut halte bergantung pada pemetaan OpenStreetMap.',
     });
   }
 

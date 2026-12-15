@@ -39,7 +39,7 @@ spti_financial_monthly.csv,maintenance_cost_idr,float64,false,DERIVED,Kolom main
 spti_financial_monthly.csv,insurance_admin_clean_idr,float64,false,DERIVED,0 (tidak dimasukkan dalam ruang lingkup biaya BBM + pemeliharaan)
 spti_financial_monthly.csv,overhead_ticketing_idr,float64,false,DERIVED,0 (tidak dimasukkan dalam ruang lingkup biaya BBM + pemeliharaan)
 spti_financial_monthly.csv,infra_maint_idr,float64,false,DERIVED,0 (tidak dimasukkan dalam ruang lingkup biaya BBM + pemeliharaan)
-spti_financial_monthly.csv,operating_cost_idr,float64,false,DERIVED,fuel_cost_idr + maintenance_cost_idr (BBM bersubsidi & pemeliharaan bulanan saja)
+spti_financial_monthly.csv,operating_cost_idr,float64,false,DERIVED,fuel_cost_idr + maintenance_cost_idr (BBM & pemeliharaan berbasis km)
 spti_financial_monthly.csv,cash_opex_idr,float64,false,DERIVED,Alias dari operating_cost_idr = fuel_cost_idr + maintenance_cost_idr
 spti_financial_monthly.csv,depreciation_idr,float64,false,DERIVED,0 (penyusutan dinonaktifkan pada model biaya operasional)
 spti_financial_monthly.csv,total_economic_cost_idr,float64,false,DERIVED,Sama dengan operating_cost_idr (depreciation_idr = 0)
@@ -98,7 +98,7 @@ spti_infrastructure_assets.csv,district,str,false,DERIVED,Kolom district pada sp
 spti_infrastructure_assets.csv,lat,float64,false,DERIVED,Kolom lat pada spti_infrastructure_assets.csv
 spti_infrastructure_assets.csv,lon,float64,false,DERIVED,Kolom lon pada spti_infrastructure_assets.csv
 spti_infrastructure_assets.csv,unit_price_low_idr,float64,false,DERIVED,Kolom unit_price_low_idr pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,est_asset_value_idr,float64,false,DERIVED,Referensi kelas halte (Rp0 untuk Context Only / Tanpa Bangunan)
+spti_infrastructure_assets.csv,est_asset_value_idr,float64,false,DERIVED,"Referensi nilai penggantian per kelas (Terminal, Halte Standar Bershelter, Bus Stop Sederhana)"
 spti_infrastructure_assets.csv,unit_price_high_idr,float64,false,DERIVED,Kolom unit_price_high_idr pada spti_infrastructure_assets.csv
 spti_infrastructure_assets.csv,useful_life_years,int64,false,DERIVED,Kolom useful_life_years pada spti_infrastructure_assets.csv
 spti_infrastructure_assets.csv,residual_value_pct,float64,false,DERIVED,Kolom residual_value_pct pada spti_infrastructure_assets.csv
@@ -135,28 +135,23 @@ surabaya_boundaries.geojson,centroid_lon,float64,false,DERIVED,Kolom centroid_lo
 surabaya_boundaries.geojson,school_count,int64,false,DERIVED,Kolom school_count pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,healthcare_facility_count,int64,false,DERIVED,Kolom healthcare_facility_count pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,market_count,int64,false,DERIVED,Kolom market_count pada surabaya_boundaries.geojson
-surabaya_boundaries.geojson,raw_bus_stop_count,int64,false,DERIVED,Kolom raw_bus_stop_count pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,dedup_bus_stops_count,int64,false,DERIVED,Kolom dedup_bus_stops_count pada surabaya_boundaries.geojson
-surabaya_boundaries.geojson,railway_station_count,int64,false,DERIVED,Kolom railway_station_count pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,nearest_sby_stop_km,float64,false,DERIVED,Kolom nearest_sby_stop_km pada surabaya_boundaries.geojson
-surabaya_boundaries.geojson,nearest_station_km,float64,false,DERIVED,Kolom nearest_station_km pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,stops_per_km2,float64,false,DERIVED,Kolom stops_per_km2 pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,stops_per_10k_pop,float64,false,DERIVED,Kolom stops_per_10k_pop pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,poi_density_per_km2,float64,false,DERIVED,Kolom poi_density_per_km2 pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,bus_400m_area_pct,float64,false,DERIVED,Persentase luas kecamatan di dalam buffer 400m halte Surabaya (EPSG:32749)
 surabaya_boundaries.geojson,est_pop_400m,int64,false,DERIVED,Kolom est_pop_400m pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,est_infra_asset_value_idr,float64,false,DERIVED,Kolom est_infra_asset_value_idr pada surabaya_boundaries.geojson
-surabaya_boundaries.geojson,halte_premium_count,int64,false,DERIVED,Kolom halte_premium_count pada surabaya_boundaries.geojson
+surabaya_boundaries.geojson,terminal_count,int64,false,DERIVED,Kolom terminal_count pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,halte_standar_count,int64,false,DERIVED,Kolom halte_standar_count pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,bus_stop_sederhana_count,int64,false,DERIVED,Kolom bus_stop_sederhana_count pada surabaya_boundaries.geojson
-surabaya_boundaries.geojson,unidentified_stop_count,int64,false,DERIVED,Kolom unidentified_stop_count pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,sby_routes_serving_count,int64,false,DERIVED,Kolom sby_routes_serving_count pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,sby_routes_serving_codes,str,true,DERIVED,Kolom sby_routes_serving_codes pada surabaya_boundaries.geojson
-surabaya_boundaries.geojson,tj_routes_serving_codes,str,true,DERIVED,Kolom tj_routes_serving_codes pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,actual_ridership_kecamatan,object,true,DERIVED,Kolom actual_ridership_kecamatan pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,data_status,str,false,DERIVED,Kolom data_status pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,surabaya_demand_index,float64,false,DERIVED,"Min-max 0-100 across 31 Surabaya districts (pop, density, school, health, market)"
-surabaya_boundaries.geojson,surabaya_supply_index,float64,false,DERIVED,"Min-max 0-100 across 31 Surabaya districts (dedup stops, stops/km2, stops/10k, 400m%, proximity)"
+surabaya_boundaries.geojson,surabaya_supply_index,float64,false,DERIVED,"Min-max 0-100 across 31 Surabaya districts (bus stops, stops/km2, stops/10k, nearest bus stop, routes serving)"
 surabaya_boundaries.geojson,surabaya_gap_index,float64,false,DERIVED,surabaya_demand_index - surabaya_supply_index
 surabaya_boundaries.geojson,surabaya_priority_rank,int64,false,DERIVED,Kolom surabaya_priority_rank pada surabaya_boundaries.geojson
 surabaya_boundaries.geojson,surabaya_priority_tier,str,false,DERIVED,Kolom surabaya_priority_tier pada surabaya_boundaries.geojson

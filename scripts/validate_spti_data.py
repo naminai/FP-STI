@@ -5,14 +5,16 @@ Validates:
      3 metadata CSVs, and docs/data_sources/data_access_log.csv.
   2. Strict Kota Surabaya 31-kecamatan geographic & KPI isolation
      (pop = 3,003,860, area = 334.50 km2, zero Sidoarjo/Gresik leakage).
-  3. Infrastructure audit parity (765 deduplicated physical sites: 18/183/564 + 10 railway
-     stations + 37 Trans Jatim Context Only stops with est_asset_value_idr=0).
+  3. Infrastructure audit parity (765 deduplicated physical sites: 18 Terminal,
+     77 Halte Standar Bershelter, 670 Bus Stop Sederhana; zero KAI / Trans Jatim context).
   4. Exact owner registered fleet baseline (191 vehicles) & 2026 active corridor allocation
      (180 active units across 17 corridors: 40 Suroboyo Bus + 140 WiraWiri Suroboyo).
   5. Exact accounting & operational formula parity across all 438 rows of
      spti_operational_monthly.csv and spti_financial_monthly.csv
-     (Operating Cost = fuel_cost_idr + maintenance_cost_idr ONLY; Base Fare = Rp5,000/pax).
-  6. Budget allocation 2022-2027 & 2027 Ideal Rp660B checks.
+     (Operating Cost = fuel_cost_idr + maintenance_cost_idr ONLY; Base Fare = Rp5,000/pax;
+     operating_cost_idr > fare_revenue_idr on every Base service-month row).
+  6. Budget allocation 2022-2027 with strictly increasing per-year Ideal Budget
+     [380B, 445B, 510B, 565B, 615B, 660B].
   7. Forecasting & anomaly outputs trained strictly on ACTUAL ridership
      (SB 104m, WW 42m, holdout 2026-06..2026-11, forecast 2026-12..2027-05).
   8. Byte-for-byte SHA-256 parity between data/processed/ and dashboard/public/data/,
@@ -138,27 +140,34 @@ def main() -> int:
     if not bnd["actual_ridership_kecamatan"].isna().all():
         errors.append("actual_ridership_kecamatan must be strictly NULL")
 
-    # 4. Stops & Infrastructure audit
+    # 4. Stops & Infrastructure audit (765 Surabaya sites: 18 Terminal / 77 Halte Standar Bershelter / 670 Bus Stop Sederhana)
     stops_gdf = gpd.read_file(PROCESSED_DIR / "surabaya_stops_assets.geojson")
     if str(stops_gdf.crs) != "EPSG:4326":
         errors.append(f"surabaya_stops_assets.geojson CRS={stops_gdf.crs}, expected EPSG:4326")
     if not bool(stops_gdf.geometry.is_valid.all()):
         errors.append("Invalid geometry in surabaya_stops_assets.geojson")
-    ctx = stops_gdf[stops_gdf["asset_category"] == "Context Only"]
-    if len(ctx[ctx["stop_type"] == "railway_station"]) != 10:
-        errors.append(f"Expected 10 Context Only railway stations, got {len(ctx[ctx['stop_type'] == 'railway_station'])}")
-    if len(ctx[ctx["stop_type"] == "trans_jatim"]) != 37:
-        errors.append(f"Expected 37 Context Only Trans Jatim stops, got {len(ctx[ctx['stop_type'] == 'trans_jatim'])}")
-    if (ctx["est_asset_value_idr"] != 0).any():
-        errors.append("Context Only features must have est_asset_value_idr == 0")
-
-    infra_sites = stops_gdf[stops_gdf["asset_category"] == "Infrastructure Asset"]
-    if int(infra_sites["dedup_count"].sum()) != 1038:
-        errors.append(f"Expected sum(dedup_count)==1038 raw Surabaya stops, got {infra_sites['dedup_count'].sum()}")
+    if len(stops_gdf) != 765:
+        errors.append(f"surabaya_stops_assets.geojson expected 765 physical sites, got {len(stops_gdf)}")
+    if set(stops_gdf["asset_category"].unique()) != {"Infrastructure Asset"}:
+        errors.append(f"Unexpected asset_category in surabaya_stops_assets.geojson: {stops_gdf['asset_category'].unique()}")
+    if (stops_gdf["stop_type"].isin(["railway_station", "trans_jatim"])).any():
+        errors.append("Forbidden railway_station or trans_jatim stop_type found in surabaya_stops_assets.geojson")
+    cls_counts = stops_gdf["asset_class"].value_counts().to_dict()
+    expected_cls = {
+        "Terminal": 18,
+        "Halte Standar Bershelter": 77,
+        "Bus Stop Sederhana": 670,
+    }
+    if cls_counts != expected_cls:
+        errors.append(f"surabaya_stops_assets.geojson class counts mismatch: {cls_counts} != {expected_cls}")
+    if int(stops_gdf["dedup_count"].sum()) != 1038:
+        errors.append(f"Expected sum(dedup_count)==1038 raw Surabaya stops, got {stops_gdf['dedup_count'].sum()}")
 
     routes_gdf = gpd.read_file(PROCESSED_DIR / "surabaya_routes.geojson")
-    if str(routes_gdf.crs) != "EPSG:4326" or len(routes_gdf) < 18 or not bool(routes_gdf.geometry.is_valid.all()):
-        errors.append("surabaya_routes.geojson failed CRS/count/validity checks")
+    if str(routes_gdf.crs) != "EPSG:4326" or len(routes_gdf) != 18 or not bool(routes_gdf.geometry.is_valid.all()):
+        errors.append(f"surabaya_routes.geojson failed CRS/count(18)/validity checks (got {len(routes_gdf)})")
+    if not set(routes_gdf["service_type"].unique()).issubset({"Suroboyo Bus", "WiraWiri Suroboyo"}):
+        errors.append(f"Unexpected service_type in surabaya_routes.geojson: {routes_gdf['service_type'].unique()}")
 
     # 5. Exact Owner Fleet & Valuation Baseline
     reg_df = pd.read_csv(ESTIMATED_DIR / "spti_asset_register.csv")
@@ -215,6 +224,18 @@ def main() -> int:
         ):
             errors.append(f"Row {idx} funding_gap_idr mismatch")
             break
+
+    # Verify operating_cost_idr > fare_revenue_idr (farebox_recovery_pct < 100) on EVERY Base row
+    fin_base = fin_df[fin_df["scenario"] == "base"]
+    if len(fin_base) != 146:
+        errors.append(f"Expected 146 Base rows in spti_financial_monthly.csv, got {len(fin_base)}")
+    bad_fbr = fin_base[
+        (fin_base["operating_cost_idr"] <= fin_base["fare_revenue_idr"])
+        | (fin_base["farebox_recovery_pct"] >= 100.0)
+    ]
+    if not bad_fbr.empty:
+        sample = bad_fbr[["service_name", "year_month", "farebox_recovery_pct"]].head(5).to_dict("records")
+        errors.append(f"Base financial_monthly rows with farebox_recovery_pct >= 100: {sample}")
 
     # Verify 2026-11 Base exact fare revenue & 180 active fleet (40 SB + 140 WW)
     fin_base_2611 = fin_df[(fin_df["year_month"] == "2026-11") & (fin_df["scenario"] == "base")]
@@ -277,24 +298,45 @@ def main() -> int:
     if missing_json:
         errors.append(f"spti_dashboard_data.json missing keys: {missing_json}")
 
-    # Validate new JSON structures
+    # Validate per-year ideal budget strictly increasing [380B, 445B, 510B, 565B, 615B, 660B]
+    expected_ideals = [
+        380_000_000_000.0,
+        445_000_000_000.0,
+        510_000_000_000.0,
+        565_000_000_000.0,
+        615_000_000_000.0,
+        660_000_000_000.0,
+    ]
     ba = spti.get("budget_allocation", {})
+    ba_annual = sorted(ba.get("annual", []), key=lambda r: r.get("year", 0))
     ba_sum = ba.get("summary", {})
-    if len(ba.get("annual", [])) != 6 or ba_sum.get("plan_2027_idr") != 378_000_000_000.0 or ba_sum.get("ideal_2027_idr") != 660_000_000_000.0:
-        errors.append("budget_allocation JSON summary/annual validation failed")
+    actual_ideals = [float(r.get("ideal_budget_idr", 0)) for r in ba_annual]
+    if len(ba_annual) != 6 or actual_ideals != expected_ideals or ba_sum.get("plan_2027_idr") != 378_000_000_000.0 or ba_sum.get("ideal_2027_idr") != 660_000_000_000.0:
+        errors.append(f"budget_allocation JSON summary/annual validation failed (ideals={actual_ideals})")
+    for row in ba_annual:
+        gap_calc = round(float(row["ideal_budget_idr"]) - float(row["allocated_budget_idr"]), 2)
+        if not math.isclose(float(row["gap_to_ideal_idr"]), gap_calc, abs_tol=1.0):
+            errors.append(f"budget_allocation gap mismatch for year {row.get('year')}")
+    ba_csv = pd.read_csv(ASSUMP_DIR / "budget_allocation.csv").sort_values("year")
+    if [float(x) for x in ba_csv["ideal_budget_idr"].tolist()] != expected_ideals:
+        errors.append("budget_allocation.csv ideal_budget_idr does not match [380B, 445B, 510B, 565B, 615B, 660B]")
+
     afc = spti.get("active_fleet_corridors", {})
     if afc.get("total_active") != 180 or afc.get("suroboyo_bus_active") != 40 or afc.get("wirawiri_active") != 140 or afc.get("corridors_count") != 17:
         errors.append("active_fleet_corridors JSON totals mismatch")
     sps = spti.get("stop_points_summary", {})
     if sps != {
         "total_physical_sites": 765,
-        "raw_osm_points": 1038,
-        "premium": 18,
-        "standard": 183,
-        "simple": 564,
-        "railway_stations_context": 10,
+        "terminal": 18,
+        "standard_shelter": 77,
+        "simple_stop": 670,
     }:
         errors.append(f"stop_points_summary mismatch: {sps}")
+
+    # Also verify JSON financial_monthly Base rows have farebox_recovery_pct < 100
+    json_fin_base = [r for r in spti.get("financial_monthly", []) if r.get("scenario") == "base"]
+    if len(json_fin_base) != 146 or any(float(r.get("operating_cost_idr", 0)) <= float(r.get("fare_revenue_idr", 0)) or float(r.get("farebox_recovery_pct", 100)) >= 100.0 for r in json_fin_base):
+        errors.append("JSON financial_monthly Base rows failed operating_cost_idr > fare_revenue_idr check")
 
     # 9. Forbidden strings scan across SPTI artifacts
     pju_tok = "p" + "j" + "u"
@@ -310,6 +352,22 @@ def main() -> int:
             if rx.search(txt):
                 errors.append(f"Forbidden token '{rx.pattern}' found in {p.relative_to(BASE_DIR).as_posix()}")
 
+    no_legacy_ctx_files = [
+        PROCESSED_DIR / "spti_dashboard_data.json",
+        PROCESSED_DIR / "surabaya_stops_assets.geojson",
+        PROCESSED_DIR / "surabaya_routes.geojson",
+    ]
+    legacy_ctx_rx = [
+        re.compile(r"Halte Premium", re.IGNORECASE),
+        re.compile(r"railway_station", re.IGNORECASE),
+        re.compile(r"Trans Jatim", re.IGNORECASE),
+    ]
+    for p in no_legacy_ctx_files:
+        txt = p.read_text(encoding="utf-8", errors="ignore")
+        for rx in legacy_ctx_rx:
+            if rx.search(txt):
+                errors.append(f"Forbidden legacy context '{rx.pattern}' found in {p.relative_to(BASE_DIR).as_posix()}")
+
     if errors:
         print(f"SPTI VALIDATION FAILED ({len(errors)} error(s)):")
         for e in errors:
@@ -318,8 +376,9 @@ def main() -> int:
 
     print(
         "SPTI VALIDATION PASSED: 0 errors across 10 assumption CSVs, 5 estimated CSVs, "
-        "31 Surabaya kecamatan (3,003,860 pop), 765+47 stop assets, 180 active corridor units (40 SB + 140 WW), "
-        "Base Fare Rp5,000/pax, Fuel+Maint OpCost, Budget 2022-2027 vs Rp660B ideal, 438 op/fin rows, "
+        "31 Surabaya kecamatan (3,003,860 pop), 765 stop assets (18 Terminal / 77 Standar / 670 Sederhana), "
+        "18 Surabaya routes, 180 active corridor units (40 SB + 140 WW), Base Fare Rp5,000/pax, "
+        "OpCost > FareRev on all 146 Base rows, per-year Ideal Budget [380B..660B], "
         "6m holdout+forecast, and byte-for-byte public/data parity."
     )
     return 0

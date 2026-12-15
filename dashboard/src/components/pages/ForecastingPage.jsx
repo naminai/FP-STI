@@ -41,7 +41,7 @@ function ForecastTooltip({ active, payload, label }) {
     <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-sm text-xs max-w-[290px]">
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <span className="font-bold text-[#172B46]">{formatYearMonthLabel(label)}</span>
-        <DataStatusBadge status={row.phase === 'forecast' ? 'FORECAST' : 'ACTUAL'} compact />
+        {row.phase === 'forecast' && <DataStatusBadge status="FORECAST" compact />}
       </div>
       <div className="space-y-1 tabular-nums">
         {row.actual !== null && row.actual !== undefined && (
@@ -91,7 +91,11 @@ function AnomalyTooltip({ active, payload, label }) {
     <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-sm text-xs max-w-[280px]">
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <span className="font-bold text-[#172B46]">{formatYearMonthLabel(label)}</span>
-        <DataStatusBadge status={row.is_anomaly ? 'DERIVED' : 'ACTUAL'} compact />
+        {row.is_anomaly && (
+          <span className="px-1.5 py-0.5 rounded bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-[10px] font-bold uppercase">
+            Anomali
+          </span>
+        )}
       </div>
       <div className="space-y-1 tabular-nums">
         <div className="flex justify-between gap-4">
@@ -254,7 +258,6 @@ export default function ForecastingPage({
               <h2 className="text-base sm:text-lg font-bold text-[#172B46]">
                 Evaluasi Model Deret Waktu & Proyeksi 6 Bulan
               </h2>
-              <DataStatusBadge status="ACTUAL" compact />
               <DataStatusBadge status="FORECAST" compact />
             </div>
             <p className="text-xs text-[#475569]">
@@ -305,7 +308,7 @@ export default function ForecastingPage({
             label="Model Terbaik (Holdout 6M)"
             value={svcForecast.winner_model}
             subValue={winnerRow?.notes || 'Evaluasi berbasis RMSE terkecil'}
-            dataStatus="ACTUAL"
+            dataStatus={null}
             variant="compact"
             accentColor={serviceColor}
           />
@@ -317,7 +320,7 @@ export default function ForecastingPage({
                 ? `MAPE ${formatDec(winnerRow.mape_pct, 2)}% | RMSE ${formatInt(winnerRow.rmse)}`
                 : undefined
             }
-            dataStatus="DERIVED"
+            dataStatus={null}
             variant="compact"
             accentColor="#172B46"
           />
@@ -325,7 +328,7 @@ export default function ForecastingPage({
             label="Split Data Latih / Uji"
             value={`${svcForecast.train_months} / ${svcForecast.holdout_months} bln`}
             subValue={`Total ${svcForecast.total_actual_months} bulan AKTUAL (0% sintetis)`}
-            dataStatus="ACTUAL"
+            dataStatus={null}
             variant="compact"
             accentColor="#15978C"
           />
@@ -522,7 +525,6 @@ export default function ForecastingPage({
               Dievaluasi pada 6 bulan holdout kronologis ({forecasting.holdout_window}) dengan metrik kesalahan absolut dan persentase simetris.
             </p>
           </div>
-          <DataStatusBadge status="DERIVED" />
         </div>
 
         <div className="overflow-x-auto border border-[#E2E8F0] rounded-lg">
@@ -581,7 +583,6 @@ export default function ForecastingPage({
               <h3 className="text-sm sm:text-base font-bold text-[#172B46]">
                 Deteksi Anomali Deret Waktu ({activeService})
               </h3>
-              <DataStatusBadge status="DERIVED" compact />
             </div>
             <p className="text-xs text-[#475569] mt-0.5">{anomalies?.method}</p>
           </div>
@@ -731,7 +732,6 @@ export default function ForecastingPage({
             <h3 className="text-sm sm:text-base font-bold text-[#172B46]">
               Batasan Model Peramalan
             </h3>
-            <DataStatusBadge status="ACTUAL" compact />
           </div>
           <ul className="space-y-2 text-xs text-[#475569] leading-relaxed list-disc pl-4">
             {(svcForecast.limitations || []).map((lim, idx) => (
@@ -748,7 +748,6 @@ export default function ForecastingPage({
                 Konteks Klaster Spasial Surabaya (K={clusters?.k || 3})
               </h3>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
 
           <p className="text-xs text-[#475569]">

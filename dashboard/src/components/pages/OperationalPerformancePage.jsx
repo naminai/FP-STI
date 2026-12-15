@@ -23,7 +23,7 @@ import {
   Info,
   Wrench,
 } from '@phosphor-icons/react';
-import { DataStatusBadge, SptiKpiCard } from '../SptiKpiCard.jsx';
+import { SptiKpiCard } from '../SptiKpiCard.jsx';
 import {
   downloadCsvRows,
   formatDec,
@@ -294,7 +294,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
             <span className="font-semibold">Passengers per Trip</span> mengukur rata-rata naik per perjalanan dan bukan merupakan load factor kapasitas kursi.
           </div>
         </div>
-        <DataStatusBadge status="DERIVED" />
       </section>
 
       <section aria-label="KPI Operasional Utama" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -302,14 +301,14 @@ export default function OperationalPerformancePage({ spti, filters }) {
           label="Armada Aktif Saat Ini"
           value={`${formatInt(activeFleetDisplay)} unit`}
           subValue="40 Suroboyo Bus · 140 WiraWiri (17 Koridor)"
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#172B46"
         />
         <SptiKpiCard
           label="Koridor Aktif Operasional"
           value={`${formatInt(activeCorridorsObj?.corridors_count || 17)} koridor`}
           subValue="4 koridor SB · 13 koridor WiraWiri"
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#315B91"
         />
         <SptiKpiCard
@@ -320,14 +319,14 @@ export default function OperationalPerformancePage({ spti, filters }) {
               ? `${formatInt(latestPeriod.active_fleet)} aktif / ${formatInt(latestPeriod.total_fleet)} terdaftar`
               : undefined
           }
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#15978C"
         />
         <SptiKpiCard
-          label="Biaya BBM Disubsidi / Bulan"
+          label="Biaya BBM Operasional / Bulan"
           value={latestPeriod ? formatIdrCompact(latestPeriod.fuel_cost_idr) : 'N/A'}
           subValue={latestPeriod ? `${formatInt(latestPeriod.fuel_liters)} liter/bln` : undefined}
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#D09B4E"
         />
         <SptiKpiCard
@@ -338,7 +337,7 @@ export default function OperationalPerformancePage({ spti, filters }) {
               ? `Total OpCost (BBM+Maint): ${formatIdrCompact(latestPeriod.operating_cost_idr)}`
               : undefined
           }
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#C65353"
         />
       </section>
@@ -349,7 +348,7 @@ export default function OperationalPerformancePage({ spti, filters }) {
           label={latestPeriod ? `Monthly Trips (${latestPeriod.year_month})` : 'Monthly Trips'}
           value={latestPeriod ? formatInt(latestPeriod.total_trips) : 'N/A'}
           subValue="Ritase operasional bulanan"
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#172B46"
         />
         <SptiKpiCard
@@ -357,7 +356,7 @@ export default function OperationalPerformancePage({ spti, filters }) {
           label="Vehicle Kilometers (vkm)"
           value={latestPeriod ? `${formatInt(latestPeriod.vehicle_km)} km` : 'N/A'}
           subValue="Jarak tempuh operasional/bulan"
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#315B91"
         />
         <SptiKpiCard
@@ -365,7 +364,7 @@ export default function OperationalPerformancePage({ spti, filters }) {
           label="Passengers / Trip"
           value={latestPeriod ? formatDec(latestPeriod.pax_per_trip, 2) : 'N/A'}
           subValue="Boardings / total ritase (bukan load factor)"
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#15978C"
         />
         <SptiKpiCard
@@ -373,7 +372,7 @@ export default function OperationalPerformancePage({ spti, filters }) {
           label="Passengers / Unit / Day"
           value={latestPeriod ? formatDec(latestPeriod.pax_per_vehicle_day, 1) : 'N/A'}
           subValue="Produktivitas harian per unit aktif"
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#172B46"
         />
         <SptiKpiCard
@@ -381,7 +380,7 @@ export default function OperationalPerformancePage({ spti, filters }) {
           label="Biaya Operasi / vkm"
           value={latestPeriod ? formatIdrFull(latestPeriod.cost_per_vkm_idr) : 'N/A'}
           subValue="(BBM + Pemeliharaan) / vehicle-km"
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#C65353"
         />
       </section>
@@ -395,7 +394,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
               <h2 className="text-base font-bold text-[#172B46]">
                 Armada Aktif &amp; Produktivitas per Koridor (17 Koridor = 180 Unit)
               </h2>
-              <DataStatusBadge status="ACTUAL" compact />
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
               Suroboyo Bus 40 unit (R1 11, R2 11, R4 8, R5 10) dan WiraWiri 140 unit (FD 02 s.d. FD 14). FD 01 digabung ke R5 pada 2026; FD 14 terpetakan di jaringan rute (ridership N/A).
@@ -546,7 +544,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
                 Ramp-up bertahap armada menuju 40 SB aktif (65 terdaftar) dan 140 WiraWiri aktif pada 2026.
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="w-full h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -626,7 +623,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
                 Klik salah satu tipe kendaraan pada diagram atau panel drill-down di bawah untuk inspeksi teknis.
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="w-full h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -679,7 +675,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
                 Mengukur output layanan suplai per bulan berdasarkan armada aktif dan jarak tempuh rata-rata koridor.
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="w-full h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -732,7 +727,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
                 Menunjukkan produktivitas okupansi operasional per perjalanan dan per kendaraan aktif harian.
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="w-full h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -783,7 +777,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
                 Perbandingan efisiensi bahan bakar antar tipe kendaraan pada skenario {activeScenario.toUpperCase()}.
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="w-full h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -818,10 +811,9 @@ export default function OperationalPerformancePage({ spti, filters }) {
                 Tren Biaya BBM &amp; Pemeliharaan per Vehicle-km (Rp / vkm)
               </h3>
               <p className="text-xs text-[#475569] mt-0.5">
-                Biaya BBM + Pemeliharaan disubsidi dibagi total vehicle-km bulanan ({activeScenario.toUpperCase()}).
+                Biaya BBM + Pemeliharaan operasional dibagi total vehicle-km bulanan ({activeScenario.toUpperCase()}).
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="w-full h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -860,10 +852,9 @@ export default function OperationalPerformancePage({ spti, filters }) {
               <h3 className="text-base font-bold text-[#172B46]">
                 Matriks Perbandingan Layanan ({latestPeriod ? latestPeriod.year_month : 'N/A'}, Skenario {activeScenario.toUpperCase()})
               </h3>
-              <DataStatusBadge status="DERIVED" compact />
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
-              Perbandingan indikator operasional &amp; biaya subsidi BBM + Pemeliharaan antara Suroboyo Bus dan WiraWiri Suroboyo.
+              Perbandingan indikator operasional &amp; biaya operasional (BBM + Pemeliharaan) antara Suroboyo Bus dan WiraWiri Suroboyo.
             </p>
           </div>
         </div>
@@ -941,7 +932,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
               <h3 className="text-base font-bold text-[#172B46]">
                 Drill-Down Tipe Kendaraan, Formula Perhitungan &amp; Parameter Operasional
               </h3>
-              <DataStatusBadge status="DERIVED" compact />
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
               Pilih tipe armada untuk memeriksa spesifikasi teknis, efisiensi BBM, dan rumus penurunan operasional.
@@ -982,7 +972,6 @@ export default function OperationalPerformancePage({ spti, filters }) {
                     {drillVehicleItem.vehicle_type} ({drillVehicleItem.service_name})
                   </h4>
                 </div>
-                <DataStatusBadge status="DERIVED" compact />
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">

@@ -163,3 +163,14 @@ Verified post-revision on `feature/surabaya-performance-intelligence` after remo
 - **Playwright E2E (`msedge` headless vs `vite preview`)**: `10/10` pages rendered with `0` console errors, `0` page errors, `0` broken `NaN`/`undefined` values (only intentional text phrase `nol NaN/Infinity` on `Data & Methodology`), `0px` horizontal overflow across `1920x1080`, `1366x768`, `768x1024`, and `390x844`.
 - **Negative UI Assertions**: Verified `"Actual Only"`, `"Monthly Depreciation"`, `"Est. Asset Replacement"`, and `"ESTIMATED"` are absent from `Executive Overview`, `Financial Performance`, and `Asset Management` UI views.
 - **Refreshed Screenshots**: Updated `desktop_1920x1080.png`, `financial_1920x1080.png`, `asset_1920x1080.png`, `scenario_1920x1080.png`, `geospatial_1920x1080.png`, `laptop_1366x768.png`, `tablet_768x1024.png`, and `mobile_390x844.png` under `docs/dashboard/comparison/after/`.
+
+
+---
+
+## Revision Round 2 Verification Update (2026-12-15 13:50 WIB)
+
+Verified post-R2 on `feature/surabaya-performance-intelligence`:
+
+- **Validation (`scripts/validate_spti_data.py`)**: Exit `0` (`765` stop assets = `18` Terminal + `77` Halte Standar Bershelter + `670` Bus Stop Sederhana; `18` Surabaya routes; `180` active corridor units; Base Fare `Rp5.000/pax`; `Operating Cost > Fare Revenue` on all `146` Base rows with `2026-11` OpCost `Rp9,92 M` vs Revenue `Rp4,16 M`, FBR `41,95%`; per-year Ideal Budget `[380M, 445M, 510M, 565M, 615M, 660M]`; `0` occurrences of `"Halte Premium"`, `"Trans Jatim"`, `"railway_station"`).
+- **Production Build (`vite build`)**: Exit `0` (`5186` modules, `6.02s`, 9 active pages cleanly split).
+- **Playwright Headless Edge (`9/9` active pages + `1920/1366/768/390` viewports)**: **PASS** (`0` console errors, `0` page errors, `0px` horizontal overflow). Confirmed `"Financial Performance"`, `"ACTUAL"`, `"DERIVED"`, `"ESTIMATED"`, `"Halte Premium"`, `"Trans Jatim"`, `"Stasiun"`, `"KAI"`, `"Data Limitation"`, `"OSM"`, `"Basis Sumber"`, `"Periode"`, `"Status Operasional"`, and `"Spesifikasi Teknis"` are absent from their scoped views.

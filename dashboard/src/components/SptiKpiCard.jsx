@@ -4,7 +4,7 @@ import { getDataStatusMeta } from '../utils/sptiFormatters.js';
 
 export function DataStatusBadge({ status, compact = false }) {
   const key = String(status || '').toUpperCase();
-  if (!key || key === 'ESTIMATED') {
+  if (key !== 'FORECAST' && key !== 'SYNTHETIC') {
     return null;
   }
   const meta = getDataStatusMeta(key);

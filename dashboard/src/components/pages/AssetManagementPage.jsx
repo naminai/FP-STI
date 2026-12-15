@@ -23,10 +23,9 @@ import {
   Package,
   Table,
 } from '@phosphor-icons/react';
-import { DataStatusBadge, SptiKpiCard } from '../SptiKpiCard.jsx';
+import { SptiKpiCard } from '../SptiKpiCard.jsx';
 import {
   downloadCsvRows,
-  formatDec,
   formatInt,
   formatPct,
 } from '../../utils/sptiFormatters.js';
@@ -39,9 +38,9 @@ const VEHICLE_COLORS = {
 };
 
 const STOP_COLORS = {
-  'Halte Premium / Terminal': '#172B46',
+  Terminal: '#172B46',
   'Halte Standar Bershelter': '#315B91',
-  'Bus Stop Sederhana (Rambu)': '#15978C',
+  'Bus Stop Sederhana': '#15978C',
 };
 
 export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
@@ -73,12 +72,9 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
     const corridorsCount = activeCorridorsObj?.corridors_count ?? 17;
 
     const totalPhysicalStops = stopSummary?.total_physical_sites ?? infraSummary?.deduplicated_physical_sites ?? 765;
-    const rawOsmPoints = stopSummary?.raw_osm_points ?? infraSummary?.raw_surabaya_bus_points ?? 1038;
-    const premiumStops = stopSummary?.premium ?? 18;
-    const standardStops = stopSummary?.standard ?? 183;
-    const simpleStops = stopSummary?.simple ?? 564;
-    const kaiStations = stopSummary?.railway_stations_context ?? infraSummary?.context_railway_stations ?? 10;
-    const transJatimStops = infraSummary?.context_trans_jatim_stops ?? 37;
+    const terminalStops = stopSummary?.terminal ?? 18;
+    const standardStops = stopSummary?.standard_shelter ?? 77;
+    const simpleStops = stopSummary?.simple_stop ?? 670;
 
     return {
       totalActive,
@@ -88,12 +84,9 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
       sbReserve,
       corridorsCount,
       totalPhysicalStops,
-      rawOsmPoints,
-      premiumStops,
+      terminalStops,
       standardStops,
       simpleStops,
-      kaiStations,
-      transJatimStops,
     };
   }, [activeCorridorsObj, stopSummary, infraSummary]);
 
@@ -122,28 +115,24 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
         .map((c) => ({
           asset_class: c.asset_class,
           site_count: Number(c.site_count || 0),
-          raw_points_merged: Number(c.raw_points_merged || 0),
           color: STOP_COLORS[c.asset_class] || '#15978C',
         }))
         .sort((a, b) => b.site_count - a.site_count);
     }
     return [
       {
-        asset_class: 'Bus Stop Sederhana (Rambu)',
+        asset_class: 'Bus Stop Sederhana',
         site_count: fleetSummary.simpleStops,
-        raw_points_merged: 766,
         color: '#15978C',
       },
       {
         asset_class: 'Halte Standar Bershelter',
         site_count: fleetSummary.standardStops,
-        raw_points_merged: 241,
         color: '#315B91',
       },
       {
-        asset_class: 'Halte Premium / Terminal',
-        site_count: fleetSummary.premiumStops,
-        raw_points_merged: 31,
+        asset_class: 'Terminal',
+        site_count: fleetSummary.terminalStops,
         color: '#172B46',
       },
     ];
@@ -154,41 +143,35 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
 
     for (const it of fleetItems) {
       const activeQty = Number(it.active_quantity_2026 ?? it.quantity ?? 0);
+      const regQty = Number(it.quantity || activeQty);
+      const coverageNotes =
+        it.service_name === 'Suroboyo Bus'
+          ? `${formatInt(activeQty)} unit aktif (${formatInt(regQty)} terdaftar) di koridor R1, R2, R4, R5`
+          : `${formatInt(activeQty)} unit aktif pada koridor WiraWiri FD 02 s.d. FD 14`;
       rows.push({
         category_id: it.category_id,
-        asset_group: 'Armada Aktif',
         service_name: it.service_name,
-        asset_class: it.asset_class,
-        asset_name: it.vehicle_type,
+        asset_group: 'Armada Aktif',
+        asset_name: `${it.vehicle_type} (${it.asset_class})`,
         active_units: activeQty,
-        registered_units: Number(it.quantity || activeQty),
-        spec_detail: `${it.seat_capacity_est} kursi / ${it.crush_capacity_est} crush | ${it.fuel_type} (${formatDec(it.fuel_efficiency_km_per_liter_base, 1)} km/L)`,
-        acquisition_period: it.acquisition_period,
-        operational_status: it.operational_status,
-        source_basis: it.source_basis,
-        data_status: 'DERIVED',
+        coverage_notes: coverageNotes,
       });
     }
 
     const rawAssets = Array.isArray(spti?.asset_register?.items) ? spti.asset_register.items : [];
     for (const a of rawAssets) {
       if (a.asset_group === 'Rolling Stock') continue;
+      if (Number(a.quantity || 0) === 0 && a.category_id === 'INF_UNIDENTIFIED') continue;
       rows.push({
         category_id: a.category_id,
-        asset_group: a.asset_group === 'Infrastructure' ? 'Titik Pemberhentian' : 'Perangkat Pendukung',
         service_name: a.service_name,
-        asset_class: a.asset_class,
+        asset_group: a.asset_group === 'Infrastructure' ? 'Titik Pemberhentian' : 'Perangkat Pendukung',
         asset_name: a.asset_name,
         active_units: Number(a.quantity || 0),
-        registered_units: Number(a.quantity || 0),
-        spec_detail:
+        coverage_notes:
           a.asset_group === 'Infrastructure'
-            ? 'Lokasi fisik terdeduplikasi radius 35m (EPSG:32749)'
-            : 'Perangkat GPS, CCTV, & E-Ticketing terpasang di armada',
-        acquisition_period: a.acquisition_period,
-        operational_status: a.operational_status,
-        source_basis: a.source_basis,
-        data_status: 'DERIVED',
+            ? 'Lokasi fisik tervalidasi pada 31 kecamatan Kota Surabaya'
+            : 'Perangkat GPS, CCTV, dan e-ticketing terpasang di armada',
       });
     }
 
@@ -216,8 +199,9 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
         return (
           item.category_id.toLowerCase().includes(q) ||
           item.asset_name.toLowerCase().includes(q) ||
-          item.asset_class.toLowerCase().includes(q) ||
-          item.service_name.toLowerCase().includes(q)
+          item.asset_group.toLowerCase().includes(q) ||
+          item.service_name.toLowerCase().includes(q) ||
+          item.coverage_notes.toLowerCase().includes(q)
         );
       }
       return true;
@@ -252,10 +236,9 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
           <Info size={18} weight="bold" className="text-[#315B91] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <span className="font-semibold">Inventaris Fisik Armada &amp; Titik Pemberhentian Kota Surabaya:</span>{' '}
-            Modul ini memetakan inventaris fisik armada dan titik pemberhentian secara langsung: <span className="font-semibold">180 unit armada aktif pada 17 koridor</span> (40 Suroboyo Bus dari 65 terdaftar + 140 WiraWiri) dan <span className="font-semibold">765 lokasi titik pemberhentian fisik</span> (hasil deduplikasi 35m dari 1.038 titik OSM), dengan konteks 10 stasiun KAI dan 37 halte Trans Jatim.
+            Modul ini memetakan inventaris fisik armada dan titik pemberhentian Kota Surabaya secara terpadu: <span className="font-semibold">180 unit armada aktif pada 17 koridor</span> (40 Suroboyo Bus dari 65 terdaftar + 140 WiraWiri) serta <span className="font-semibold">765 lokasi titik pemberhentian</span> (18 Terminal, 77 Halte Standar Bershelter, dan 670 Bus Stop Sederhana).
           </div>
         </div>
-        <DataStatusBadge status="DERIVED" />
       </section>
 
       <section aria-label="KPI Inventaris Fisik Utama" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -263,64 +246,56 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
           label="Inventaris Armada Aktif"
           value={`${formatInt(fleetSummary.totalActive)} unit`}
           subValue={`${fleetSummary.sbActive} Suroboyo Bus · ${fleetSummary.wwActive} WiraWiri (${fleetSummary.corridorsCount} Koridor)`}
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#172B46"
         />
         <SptiKpiCard
           label="Armada Suroboyo Bus"
           value={`${formatInt(fleetSummary.sbActive)} aktif`}
           subValue={`${formatInt(fleetSummary.sbRegistered)} terdaftar (${formatInt(fleetSummary.sbReserve)} cadangan/perawatan)`}
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#315B91"
         />
         <SptiKpiCard
           label="Armada WiraWiri Suroboyo"
           value={`${formatInt(fleetSummary.wwActive)} aktif`}
           subValue="99 Gran Max · 20 HiAce · 21 Microbus (13 Koridor)"
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#15978C"
         />
         <SptiKpiCard
-          label="Titik Pemberhentian Fisik"
+          label="Titik Pemberhentian Surabaya"
           value={`${formatInt(fleetSummary.totalPhysicalStops)} lokasi`}
-          subValue={`Dari ${formatInt(fleetSummary.rawOsmPoints)} titik OSM (dedup 35m)`}
-          dataStatus="DERIVED"
+          subValue={`${formatInt(fleetSummary.terminalStops)} Terminal · ${formatInt(fleetSummary.standardStops)} Halte Standar · ${formatInt(fleetSummary.simpleStops)} Bus Stop`}
+          dataStatus={null}
           accentColor="#D09B4E"
         />
       </section>
 
-      <section aria-label="KPI Klasifikasi Titik Pemberhentian" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section aria-label="KPI Klasifikasi Titik Pemberhentian" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <SptiKpiCard
           variant="compact"
-          label="Halte Premium / Terminal"
-          value={`${formatInt(fleetSummary.premiumStops)} lokasi`}
-          subValue="Terminal & halte besar utama"
-          dataStatus="DERIVED"
+          label="Terminal"
+          value={`${formatInt(fleetSummary.terminalStops)} lokasi`}
+          subValue="Simpul terminal dan halte hub utama Surabaya"
+          dataStatus={null}
           accentColor="#172B46"
         />
         <SptiKpiCard
           variant="compact"
           label="Halte Standar Bershelter"
           value={`${formatInt(fleetSummary.standardStops)} lokasi`}
-          subValue="Halte beratap dengan tempat duduk"
-          dataStatus="DERIVED"
+          subValue="Halte beratap dengan fasilitas tunggu penumpang"
+          dataStatus={null}
           accentColor="#315B91"
         />
         <SptiKpiCard
           variant="compact"
-          label="Bus Stop Sederhana (Rambu)"
+          label="Bus Stop Sederhana"
           value={`${formatInt(fleetSummary.simpleStops)} lokasi`}
-          subValue="Rambu pemberhentian pinggir jalan"
-          dataStatus="DERIVED"
+          subValue="Rambu dan titik pemberhentian tepi jalan"
+          dataStatus={null}
           accentColor="#15978C"
-        />
-        <SptiKpiCard
-          variant="compact"
-          label="Konteks Stasiun KAI & Trans Jatim"
-          value={`${formatInt(fleetSummary.kaiStations)} Stasiun KAI`}
-          subValue={`Plus ${formatInt(fleetSummary.transJatimStops)} halte Trans Jatim (konteks)`}
-          dataStatus="ACTUAL"
-          accentColor="#475569"
         />
       </section>
 
@@ -335,7 +310,6 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                 4 koridor Suroboyo Bus (40 unit) dan 13 koridor WiraWiri Suroboyo (140 unit).
               </p>
             </div>
-            <DataStatusBadge status="ACTUAL" compact />
           </div>
           <div className="w-full h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -372,7 +346,6 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                 Large Bus (40), Gran Max (99), HiAce (20), dan Microbus (21).
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="w-full h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -411,14 +384,13 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
             <div className="flex items-center gap-2">
               <Bus size={18} weight="bold" className="text-[#15978C]" aria-hidden="true" />
               <h3 className="text-sm sm:text-base font-bold text-[#172B46]">
-                Audit Inventaris Titik Pemberhentian Surabaya (765 Lokasi Fisik dari 1.038 Titik OSM)
+                Klasifikasi Titik Pemberhentian Surabaya (765 Lokasi)
               </h3>
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
-              Perbandingan titik OSM mentah (1.038 titik) terhadap lokasi fisik terdeduplikasi radius 35m EPSG:32749 (765 lokasi) dalam 31 kecamatan Kota Surabaya.
+              Sebaran 765 titik pemberhentian dalam 31 kecamatan Kota Surabaya: 18 Terminal, 77 Halte Standar Bershelter, dan 670 Bus Stop Sederhana.
             </p>
           </div>
-          <DataStatusBadge status="DERIVED" compact />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -428,44 +400,38 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                 <XAxis dataKey="asset_class" tick={{ fontSize: 11, fill: '#172B46' }} interval={0} />
                 <YAxis tick={{ fontSize: 11, fill: '#475569' }} width={48} />
-                <Tooltip formatter={(val, name) => [`${formatInt(val)} titik`, name]} />
-                <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar
-                  isAnimationActive={false}
-                  dataKey="raw_points_merged"
-                  name="Titik OSM Mentah (1.038)"
-                  fill="#CBD5E1"
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={48}
-                />
+                <Tooltip formatter={(val) => [`${formatInt(val)} lokasi`, 'Jumlah Titik']} />
                 <Bar
                   isAnimationActive={false}
                   dataKey="site_count"
-                  name="Lokasi Fisik Terdeduplikasi (765)"
-                  fill="#15978C"
+                  name="Jumlah Lokasi (765 Total)"
                   radius={[4, 4, 0, 0]}
-                  maxBarSize={48}
-                />
+                  maxBarSize={64}
+                >
+                  {stopAuditChartData.map((entry) => (
+                    <Cell key={entry.asset_class} fill={entry.color} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
 
           <div className="lg:col-span-4 space-y-2.5 text-xs">
             <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-              <div className="text-[#475569]">Rincian 765 Lokasi Fisik</div>
+              <div className="text-[#475569]">Rincian 765 Lokasi Surabaya</div>
               <div className="font-bold text-[#172B46] font-mono-num mt-1">
-                {formatInt(fleetSummary.premiumStops)} Premium · {formatInt(fleetSummary.standardStops)} Standar · {formatInt(fleetSummary.simpleStops)} Sederhana
+                {formatInt(fleetSummary.terminalStops)} Terminal · {formatInt(fleetSummary.standardStops)} Halte Standar · {formatInt(fleetSummary.simpleStops)} Bus Stop
               </div>
             </div>
             <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-              <div className="text-[#475569]">Simpul Konteks Eksternal</div>
-              <div className="font-bold text-[#172B46] font-mono-num mt-1">
-                {formatInt(fleetSummary.kaiStations)} Stasiun KAI + {formatInt(fleetSummary.transJatimStops)} Halte Trans Jatim
+              <div className="text-[#475569]">Cakupan Wilayah</div>
+              <div className="font-bold text-[#172B46] mt-1">
+                31 Kecamatan Kota Surabaya (Suroboyo Bus &amp; WiraWiri)
               </div>
             </div>
             <div className="p-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-between gap-2">
               <div>
-                <div className="text-[#315B91] font-semibold">Peta Audit Titik Pemberhentian</div>
+                <div className="text-[#315B91] font-semibold">Peta Titik Pemberhentian</div>
                 <div className="text-[11px] text-[#475569]">Inspeksi sebaran per 31 kecamatan</div>
               </div>
               {onNavigatePage && (
@@ -491,7 +457,6 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
               <h3 className="text-base font-bold text-[#172B46]">
                 Register Inventaris Fisik Armada, Perangkat &amp; Titik Pemberhentian
               </h3>
-              <DataStatusBadge status="DERIVED" compact />
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
               Daftar kategori inventaris fisik armada, perangkat pendukung, dan titik pemberhentian operasional.
@@ -532,16 +497,11 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                   filteredTableRows,
                   [
                     'category_id',
-                    'asset_group',
                     'service_name',
-                    'asset_class',
+                    'asset_group',
                     'asset_name',
                     'active_units',
-                    'registered_units',
-                    'spec_detail',
-                    'acquisition_period',
-                    'operational_status',
-                    'source_basis',
+                    'coverage_notes',
                   ],
                   'spti_physical_fleet_stop_inventory.csv'
                 )
@@ -560,13 +520,10 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
               <tr>
                 {[
                   { key: 'category_id', label: 'ID Kategori', align: 'left' },
-                  { key: 'asset_group', label: 'Kelompok', align: 'left' },
                   { key: 'service_name', label: 'Layanan', align: 'left' },
-                  { key: 'asset_name', label: 'Tipe / Item Fisik', align: 'left' },
-                  { key: 'active_units', label: 'Unit Aktif / Lokasi', align: 'right' },
-                  { key: 'registered_units', label: 'Terdaftar', align: 'right' },
-                  { key: 'acquisition_period', label: 'Periode', align: 'left' },
-                  { key: 'operational_status', label: 'Status Operasional', align: 'left' },
+                  { key: 'asset_group', label: 'Kategori', align: 'left' },
+                  { key: 'asset_name', label: 'Tipe / Kelas', align: 'left' },
+                  { key: 'active_units', label: 'Jumlah Unit', align: 'right' },
                 ].map((col) => {
                   const isSorted = sortKey === col.key;
                   return (
@@ -592,8 +549,7 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                     </th>
                   );
                 })}
-                <th className="px-2.5 py-2 font-semibold text-[#475569] whitespace-nowrap">Spesifikasi Teknis</th>
-                <th className="px-2.5 py-2 font-semibold text-[#475569] whitespace-nowrap">Basis Sumber</th>
+                <th className="px-2.5 py-2 font-semibold text-[#475569] whitespace-nowrap">Cakupan / Catatan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] bg-white">
@@ -603,10 +559,10 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                     {row.category_id}
                   </td>
                   <td className="px-2.5 py-2.5 whitespace-nowrap text-[#475569]">
-                    {row.asset_group}
+                    {row.service_name}
                   </td>
                   <td className="px-2.5 py-2.5 whitespace-nowrap text-[#475569]">
-                    {row.service_name}
+                    {row.asset_group}
                   </td>
                   <td className="px-2.5 py-2.5 font-semibold text-[#172B46] whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
@@ -617,26 +573,14 @@ export default function AssetManagementPage({ spti, filters, onNavigatePage }) {
                   <td className="px-2.5 py-2.5 text-right font-mono-num font-bold text-[#315B91]">
                     {formatInt(row.active_units)}
                   </td>
-                  <td className="px-2.5 py-2.5 text-right font-mono-num text-[#475569]">
-                    {formatInt(row.registered_units)}
-                  </td>
-                  <td className="px-2.5 py-2.5 whitespace-nowrap text-[#475569]">
-                    {row.acquisition_period}
-                  </td>
-                  <td className="px-2.5 py-2.5 whitespace-nowrap text-[#15978C] font-medium">
-                    {row.operational_status}
-                  </td>
-                  <td className="px-2.5 py-2.5 text-[#475569] min-w-[220px]">
-                    {row.spec_detail}
-                  </td>
-                  <td className="px-2.5 py-2.5 text-[#475569] min-w-[200px]">
-                    {row.source_basis}
+                  <td className="px-2.5 py-2.5 text-[#475569] min-w-[240px]">
+                    {row.coverage_notes}
                   </td>
                 </tr>
               ))}
               {filteredTableRows.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="px-4 py-6 text-center text-xs text-[#475569]">
+                  <td colSpan={6} className="px-4 py-6 text-center text-xs text-[#475569]">
                     Tidak ada item inventaris fisik yang sesuai dengan filter.
                   </td>
                 </tr>

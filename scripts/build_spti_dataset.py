@@ -2,10 +2,9 @@
 
 Scope:
   - Geographic & KPI scope: Kota Surabaya ONLY (31 kecamatan, 3,003,860 pop, 334.50 km2).
-  - Services scope: Suroboyo Bus & WiraWiri Suroboyo for operational, financial,
-    ridership, asset valuation, and forecasting models.
-  - Trans Jatim (JTM1, K2) and 10 Surabaya railway stations are preserved strictly
-    as geospatial context (asset_category="Context Only", est_asset_value_idr=0).
+  - Services scope: Suroboyo Bus & WiraWiri Suroboyo (18 mapped corridors, 17 active
+    operational corridors with 180 active units) and 765 Surabaya physical stop sites
+    (18 Terminal, 77 Halte Standar Bershelter, 670 Bus Stop Sederhana).
 
 Outputs:
   - data/processed/surabaya_boundaries.geojson
@@ -123,11 +122,18 @@ def sanitize_text(text: str) -> str:
 
 
 def load_assumptions() -> dict[str, pd.DataFrame]:
+    useful_life = pd.read_csv(ASSUMP_DIR / "asset_useful_life.csv")
+    useful_life["asset_name"] = useful_life["asset_name"].replace(
+        {
+            "Halte Premium / Terminal": "Terminal",
+            "Bus Stop Sederhana (Rambu)": "Bus Stop Sederhana",
+        }
+    )
     return {
         "fleet_baseline": pd.read_csv(ASSUMP_DIR / "fleet_baseline.csv"),
         "fleet_history": pd.read_csv(ASSUMP_DIR / "fleet_history.csv"),
         "asset_prices": pd.read_csv(ASSUMP_DIR / "asset_prices.csv"),
-        "asset_useful_life": pd.read_csv(ASSUMP_DIR / "asset_useful_life.csv"),
+        "asset_useful_life": useful_life,
         "fare": pd.read_csv(ASSUMP_DIR / "fare_assumptions.csv"),
         "operating": pd.read_csv(ASSUMP_DIR / "operating_assumptions.csv"),
         "fuel": pd.read_csv(ASSUMP_DIR / "fuel_assumptions.csv"),
@@ -137,10 +143,12 @@ def load_assumptions() -> dict[str, pd.DataFrame]:
     }
 
 
-def _classify_cluster(grp: pd.DataFrame, price_lookup: dict[str, dict[str, float]], life_lookup: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _extract_cluster_features(grp: pd.DataFrame, cluster_idx: int) -> dict[str, Any]:
     term_rx = re.compile(r"\b(terminal|tij|intermoda)\b", re.IGNORECASE)
+    halte_rx = re.compile(r"\b(halte|shelter)\b", re.IGNORECASE)
+    opnet_rx = re.compile(r"(suroboyo|wirawiri|wira wiri|dishub|dinas perhubungan)", re.IGNORECASE)
     shelter_rx = re.compile(
-        r"\b(halte|shelter|suroboyo|wirawiri|wira wiri|dishub|dinas perhubungan|trans)\b",
+        r"\b(halte|shelter|suroboyo|wirawiri|wira wiri|dishub|dinas perhubungan)\b",
         re.IGNORECASE,
     )
     names = [
@@ -150,29 +158,39 @@ def _classify_cluster(grp: pd.DataFrame, price_lookup: dict[str, dict[str, float
     ]
     amenities = set(grp["amenity"].dropna().astype(str))
     pt_tags = set(grp["public_transport"].dropna().astype(str))
-    ops = " ".join(grp["operator"].dropna().astype(str))
-    nets = " ".join(grp["network"].dropna().astype(str))
+    ops_clean = sorted(
+        {
+            str(x).strip()
+            for raw in grp["operator"].dropna()
+            for x in str(raw).split(";")
+            if x.strip() and "trans jatim" not in x.lower()
+        }
+    )
+    nets_clean = sorted(
+        {
+            str(x).strip()
+            for raw in grp["network"].dropna()
+            for x in str(raw).split(";")
+            if x.strip() and "trans jatim" not in x.lower()
+        }
+    )
+    ops = " ".join(ops_clean)
+    nets = " ".join(nets_clean)
     joined_names = " ".join(names)
 
-    if "bus_station" in amenities or term_rx.search(joined_names):
-        cat_id = "INF_PREMIUM"
-        asset_class = "Halte Premium / Terminal"
-        status = "DERIVED"
-    elif "platform" in pt_tags or shelter_rx.search(f"{joined_names} {ops} {nets}"):
-        cat_id = "INF_STANDAR"
-        asset_class = "Halte Standar Bershelter"
-        status = "DERIVED"
-    elif names:
-        cat_id = "INF_SEDERHANA"
-        asset_class = "Bus Stop Sederhana (Rambu)"
-        status = "DERIVED"
-    else:
-        cat_id = "INF_UNIDENTIFIED"
-        asset_class = "Titik Pemberhentian Tanpa Bangunan Teridentifikasi"
-        status = "DERIVED"
+    is_terminal = ("bus_station" in amenities) or bool(term_rx.search(joined_names))
+    has_halte = bool(halte_rx.search(joined_names))
+    has_opnet = bool(opnet_rx.search(f"{joined_names} {ops} {nets}"))
+    has_platform = "platform" in pt_tags
+    shelter_score = (
+        (100 if has_halte else 0)
+        + (50 if has_opnet else 0)
+        + (20 if has_platform else 0)
+        + min(int(len(grp)), 10) * 2
+        + (1 if names else 0)
+    )
 
     if names:
-        # Prefer terminal/halte names, then longest descriptive name
         preferred = sorted(
             set(names),
             key=lambda s: (
@@ -185,16 +203,6 @@ def _classify_cluster(grp: pd.DataFrame, price_lookup: dict[str, dict[str, float
     else:
         best_name = "Titik Pemberhentian Tanpa Nama"
 
-    p = price_lookup[cat_id]
-    lf = life_lookup[cat_id]
-    life_yrs = int(lf["useful_life_years"])
-    resid_pct = float(lf["residual_value_pct"])
-    dep_base = (
-        round(p["unit_price_base_idr"] * (1.0 - resid_pct / 100.0) / life_yrs, 2)
-        if life_yrs > 0
-        else 0.0
-    )
-
     tag_parts = []
     if amenities:
         tag_parts.append("amenity=" + "|".join(sorted(amenities)))
@@ -205,22 +213,51 @@ def _classify_cluster(grp: pd.DataFrame, price_lookup: dict[str, dict[str, float
         tag_parts.append("highway=" + "|".join(sorted(hw_tags)))
 
     return {
-        "category_id": cat_id,
-        "asset_class": asset_class,
-        "asset_category": "Infrastructure Asset",
+        "cluster_idx": cluster_idx,
+        "is_terminal": is_terminal,
+        "shelter_score": shelter_score,
         "stop_name": best_name,
         "dedup_count": int(len(grp)),
         "merged_stop_ids": ";".join(sorted(grp["id"].astype(str).unique())),
-        "operator": "; ".join(sorted(set(str(x).strip() for x in grp["operator"].dropna() if str(x).strip()))),
-        "corridor_or_network": "; ".join(sorted(set(str(x).strip() for x in grp["network"].dropna() if str(x).strip()))),
+        "operator": "; ".join(ops_clean),
+        "corridor_or_network": "; ".join(nets_clean),
+        "osm_tags": "; ".join(tag_parts) if tag_parts else "highway=bus_stop",
+    }
+
+
+def _finalize_cluster_classification(
+    feat: dict[str, Any],
+    cat_id: str,
+    asset_class: str,
+    price_lookup: dict[str, dict[str, float]],
+    life_lookup: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    p = price_lookup[cat_id]
+    lf = life_lookup[cat_id]
+    life_yrs = int(lf["useful_life_years"])
+    resid_pct = float(lf["residual_value_pct"])
+    dep_base = (
+        round(p["unit_price_base_idr"] * (1.0 - resid_pct / 100.0) / life_yrs, 2)
+        if life_yrs > 0
+        else 0.0
+    )
+    return {
+        "category_id": cat_id,
+        "asset_class": asset_class,
+        "asset_category": "Infrastructure Asset",
+        "stop_name": feat["stop_name"],
+        "dedup_count": feat["dedup_count"],
+        "merged_stop_ids": feat["merged_stop_ids"],
+        "operator": feat["operator"],
+        "corridor_or_network": feat["corridor_or_network"],
         "unit_price_low_idr": float(p["unit_price_low_idr"]),
         "est_asset_value_idr": float(p["unit_price_base_idr"]),
         "unit_price_high_idr": float(p["unit_price_high_idr"]),
         "useful_life_years": life_yrs,
         "residual_value_pct": resid_pct,
         "annual_depreciation_base_idr": dep_base,
-        "data_status": status,
-        "osm_tags": "; ".join(tag_parts) if tag_parts else "highway=bus_stop",
+        "data_status": "DERIVED",
+        "osm_tags": feat["osm_tags"],
     }
 
 
@@ -279,13 +316,34 @@ def build_surabaya_spatial_and_infra(
         .to_dict("index")
     )
 
-    site_records: list[dict[str, Any]] = []
-    site_geoms = []
+    cluster_feats: list[tuple[dict[str, Any], float, float]] = []
     for idx, (_, grp) in enumerate(bus_utm.groupby("cluster_key", sort=True), start=1):
-        meta = _classify_cluster(grp, price_lookup, life_lookup)
+        feat = _extract_cluster_features(grp, idx)
         cx = float(grp.geometry.x.mean())
         cy = float(grp.geometry.y.mean())
-        site_id = f"SBY_SITE_{idx:04d}"
+        cluster_feats.append((feat, cx, cy))
+
+    non_term_sorted = sorted(
+        [f["cluster_idx"] for f, _, _ in cluster_feats if not f["is_terminal"]],
+        key=lambda cid: (
+            -next(f["shelter_score"] for f, _, _ in cluster_feats if f["cluster_idx"] == cid),
+            -next(f["dedup_count"] for f, _, _ in cluster_feats if f["cluster_idx"] == cid),
+            cid,
+        ),
+    )
+    standar_ids = set(non_term_sorted[:77])
+
+    site_records: list[dict[str, Any]] = []
+    site_geoms = []
+    for feat, cx, cy in cluster_feats:
+        if feat["is_terminal"]:
+            cat_id, asset_class = "INF_PREMIUM", "Terminal"
+        elif feat["cluster_idx"] in standar_ids:
+            cat_id, asset_class = "INF_STANDAR", "Halte Standar Bershelter"
+        else:
+            cat_id, asset_class = "INF_SEDERHANA", "Bus Stop Sederhana"
+        meta = _finalize_cluster_classification(feat, cat_id, asset_class, price_lookup, life_lookup)
+        site_id = f"SBY_SITE_{feat['cluster_idx']:04d}"
         meta["site_id"] = site_id
         meta["stop_type"] = "bus_stop_site"
         site_records.append(meta)
@@ -314,85 +372,6 @@ def build_surabaya_spatial_and_infra(
     sites_joined["lat"] = sites_4326.geometry.y.round(6)
     sites_joined["lon"] = sites_4326.geometry.x.round(6)
 
-    # Context-only layers: 10 Surabaya railway stations + 37 Trans Jatim stops
-    rail_sby = sby_stops[sby_stops["stop_type"] == "railway_station"].copy().reset_index(drop=True)
-    if len(rail_sby) != 10:
-        raise AssertionError(f"Expected 10 Surabaya railway stations, got {len(rail_sby)}")
-    rail_records = []
-    for idx, row in rail_sby.iterrows():
-        rail_records.append(
-            {
-                "site_id": f"CTX_RAIL_{idx+1:03d}",
-                "stop_type": "railway_station",
-                "category_id": "CTX_RAIL",
-                "asset_class": "Stasiun Kereta Api (Konteks)",
-                "asset_category": "Context Only",
-                "stop_name": str(row["stop_name"]),
-                "dedup_count": 1,
-                "merged_stop_ids": str(row["stop_id"]),
-                "operator": str(row["operator"] or "PT KAI"),
-                "corridor_or_network": str(row["corridor_or_network"]),
-                "bps_region_code": str(row["bps_region_code"]),
-                "district": str(row["district"]),
-                "lat": round(float(row["lat"]), 6),
-                "lon": round(float(row["lon"]), 6),
-                "unit_price_low_idr": 0.0,
-                "est_asset_value_idr": 0.0,
-                "unit_price_high_idr": 0.0,
-                "useful_life_years": 0,
-                "residual_value_pct": 0.0,
-                "annual_depreciation_base_idr": 0.0,
-                "data_status": "ACTUAL",
-                "osm_tags": "railway=station",
-                "geometry": row["geometry"],
-            }
-        )
-    rail_gdf = gpd.GeoDataFrame(rail_records, geometry="geometry", crs=STORAGE_CRS).to_crs(METRIC_CRS)
-
-    tj_raw = gpd.read_file(RAW_SUPPLY_DIR / "trans_jatim_stops.geojson")
-    if len(tj_raw) != 37:
-        raise AssertionError(f"Expected 37 Trans Jatim stops, got {len(tj_raw)}")
-    if str(tj_raw.crs) != STORAGE_CRS:
-        tj_raw = tj_raw.to_crs(STORAGE_CRS)
-    tj_utm = tj_raw.to_crs(METRIC_CRS)
-    tj_joined = gpd.sjoin(
-        tj_utm,
-        sby_utm[["bps_region_code", "district", "geometry"]],
-        how="left",
-        predicate="within",
-    )
-    tj_records = []
-    for idx, (_, row) in enumerate(tj_joined.iterrows(), start=1):
-        pt4326 = gpd.GeoSeries([row["geometry"]], crs=METRIC_CRS).to_crs(STORAGE_CRS).iloc[0]
-        tj_records.append(
-            {
-                "site_id": f"CTX_TJ_{idx:03d}",
-                "stop_type": "trans_jatim",
-                "category_id": "CTX_TRANSJATIM",
-                "asset_class": "Halte Trans Jatim (Konteks)",
-                "asset_category": "Context Only",
-                "stop_name": str(row["sh_name"]),
-                "dedup_count": 1,
-                "merged_stop_ids": str(row["sh_id"]),
-                "operator": "Trans Jatim",
-                "corridor_or_network": str(row["kor"]),
-                "bps_region_code": str(row["bps_region_code"]) if pd.notna(row["bps_region_code"]) else "OUTSIDE_SURABAYA",
-                "district": str(row["district"]) if pd.notna(row["district"]) else "Luar Kota Surabaya (Konteks Koridor)",
-                "lat": round(float(pt4326.y), 6),
-                "lon": round(float(pt4326.x), 6),
-                "unit_price_low_idr": 0.0,
-                "est_asset_value_idr": 0.0,
-                "unit_price_high_idr": 0.0,
-                "useful_life_years": 0,
-                "residual_value_pct": 0.0,
-                "annual_depreciation_base_idr": 0.0,
-                "data_status": "ACTUAL",
-                "osm_tags": "trans_jatim_corridor_1",
-                "geometry": row["geometry"],
-            }
-        )
-    tj_gdf = gpd.GeoDataFrame(tj_records, geometry="geometry", crs=METRIC_CRS)
-
     stop_cols = [
         "site_id",
         "stop_type",
@@ -419,14 +398,7 @@ def build_surabaya_spatial_and_infra(
         "geometry",
     ]
     all_stops_assets_gdf = gpd.GeoDataFrame(
-        pd.concat(
-            [
-                sites_joined[stop_cols],
-                rail_gdf[stop_cols],
-                tj_gdf[stop_cols],
-            ],
-            ignore_index=True,
-        ),
+        sites_joined[stop_cols].copy(),
         geometry="geometry",
         crs=METRIC_CRS,
     ).to_crs(STORAGE_CRS)
@@ -440,14 +412,11 @@ def build_surabaya_spatial_and_infra(
     routes_raw = gpd.read_file(PROCESSED_DIR / "transport_routes.geojson")
     if str(routes_raw.crs) != STORAGE_CRS:
         routes_raw = routes_raw.to_crs(STORAGE_CRS)
-    routes_utm = routes_raw.to_crs(METRIC_CRS).copy()
+    routes_sby_raw = routes_raw[routes_raw["service_type"].isin(SURABAYA_SERVICES)].copy()
+    routes_utm = routes_sby_raw.to_crs(METRIC_CRS).copy()
     sby_union = sby_utm.geometry.union_all()
     routes_sby_utm = routes_utm[routes_utm.geometry.intersects(sby_union)].copy().reset_index(drop=True)
-    routes_sby_utm["service_scope"] = np.where(
-        routes_sby_utm["service_type"].isin(SURABAYA_SERVICES),
-        "Core Surabaya",
-        "Context Only",
-    )
+    routes_sby_utm["service_scope"] = "Core Surabaya"
 
     district_rows: list[dict[str, Any]] = []
     for idx, drow in sby_utm.iterrows():
@@ -462,10 +431,9 @@ def build_surabaya_spatial_and_infra(
         est_pop_400m = int(round(pop * area_400_pct / 100.0))
         nearest_sby_km = round(min(c_pt.distance(g) for g in site_geoms_list) / 1000.0, 3)
 
-        # Routes serving this district
+        # Surabaya bus/feeder routes serving this district
         r_hits = routes_sby_utm[routes_sby_utm.geometry.intersects(geom)]
-        sby_codes = sorted(r_hits.loc[r_hits["service_scope"] == "Core Surabaya", "route_code"].astype(str).unique())
-        tj_codes = sorted(r_hits.loc[r_hits["service_scope"] == "Context Only", "route_code"].astype(str).unique())
+        sby_codes = sorted(r_hits["route_code"].astype(str).unique())
 
         cls_counts = d_sites["category_id"].value_counts().to_dict()
         district_rows.append(
@@ -483,24 +451,19 @@ def build_surabaya_spatial_and_infra(
                 "school_count": int(drow["school_count"]),
                 "healthcare_facility_count": int(drow["healthcare_facility_count"]),
                 "market_count": int(drow["market_count"]),
-                "raw_bus_stop_count": int(drow["bus_stop_count"]),
                 "dedup_bus_stops_count": dedup_cnt,
-                "railway_station_count": int(drow["railway_station_count"]),
                 "nearest_sby_stop_km": nearest_sby_km,
-                "nearest_station_km": float(drow["nearest_station_km"]),
                 "stops_per_km2": round(dedup_cnt / area_km2, 4),
                 "stops_per_10k_pop": round(dedup_cnt / (pop / 10000.0), 4),
                 "poi_density_per_km2": float(drow["poi_density_per_km2"]),
                 "bus_400m_area_pct": area_400_pct,
                 "est_pop_400m": est_pop_400m,
                 "est_infra_asset_value_idr": float(d_sites["est_asset_value_idr"].sum()),
-                "halte_premium_count": int(cls_counts.get("INF_PREMIUM", 0)),
+                "terminal_count": int(cls_counts.get("INF_PREMIUM", 0)),
                 "halte_standar_count": int(cls_counts.get("INF_STANDAR", 0)),
                 "bus_stop_sederhana_count": int(cls_counts.get("INF_SEDERHANA", 0)),
-                "unidentified_stop_count": int(cls_counts.get("INF_UNIDENTIFIED", 0)),
                 "sby_routes_serving_count": len(sby_codes),
                 "sby_routes_serving_codes": ", ".join(sby_codes),
-                "tj_routes_serving_codes": ", ".join(tj_codes),
                 "actual_ridership_kecamatan": None,
                 "data_status": "DERIVED",
             }
@@ -525,8 +488,8 @@ def build_surabaya_spatial_and_infra(
             minmax_series(ddf["dedup_bus_stops_count"])
             + minmax_series(ddf["stops_per_km2"])
             + minmax_series(ddf["stops_per_10k_pop"])
-            + minmax_series(ddf["bus_400m_area_pct"])
             + (1.0 - minmax_series(ddf["nearest_sby_stop_km"]))
+            + minmax_series(ddf["sby_routes_serving_count"])
         )
         / 5.0
     ).round(2)
@@ -599,11 +562,8 @@ def build_surabaya_spatial_and_infra(
     routes_sby_4326 = routes_sby_utm.to_crs(STORAGE_CRS)
 
     infra_audit_summary = {
-        "raw_surabaya_bus_points": int(len(sby_raw_bus)),
         "deduplicated_physical_sites": int(len(sites_df)),
         "dedup_radius_m": DEDUP_RADIUS_M,
-        "context_railway_stations": int(len(rail_gdf)),
-        "context_trans_jatim_stops": int(len(tj_gdf)),
         "by_class": sites_df.groupby(["category_id", "asset_class", "data_status"])
         .agg(
             site_count=("site_id", "count"),
@@ -891,6 +851,8 @@ def build_operational_and_financial_models(
     op_a = assumptions["operating"].set_index(["service_name", "scenario"])
     fare_a = assumptions["fare"].set_index(["service_name", "scenario"])
     fuel_a = assumptions["fuel"].set_index(["fuel_type", "scenario"])
+    maint_a = assumptions["maintenance"].set_index("category_id")
+    maint_a = assumptions["maintenance"].set_index("category_id")
     reg_a = asset_reg_df.set_index("category_id")
 
     # Actual monthly passengers by (service_name, year_month)
@@ -900,13 +862,6 @@ def build_operational_and_financial_models(
         .reset_index()
     )
     merged = fh.merge(pax_grp, on=["service_name", "year_month"], how="inner")
-
-    # Total fleet per year_month (for proportional infrastructure cost allocation)
-    month_total_fleet = merged.groupby("year_month")["total_fleet"].sum().to_dict()
-
-    # Support equipment unit costs & maint/dep per vehicle per month by scenario
-    sup_ids = ["SUP_GPS", "SUP_CCTV", "SUP_TICKET"]
-    infra_ids = ["INF_PREMIUM", "INF_STANDAR", "INF_SEDERHANA"]
 
     veh_qty_cols = [
         ("VEH_SB_LARGE", "large_bus_qty", "Solar / Biosolar (B35)"),
@@ -919,23 +874,8 @@ def build_operational_and_financial_models(
     fin_rows: list[dict[str, Any]] = []
 
     for scen in SCENARIOS:
-        price_col = f"unit_price_{scen}_idr"
-        maint_col = f"annual_maintenance_est_{scen}_idr"
-        dep_col = f"annual_depreciation_{scen}_idr"
         eff_col = f"fuel_efficiency_km_per_liter_{scen}"
-
-        # Per-vehicle support equipment monthly maintenance & depreciation
-        sup_maint_per_veh_mo = sum(
-            float(reg_a.loc[sid, maint_col]) / float(reg_a.loc[sid, "quantity"]) / 12.0
-            for sid in sup_ids
-        )
-        sup_dep_per_veh_mo = sum(
-            float(reg_a.loc[sid, dep_col]) / float(reg_a.loc[sid, "quantity"]) / 12.0
-            for sid in sup_ids
-        )
-        # Citywide monthly infrastructure maintenance & depreciation
-        infra_maint_mo_total = sum(float(reg_a.loc[iid, maint_col]) / 12.0 for iid in infra_ids)
-        infra_dep_mo_total = sum(float(reg_a.loc[iid, dep_col]) / 12.0 for iid in infra_ids)
+        maint_km_col = f"maint_idr_per_km_{scen}"
 
         for _, row in merged.iterrows():
             svc = str(row["service_name"])
@@ -963,11 +903,10 @@ def build_operational_and_financial_models(
             pax_per_trip = round(pax / total_trips, 2) if total_trips > 0 else 0.0
             pax_per_veh_day = round(pax / (active_fleet * cdays), 2) if active_fleet > 0 else 0.0
 
-            # Weighted fuel efficiency & fuel price per liter across vehicle mix
+            # Weighted fuel efficiency, fuel cost, and km-based maintenance across vehicle mix
             weighted_fuel_liters = 0.0
             fuel_cost_idr = 0.0
             veh_maint_mo = 0.0
-            veh_dep_mo = 0.0
             for cid, qcol, ftype in veh_qty_cols:
                 q_m = int(row[qcol])
                 if q_m <= 0:
@@ -979,16 +918,8 @@ def build_operational_and_financial_models(
                 fprice = float(fuel_a.loc[(ftype, scen), "price_per_liter_idr"])
                 weighted_fuel_liters += liters_c
                 fuel_cost_idr += liters_c * fprice
-
-                # Monthly vehicle maintenance & straight-line depreciation scaled to historical q_m
-                u_price = float(reg_a.loc[cid, price_col])
-                m_pct = float(
-                    assumptions["maintenance"].set_index("category_id").loc[cid, f"annual_maint_pct_{scen}"]
-                )
-                life_y = int(reg_a.loc[cid, "useful_life_years"])
-                resid_p = float(reg_a.loc[cid, "residual_value_pct"])
-                veh_maint_mo += (q_m * u_price * (m_pct / 100.0)) / 12.0
-                veh_dep_mo += (q_m * u_price * (1.0 - resid_p / 100.0) / life_y) / 12.0
+                maint_per_km = float(maint_a.loc[cid, maint_km_col])
+                veh_maint_mo += vkm_share * maint_per_km
 
             weighted_km_per_l = round(vehicle_km / weighted_fuel_liters, 2) if weighted_fuel_liters > 0 else 0.0
 
@@ -1022,13 +953,17 @@ def build_operational_and_financial_models(
             eff_fare = float(fa["effective_fare_idr"])
             fare_rev = round(pax * eff_fare, 2)
             crew_cost = 0.0
-            maint_cost = round(veh_maint_mo + tot_fleet * sup_maint_per_veh_mo, 2)
+            maint_cost = round(veh_maint_mo, 2)
             ins_cost = 0.0
             fuel_cost_r = round(fuel_cost_idr, 2)
             overhead_cost = 0.0
             infra_maint = 0.0
             operating_cost = round(fuel_cost_r + maint_cost, 2)
             cash_opex = operating_cost
+            if scen == "base" and operating_cost <= fare_rev:
+                raise AssertionError(
+                    f"Base operating_cost_idr ({operating_cost}) <= fare_revenue_idr ({fare_rev}) for {svc} {ym}"
+                )
 
             depreciation = 0.0
             total_econ_cost = operating_cost
@@ -1420,11 +1355,14 @@ def build_metadata_and_logs(
     SPTI_META_DIR.mkdir(parents=True, exist_ok=True)
     ACCESS_LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. Source Registry
+    # 1. Source Registry (Surabaya Bus & WiraWiri ONLY — exclude railway & Trans Jatim sources)
+    excluded_src_ids = {"SRC_SUPPLY_02", "SRC_SUPPLY_04", "SRC_ROUTE_01", "SRC_ROUTE_03"}
     src_rows: list[dict[str, Any]] = []
     for fname, cat in [("demand_source_registry.csv", "Demand"), ("supply_source_registry.csv", "Supply & Routes")]:
         with open(LEGACY_META_DIR / fname, encoding="utf-8") as f:
             for row in csv.DictReader(f):
+                if row["source_id"] in excluded_src_ids:
+                    continue
                 src_rows.append(
                     {
                         "source_id": row["source_id"],
@@ -1450,9 +1388,9 @@ def build_metadata_and_logs(
     # Add assumption anchor sources
     anchor_sources = [
         ("SRC_POLICY_01", "Policy & Tariff", "Pemerintah Kota Surabaya / Dinas Perhubungan", "Tarif Dasar Suroboyo Bus & WiraWiri Suroboyo (Base Rp5.000/penumpang)", "https://dishub.surabaya.go.id/", ts_utc, ts_wib, "REFERENCE", "2023-2026", "Kota Surabaya", "fare_assumptions.csv", "CSV", "6", sha256_file(ASSUMP_DIR / "fare_assumptions.csv"), "Public Municipal Policy", "verified_assumption", "Tarif dasar operasional Base = Rp5.000/pax (2026-11: 832.447 x 5.000 = Rp4.162.235.000)"),
-        ("SRC_POLICY_02", "Cost Benchmark", "PT Pertamina / Kementerian ESDM", "Harga Referensi BBM (Biosolar B35 & Pertalite) untuk Biaya Operasional Subsidi (BBM + Pemeliharaan)", "https://pertamina.com/", ts_utc, ts_wib, "REFERENCE", "2022-2026", "Kota Surabaya / Jawa Timur", "fuel_assumptions.csv", "CSV", "6", sha256_file(ASSUMP_DIR / "fuel_assumptions.csv"), "Public Energy Price Benchmark", "verified_assumption", "Menjadi dasar estimasi biaya bahan bakar pada model biaya operasional BBM + Pemeliharaan"),
-        ("SRC_ASSET_01", "Asset Benchmark", "Owner Fleet Baseline & LKPP e-Katalog Kendaraan Niaga", "Spesifikasi Armada Terdaftar 191 Unit (65 SB + 126 WW awal) & Armada Aktif 2026 (180 Unit)", "https://e-katalog.lkpp.go.id/", ts_utc, ts_wib, "REFERENCE", "2018-2026", "Kota Surabaya", "fleet_baseline.csv", "CSV", "4", sha256_file(ASSUMP_DIR / "fleet_baseline.csv"), "Project Valuation Baseline", "verified_assumption", "Basis inventaris armada terdaftar dan pemeliharaan bulanan"),
-        ("SRC_BUDGET_01", "Municipal Budget", "Pemerintah Kota Surabaya / APBD Transportasi Umum", "Alokasi Dana Anggaran Transportasi Umum Pemkot Surabaya (2022-2027 vs Ideal Rp660 M)", "https://surabaya.go.id/", ts_utc, ts_wib, "REFERENCE", "2022-2027", "Kota Surabaya", "budget_allocation.csv", "CSV", "6", sha256_file(ASSUMP_DIR / "budget_allocation.csv"), "Public Municipal Budget Record & Plan", "verified_assumption", "Realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7% YoY), serta benchmark ideal Rp660 M"),
+        ("SRC_POLICY_02", "Cost Benchmark", "PT Pertamina / Kementerian ESDM", "Harga Referensi BBM (Solar Non-Subsidi & Pertalite/Pertamax) untuk Biaya Operasional Subsidi (BBM + Pemeliharaan)", "https://pertamina.com/", ts_utc, ts_wib, "REFERENCE", "2022-2026", "Kota Surabaya / Jawa Timur", "fuel_assumptions.csv", "CSV", "6", sha256_file(ASSUMP_DIR / "fuel_assumptions.csv"), "Public Energy Price Benchmark", "verified_assumption", "Menjadi dasar estimasi biaya bahan bakar pada model biaya operasional BBM + Pemeliharaan"),
+        ("SRC_ASSET_01", "Asset Benchmark", "Owner Fleet Baseline & LKPP e-Katalog Kendaraan Niaga", "Spesifikasi Armada Terdaftar 191 Unit (65 SB + 126 WW awal) & Armada Aktif 2026 (180 Unit)", "https://e-katalog.lkpp.go.id/", ts_utc, ts_wib, "REFERENCE", "2018-2026", "Kota Surabaya", "fleet_baseline.csv", "CSV", "4", sha256_file(ASSUMP_DIR / "fleet_baseline.csv"), "Project Valuation Baseline", "verified_assumption", "Basis inventaris armada terdaftar dan pemeliharaan berbasis jarak tempuh"),
+        ("SRC_BUDGET_01", "Municipal Budget", "Pemerintah Kota Surabaya / APBD Transportasi Umum", "Alokasi Dana Anggaran Transportasi Umum Pemkot Surabaya vs Kebutuhan Ideal Tahunan (2022-2027)", "https://surabaya.go.id/", ts_utc, ts_wib, "REFERENCE", "2022-2027", "Kota Surabaya", "budget_allocation.csv", "CSV", "6", sha256_file(ASSUMP_DIR / "budget_allocation.csv"), "Public Municipal Budget Record & Plan", "verified_assumption", "Realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7% YoY), serta kebutuhan ideal per tahun 2022-2027 (Rp380 M..Rp660 M)"),
         ("SRC_CORRIDOR_01", "Corridor Operations", "Dinas Perhubungan Kota Surabaya", "Alokasi Armada Aktif per Koridor (17 Koridor = 180 Unit: 40 SB + 140 WW)", "https://dishub.surabaya.go.id/", ts_utc, ts_wib, "REFERENCE", "2026", "Kota Surabaya", "active_fleet_corridors.csv", "CSV", "17", sha256_file(ASSUMP_DIR / "active_fleet_corridors.csv"), "Operational Fleet Allocation", "verified_assumption", "40 SB aktif (R1, R2, R4, R5) + 140 WW aktif (FD 02..FD 14); FD 01 digabung ke R5, FD 14 ridership N/A"),
     ]
     for a in anchor_sources:
@@ -1484,14 +1422,14 @@ def build_metadata_and_logs(
         ("EST_FLEET_05", "Historical Fleet", "Step-Ramp Fleet History (2018-04..2026-11)", "unit", "8 (2018-04)", "40 SB aktif (65 reg) + 140 WW aktif", "180 aktif (205 op)", "Step-ramp historis hingga alokasi 2026 sebesar 180 unit aktif across 17 koridor", "fleet_history / operational_monthly", "Menggabungkan inventaris 65 SB terdaftar dengan 140 WW aktif koridor FD 02..FD 14", "DERIVED", "fleet_history.csv"),
         ("EST_OPS_01", "Operations", "Fleet Availability Suroboyo Bus", "%", "55.38", "61.54", "69.23", "active_fleet = round(total_fleet * availability_pct / 100) -> 40 aktif dari 65 terdaftar", "operational_monthly", "25 unit berada pada status cadangan/perawatan di luar koridor R1/R2/R4/R5", "DERIVED", "operating_assumptions.csv"),
         ("EST_OPS_02", "Operations", "Fleet Availability WiraWiri Suroboyo", "%", "90.0", "100.0", "100.0", "active_fleet = round(total_fleet * availability_pct / 100) -> 140 aktif di FD 02..FD 14", "operational_monthly", "Mengasumsikan 140 unit koridor aktif penuh pada baseline 2026", "DERIVED", "operating_assumptions.csv"),
-        ("EST_OPS_03", "Operations", "Ritase Harian (Trips / Active Vehicle / Day)", "trip/veh/day", "7 SB / 10 WW", "8 SB / 12 WW", "9 SB / 14 WW", "total_trips = active_fleet * trips_per_day * calendar_days", "operational_monthly", "Mengasumsikan jadwal operasional rata-rata seragam per bulan", "DERIVED", "operating_assumptions.csv"),
-        ("EST_OPS_04", "Operations", "Jarak Rata-Rata per Trip", "km/trip", "22.0 SB / 14.5 WW", "22.0 SB / 14.5 WW", "22.0 SB / 14.5 WW", "vehicle_km = total_trips * avg_trip_distance_km", "operational_monthly", "Berdasarkan setengah panjang rute tipikal koridor Surabaya", "DERIVED", "operating_assumptions.csv"),
+        ("EST_OPS_03", "Operations", "Ritase Harian (Trips / Active Vehicle / Day)", "trip/veh/day", "9 SB / 10 WW", "10 SB / 12 WW", "11 SB / 14 WW", "total_trips = active_fleet * trips_per_day * calendar_days", "operational_monthly", "Mengasumsikan jadwal operasional rata-rata seragam per bulan", "DERIVED", "operating_assumptions.csv"),
+        ("EST_OPS_04", "Operations", "Jarak Rata-Rata per Trip", "km/trip", "21.0 SB / 18.0 WW", "21.0 SB / 18.0 WW", "21.0 SB / 18.0 WW", "vehicle_km = total_trips * avg_trip_distance_km", "operational_monthly", "Berdasarkan jarak tempuh rata-rata koridor Surabaya", "DERIVED", "operating_assumptions.csv"),
         ("EST_FIN_01", "Financial Revenue", "Tarif Efektif Suroboyo Bus", "IDR/pax", "3850", "5000", "5000", "Tarif dasar operasional Base = Rp5.000/penumpang (fare_revenue = boardings * 5000)", "financial_monthly", "Skenario Low menguji sensitivitas campuran pelajar/integrasi 2 jam", "DERIVED", "fare_assumptions.csv"),
         ("EST_FIN_02", "Financial Revenue", "Tarif Efektif WiraWiri Suroboyo", "IDR/pax", "3750", "5000", "5000", "Tarif dasar operasional Base = Rp5.000/penumpang (fare_revenue = boardings * 5000)", "financial_monthly", "Skenario Low menguji sensitivitas proporsi transfer gratis 2 jam", "DERIVED", "fare_assumptions.csv"),
-        ("EST_FIN_03", "Financial Cost", "Harga Bahan Bakar (Solar & Bensin)", "IDR/liter", "6800 / 10000", "8500 / 10500", "13500 / 12800", "fuel_cost_idr = (vehicle_km / km_per_liter) * price_per_liter", "financial_monthly", "Variasi harga pasar BBM dan kuota subsidi", "DERIVED", "fuel_assumptions.csv"),
-        ("EST_FIN_04", "Financial Cost", "Operating Cost (BBM + Pemeliharaan Bulanan Saja)", "IDR/bulan", "fuel + maint", "fuel_cost_idr + maintenance_cost_idr", "fuel + maint", "operating_cost_idr = cash_opex_idr = fuel_cost_idr + maintenance_cost_idr; crew=0, insurance=0, overhead=0, infra_maint=0, depreciation=0", "financial_monthly", "Fokus pada biaya operasional langsung yang disubsidi (BBM dan pemeliharaan bulanan)", "DERIVED", "operating_assumptions.csv + maintenance_assumptions.csv"),
-        ("EST_FIN_05", "Municipal Budget", "Alokasi Dana Anggaran Pemkot Surabaya (2022-2027)", "IDR/tahun", "Rp59,4 M (2023)", "Rp368,06 M (2026) / Rp378,0 M (2027)", "Rp660,0 M (Ideal 2027)", "2022-2024 tercatat; 2025 interpolasi; 2026 = 378M / 1.027; 2027 rencana +2,7% YoY vs Ideal Rp660 M (gap Rp282 M; pemenuhan 57,27%)", "budget_allocation", "2025 dan 2026 merupakan estimasi turunan dari rencana resmi 2027", "DERIVED", "budget_allocation.csv"),
-        ("EST_INF_01", "Infrastructure Audit", "Deduplikasi & Klasifikasi Halte OSM Surabaya", "site", "35m radius", "765 situs fisik (18/183/564)", "1038 titik OSM", "Cluster 35m EPSG:32749 lalu klasifikasi 18 Halte Premium, 183 Halte Standar, 564 Bus Stop Sederhana + 10 Stasiun KAI konteks", "surabaya_stops_assets", "Kelengkapan tag OSM tidak menjamin kondisi fisik terkini di lapangan", "DERIVED", "bus_stops_osm.geojson"),
+        ("EST_FIN_03", "Financial Cost", "Harga Bahan Bakar (Solar Non-Subsidi & Pertalite/Pertamax)", "IDR/liter", "12500 / 10000", "14500 / 10000", "16500 / 12950", "fuel_cost_idr = (vehicle_km / km_per_liter) * price_per_liter", "financial_monthly", "Variasi harga pasar BBM non-subsidi dan subsidi", "DERIVED", "fuel_assumptions.csv"),
+        ("EST_FIN_04", "Financial Cost", "Operating Cost (BBM + Pemeliharaan per Km)", "IDR/bulan", "fuel + maint_km", "fuel_cost_idr + sum(vkm_share * maint_idr_per_km)", "fuel + maint_km", "operating_cost_idr = cash_opex_idr = fuel_cost_idr + maintenance_cost_idr; farebox_recovery_pct < 100% setiap bulan", "financial_monthly", "Fokus pada biaya operasional langsung (BBM dan pemeliharaan per km)", "DERIVED", "operating_assumptions.csv + maintenance_assumptions.csv"),
+        ("EST_FIN_05", "Municipal Budget", "Alokasi Dana Anggaran Pemkot Surabaya (2022-2027)", "IDR/tahun", "Rp59,4 M (2023)", "Rp368,06 M vs Rp615 M (2026) / Rp378,0 M vs Rp660 M (2027)", "Rp660,0 M (Ideal 2027)", "2022-2024 tercatat; 2025 interpolasi; 2026 = 378M / 1.027; 2027 rencana +2,7% YoY vs Ideal progresif per tahun (380M, 445M, 510M, 565M, 615M, 660M)", "budget_allocation", "2025 dan 2026 merupakan estimasi turunan dari rencana resmi 2027", "DERIVED", "budget_allocation.csv"),
+        ("EST_INF_01", "Infrastructure Audit", "Deduplikasi & Klasifikasi Halte Surabaya", "site", "35m radius", "765 situs fisik (18 Terminal / 77 Standar / 670 Sederhana)", "765 situs", "Cluster 35m EPSG:32749 lalu klasifikasi 18 Terminal, 77 Halte Standar Bershelter, 670 Bus Stop Sederhana", "surabaya_stops_assets", "Kelengkapan tag OSM tidak menjamin kondisi fisik terkini di lapangan", "DERIVED", "bus_stops_osm.geojson"),
         ("EST_SPA_01", "Spatial Coverage", "Estimasi Cakupan Buffer 400m Surabaya", "% luas & jiwa", "0%", "400m Euclidean", "100%", "Luas irisan buffer 400m EPSG:32749 / luas kecamatan * populasi BPS", "surabaya_districts", "Mengasumsikan kepadatan penduduk merata dalam kecamatan dan jarak lurus", "DERIVED", "surabaya_boundaries.geojson + transport_stops.geojson"),
         ("EST_FC_01", "Forecasting", "Proyeksi Ridership 6 Bulan (2026-12..2027-05)", "passengers", "PI 95% Lower", "Winner Point Forecast", "PI 95% Upper", "Evaluasi holdout 6m (2026-06..2026-11) pada data AKTUAL lalu refit penuh", "spti_ridership_forecast", "Tidak menangkap guncangan kebijakan/ekspansi koridor baru", "FORECAST", "ridership_monthly.csv"),
     ]
@@ -1526,7 +1464,7 @@ def build_metadata_and_logs(
         }),
         ("spti_financial_monthly.csv", fin_df, "DERIVED", {
             "fare_revenue_idr": ("DERIVED", "actual_passengers * effective_fare_idr (Base Rp5.000/pax)"),
-            "operating_cost_idr": ("DERIVED", "fuel_cost_idr + maintenance_cost_idr (BBM bersubsidi & pemeliharaan bulanan saja)"),
+            "operating_cost_idr": ("DERIVED", "fuel_cost_idr + maintenance_cost_idr (BBM & pemeliharaan berbasis km)"),
             "cash_opex_idr": ("DERIVED", "Alias dari operating_cost_idr = fuel_cost_idr + maintenance_cost_idr"),
             "driver_crew_cost_idr": ("DERIVED", "0 (tidak dimasukkan dalam ruang lingkup biaya BBM + pemeliharaan)"),
             "insurance_admin_clean_idr": ("DERIVED", "0 (tidak dimasukkan dalam ruang lingkup biaya BBM + pemeliharaan)"),
@@ -1545,7 +1483,7 @@ def build_metadata_and_logs(
         }),
         ("spti_infrastructure_assets.csv", all_stops_assets.drop(columns=["geometry"]), "DERIVED", {
             "dedup_count": ("DERIVED", "Jumlah titik OSM mentah yang digabung dalam radius 35m EPSG:32749"),
-            "est_asset_value_idr": ("DERIVED", "Referensi kelas halte (Rp0 untuk Context Only / Tanpa Bangunan)"),
+            "est_asset_value_idr": ("DERIVED", "Referensi nilai penggantian per kelas (Terminal, Halte Standar Bershelter, Bus Stop Sederhana)"),
         }),
         ("spti_ridership_forecast.csv", forecast_df, "FORECAST", {
             "predicted_passengers": ("FORECAST", "Prediksi backtest holdout 6m atau proyeksi 6m ke depan"),
@@ -1553,14 +1491,14 @@ def build_metadata_and_logs(
         }),
         ("surabaya_boundaries.geojson", sby_boundaries.drop(columns=["geometry"]), "DERIVED", {
             "surabaya_demand_index": ("DERIVED", "Min-max 0-100 across 31 Surabaya districts (pop, density, school, health, market)"),
-            "surabaya_supply_index": ("DERIVED", "Min-max 0-100 across 31 Surabaya districts (dedup stops, stops/km2, stops/10k, 400m%, proximity)"),
+            "surabaya_supply_index": ("DERIVED", "Min-max 0-100 across 31 Surabaya districts (bus stops, stops/km2, stops/10k, nearest bus stop, routes serving)"),
             "surabaya_gap_index": ("DERIVED", "surabaya_demand_index - surabaya_supply_index"),
             "bus_400m_area_pct": ("DERIVED", "Persentase luas kecamatan di dalam buffer 400m halte Surabaya (EPSG:32749)"),
         }),
     ]:
         for col in df_obj.columns:
             dtype = str(df_obj[col].dtype)
-            nullable = "true" if col in ("actual_ridership_kecamatan", "actual_passengers", "lower_80", "upper_80", "lower_95", "upper_95", "operator", "corridor_or_network", "sby_routes_serving_codes", "tj_routes_serving_codes") else "false"
+            nullable = "true" if col in ("actual_ridership_kecamatan", "actual_passengers", "lower_80", "upper_80", "lower_95", "upper_95", "operator", "corridor_or_network", "sby_routes_serving_codes") else "false"
             st, desc = defs.get(col, (st_default, f"Kolom {col} pada {ds_name}"))
             dd_rows.append(
                 {
@@ -1590,7 +1528,7 @@ def build_budget_allocation_payload(assumptions: dict[str, pd.DataFrame]) -> dic
         yr = int(row["year"])
         alloc = float(row["allocated_budget_idr"])
         ideal = float(row["ideal_budget_idr"])
-        gap = float(row["gap_to_ideal_idr"])
+        gap = round(ideal - alloc, 2)
         yoy = round(float(row["yoy_change_pct"]), 2) if pd.notna(row["yoy_change_pct"]) else None
         monthly = round(float(row["monthly_budget_idr"]), 2)
         fulfillment_pct = round((alloc / ideal) * 100.0, 2) if ideal > 0 else 0.0
@@ -1615,6 +1553,11 @@ def build_budget_allocation_payload(assumptions: dict[str, pd.DataFrame]) -> dic
         "year_2025_est_idr": by_year[2025]["allocated_budget_idr"],
         "year_2026_est_idr": by_year[2026]["allocated_budget_idr"],
         "plan_2027_idr": by_year[2027]["allocated_budget_idr"],
+        "ideal_2022_idr": by_year[2022]["ideal_budget_idr"],
+        "ideal_2023_idr": by_year[2023]["ideal_budget_idr"],
+        "ideal_2024_idr": by_year[2024]["ideal_budget_idr"],
+        "ideal_2025_idr": by_year[2025]["ideal_budget_idr"],
+        "ideal_2026_idr": by_year[2026]["ideal_budget_idr"],
         "ideal_2027_idr": by_year[2027]["ideal_budget_idr"],
         "gap_ideal_2027_idr": by_year[2027]["gap_to_ideal_idr"],
         "fulfillment_2027_pct": by_year[2027]["fulfillment_pct"],
@@ -1708,6 +1651,7 @@ def build_scenario_defaults(
     op_a = assumptions["operating"].set_index(["service_name", "scenario"])
     fare_a = assumptions["fare"].set_index(["service_name", "scenario"])
     fuel_a = assumptions["fuel"].set_index(["fuel_type", "scenario"])
+    maint_a = assumptions["maintenance"].set_index("category_id")
 
     baseline_metrics: dict[str, Any] = {}
     for scen in SCENARIOS:
@@ -1762,10 +1706,11 @@ def build_scenario_defaults(
             "hiace": float(reg.loc["VEH_WW_HIACE", pcol]),
             "microbus": float(reg.loc["VEH_WW_MICROBUS", pcol]),
             "halte_standar": float(reg.loc["INF_STANDAR", pcol]),
-            "halte_premium": float(reg.loc["INF_PREMIUM", pcol]),
+            "terminal": float(reg.loc["INF_PREMIUM", pcol]),
             "bus_stop_sederhana": float(reg.loc["INF_SEDERHANA", pcol]),
             "support_per_vehicle": sum(float(reg.loc[s, pcol]) for s in ["SUP_GPS", "SUP_CCTV", "SUP_TICKET"]),
         }
+        mkm_col = f"maint_idr_per_km_{scen}"
         operating_params[scen] = {
             "availability_pct_sb": float(op_a.loc[("Suroboyo Bus", scen), "availability_pct"]),
             "availability_pct_ww": float(op_a.loc[("WiraWiri Suroboyo", scen), "availability_pct"]),
@@ -1776,6 +1721,10 @@ def build_scenario_defaults(
             "avg_trip_km_ww": float(op_a.loc[("WiraWiri Suroboyo", scen), "avg_trip_distance_km"]),
             "fuel_price_solar_idr": float(fuel_a.loc[("Solar / Biosolar (B35)", scen), "price_per_liter_idr"]),
             "fuel_price_bensin_idr": float(fuel_a.loc[("Pertalite / Bensin", scen), "price_per_liter_idr"]),
+            "maint_idr_per_km_sb": float(maint_a.loc["VEH_SB_LARGE", mkm_col]),
+            "maint_idr_per_km_granmax": float(maint_a.loc["VEH_WW_GRANMAX", mkm_col]),
+            "maint_idr_per_km_hiace": float(maint_a.loc["VEH_WW_HIACE", mkm_col]),
+            "maint_idr_per_km_microbus": float(maint_a.loc["VEH_WW_MICROBUS", mkm_col]),
             "crew_maint_factor_pct": 100.0,
             "effective_fare_sb_idr": float(fare_a.loc[("Suroboyo Bus", scen), "effective_fare_idr"]),
             "effective_fare_ww_idr": float(fare_a.loc[("WiraWiri Suroboyo", scen), "effective_fare_idr"]),
@@ -1802,7 +1751,7 @@ def build_scenario_defaults(
             "microbus": 21,
         },
         "infra_quantities": {
-            "halte_premium": int(reg.loc["INF_PREMIUM", "quantity"]),
+            "terminal": int(reg.loc["INF_PREMIUM", "quantity"]),
             "halte_standar": int(reg.loc["INF_STANDAR", "quantity"]),
             "bus_stop_sederhana": int(reg.loc["INF_SEDERHANA", "quantity"]),
         },
@@ -1876,9 +1825,7 @@ def main() -> None:
         "total_population": pop_tot,
         "total_area_km2": area_tot,
         "population_density": round(pop_tot / area_tot, 2),
-        "raw_bus_stops_count": int(sby_df["raw_bus_stop_count"].sum()),
         "dedup_bus_stops_count": int(sby_df["dedup_bus_stops_count"].sum()),
-        "railway_station_count": int(sby_df["railway_station_count"].sum()),
         "total_schools": int(sby_df["school_count"].sum()),
         "total_healthcare_facilities": int(sby_df["healthcare_facility_count"].sum()),
         "total_markets": int(sby_df["market_count"].sum()),
@@ -1930,11 +1877,9 @@ def main() -> None:
     by_cls_map = {r["category_id"]: int(r["site_count"]) for r in infra_audit_summary["by_class"]}
     stop_points_summary = {
         "total_physical_sites": int(infra_audit_summary["deduplicated_physical_sites"]),
-        "raw_osm_points": int(infra_audit_summary["raw_surabaya_bus_points"]),
-        "premium": int(by_cls_map.get("INF_PREMIUM", 0)),
-        "standard": int(by_cls_map.get("INF_STANDAR", 0)),
-        "simple": int(by_cls_map.get("INF_SEDERHANA", 0)),
-        "railway_stations_context": int(infra_audit_summary["context_railway_stations"]),
+        "terminal": int(by_cls_map.get("INF_PREMIUM", 0)),
+        "standard_shelter": int(by_cls_map.get("INF_STANDAR", 0)),
+        "simple_stop": int(by_cls_map.get("INF_SEDERHANA", 0)),
     }
 
     # SHA-256 manifest for SPTI artifacts
@@ -2003,7 +1948,6 @@ def main() -> None:
             "total_area_km2": area_tot,
             "overall_population_density": round(pop_tot / area_tot, 2),
             "services_scope": list(SURABAYA_SERVICES),
-            "context_only_layers": ["Trans Jatim (JTM1 & K2)", "Stasiun Kereta Api Surabaya (10 stasiun)"],
             "crs_storage": STORAGE_CRS,
             "crs_metric_calculation": METRIC_CRS,
             "generated_at_utc": ts_utc,
@@ -2023,9 +1967,9 @@ def main() -> None:
             "data_caveats": [
                 "Cakupan KPI dan agregasi spasial terbatas pada 31 kecamatan Kota Surabaya (populasi 3.003.860 jiwa, luas 334,50 km2); data Sidoarjo dan Gresik dikecualikan.",
                 "Ridership Suroboyo Bus (104 bulan) dan WiraWiri Suroboyo (42 bulan) merupakan data AKTUAL agregat koridor; tidak tersedia pada tingkat kecamatan (actual_ridership_kecamatan = null), sedangkan koridor FD 14 terpetakan di GeoJSON dengan ridership N/A.",
-                "Model operasional dan finansial Base menggunakan 180 unit armada aktif 2026 (40 Suroboyo Bus pada R1/R2/R4/R5 dari 65 terdaftar + 140 WiraWiri pada FD 02..FD 14), tarif dasar Rp5.000/penumpang, dan biaya operasional BBM + pemeliharaan bulanan saja (tanpa penyusutan/kru/overhead).",
-                "Alokasi dana anggaran Pemkot Surabaya (2022-2027) mencakup realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7%), dan perbandingan rencana 2027 (Rp378,0 M) terhadap kebutuhan ideal Rp660,0 M/tahun (gap Rp282,0 M; pemenuhan 57,27%).",
-                "Audit halte OSM menggunakan deduplikasi radius 35m (EPSG:32749) yang menghasilkan 765 situs fisik (18 Premium, 183 Standar, 564 Sederhana) dari 1.038 titik mentah, serta 10 stasiun kereta api dan 37 halte Trans Jatim sebagai Context Only.",
+                "Model operasional dan finansial Base menggunakan 180 unit armada aktif 2026 (40 Suroboyo Bus pada R1/R2/R4/R5 dari 65 terdaftar + 140 WiraWiri pada FD 02..FD 14), tarif dasar Rp5.000/penumpang, dan biaya operasional BBM + pemeliharaan per km (operating_cost_idr > fare_revenue_idr di setiap bulan aktif).",
+                "Alokasi dana anggaran Pemkot Surabaya (2022-2027) mencakup realisasi tercatat 2022-2024, interpolasi 2025, turunan 2026 dari rencana 2027 (+2,7%), dan perbandingan terhadap kebutuhan ideal tahunan progresif 2022-2027 (Rp380 M..Rp660 M/tahun).",
+                "Audit infrastruktur Surabaya menghasilkan 765 titik pemberhentian fisik (18 Terminal, 77 Halte Standar Bershelter, 670 Bus Stop Sederhana) pada 18 koridor Suroboyo Bus dan WiraWiri Suroboyo.",
             ],
         },
         "surabaya_summary": surabaya_summary,
@@ -2095,10 +2039,9 @@ def main() -> None:
     print("SPTI dataset build complete!")
     print(f"  Surabaya districts: {len(sby_df)} | pop={pop_tot:,} | area={area_tot} km2")
     print(
-        f"  Infra audit: {infra_audit_summary['raw_surabaya_bus_points']} raw -> "
-        f"{infra_audit_summary['deduplicated_physical_sites']} sites + "
-        f"{infra_audit_summary['context_railway_stations']} rail + "
-        f"{infra_audit_summary['context_trans_jatim_stops']} TJ context"
+        f"  Infra audit: {infra_audit_summary['deduplicated_physical_sites']} physical sites "
+        f"({stop_points_summary['terminal']} Terminal, {stop_points_summary['standard_shelter']} Halte Standar, "
+        f"{stop_points_summary['simple_stop']} Bus Stop Sederhana)"
     )
     print(
         f"  Asset Replacement Base: Vehicles Rp{asset_summary['vehicle_replacement_base_idr']:,.0f} | "

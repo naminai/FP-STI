@@ -81,7 +81,7 @@ function MonthlyTrendTooltip({ active, payload, label }) {
         <span className="font-bold text-[#172B46] font-mono-num">
           {formatYearMonthLabel(label)} ({label})
         </span>
-        <DataStatusBadge status={row.isForecast ? 'FORECAST' : 'ACTUAL'} compact />
+        {row.isForecast && <DataStatusBadge status="FORECAST" compact />}
       </div>
       {!row.isForecast ? (
         <div className="space-y-1 font-mono-num">
@@ -449,9 +449,6 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
             Seluruh angka ridership merepresentasikan jumlah naik kendaraan (passenger boardings) resmi Dinas Perhubungan Kota Surabaya pada level koridor, bukan individu unik. Bulan sebelum Juni 2023 untuk WiraWiri Suroboyo dipertahankan sebagai <code className="font-mono-num px-1 bg-white rounded border border-[#BFDBFE]">null / N/A</code> karena layanan belum beroperasi.
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <DataStatusBadge status="ACTUAL" />
-        </div>
       </section>
 
       <section aria-label="KPI Ridership Utama" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
@@ -459,14 +456,14 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
           label={`Total Boardings (${activeService === 'Semua' ? 'Gabungan' : activeService})`}
           value={formatInt(kpiSummary.totalBoardings)}
           subValue={`${formatInt(kpiSummary.operatingMonthsCount)} bulan operasi terfilter`}
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#172B46"
         />
         <SptiKpiCard
           label="Rata-Rata Harian (Hari Kalender)"
           value={kpiSummary.avgDaily !== null ? formatInt(kpiSummary.avgDaily) : 'N/A'}
           subValue="Total boardings / jumlah hari kalender"
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#315B91"
         />
         <SptiKpiCard
@@ -485,7 +482,7 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
               ? `${formatInt(kpiSummary.latestRow.activeValue / kpiSummary.latestRow.calendar_days)} pax/hari`
               : 'Tidak ada observasi'
           }
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#15978C"
         />
         <SptiKpiCard
@@ -512,14 +509,14 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
               ? 'down'
               : 'neutral'
           }
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#172B46"
         />
         <SptiKpiCard
           label="YTD 2026 (Jan-Nov 2026)"
           value={kpiSummary.ytd2026Total > 0 ? formatInt(kpiSummary.ytd2026Total) : 'N/A'}
           subValue={`${kpiSummary.ytd2026Months} bulan tahun berjalan`}
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#315B91"
         />
       </section>
@@ -534,7 +531,7 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
               ? `${formatYearMonthLabel(kpiSummary.peakRow.year_month)} (${kpiSummary.peakRow.year_month})`
               : 'Tidak tersedia'
           }
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#15978C"
         />
         <SptiKpiCard
@@ -546,7 +543,7 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
               ? `${formatYearMonthLabel(kpiSummary.lowestRow.year_month)} (${kpiSummary.lowestRow.year_month})`
               : 'Tidak tersedia'
           }
-          dataStatus="ACTUAL"
+          dataStatus={null}
           accentColor="#C65353"
         />
         <SptiKpiCard
@@ -554,7 +551,7 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
           label="Pangsa Suroboyo Bus"
           value={kpiSummary.sbSharePct !== null ? formatPct(kpiSummary.sbSharePct, 2) : 'N/A'}
           subValue={`${formatInt(kpiSummary.sbSum)} boardings`}
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#315B91"
         />
         <SptiKpiCard
@@ -562,7 +559,7 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
           label="Pangsa WiraWiri Suroboyo"
           value={kpiSummary.wwSharePct !== null ? formatPct(kpiSummary.wwSharePct, 2) : 'N/A'}
           subValue={`${formatInt(kpiSummary.wwSum)} boardings (mulai 2023-06)`}
-          dataStatus="DERIVED"
+          dataStatus={null}
           accentColor="#15978C"
         />
       </section>
@@ -574,9 +571,7 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
               <h2 className="text-base font-bold text-[#172B46]">
                 Tren Bulanan Boardings, Overlay Proyeksi 6 Bulan, dan Penanda Anomali
               </h2>
-              <DataStatusBadge status="ACTUAL" compact />
               {showForecastOverlay && <DataStatusBadge status="FORECAST" compact />}
-              <DataStatusBadge status="DERIVED" compact />
             </div>
             <p className="text-xs text-[#475569] mt-1">
               Menampilkan observasi aktual per layanan (garis putus untuk WiraWiri sebelum 2023-06 bernilai null), penanda anomali Z-score |z| &gt;= 2,0, dan proyeksi SARIMA 2026-12 hingga 2027-05.
@@ -687,7 +682,6 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
                 Tahun 2026 mencakup Jan-Nov (11 bulan); WiraWiri beroperasi sejak Juni 2023.
               </p>
             </div>
-            <DataStatusBadge status="ACTUAL" compact />
           </div>
           <div className="w-full h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -733,7 +727,6 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
                 Perubahan persentase antar bulan berturut-turut pada seri layanan terpilih.
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="w-full h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -775,7 +768,6 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
                 Menghaluskan fluktuasi musiman bulanan untuk melihat tren struktural jangka menengah-panjang.
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="w-full h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -827,7 +819,6 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
                 Akumulasi kumulatif aktual layanan terpilih sepanjang periode historis.
               </p>
             </div>
-            <DataStatusBadge status="DERIVED" compact />
           </div>
           <div className="w-full h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -862,7 +853,6 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
               <h3 className="text-sm font-bold text-[#172B46]">
                 Peta Panas Musiman Tahun x Bulan ({activeService === 'Semua' ? 'Total Surabaya' : activeService})
               </h3>
-              <DataStatusBadge status="ACTUAL" compact />
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
               Menunjukkan pola musiman setiap bulan (nilai dalam ribuan boardings; sel N/A berarti belum beroperasi atau di luar cakupan).
@@ -945,7 +935,6 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
               <h3 className="text-base font-bold text-[#172B46]">
                 Rincian Kinerja 17 Koridor Operasional (R1-R5 &amp; FD 01-FD 13)
               </h3>
-              <DataStatusBadge status="ACTUAL" compact />
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
               Agregat historis per koridor resmi Dishub Kota Surabaya. Catatan: FD 01 tercatat tidak aktif setelah 2025-12.
@@ -1047,7 +1036,6 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
                     </th>
                   );
                 })}
-                <th className="px-3 py-2 font-semibold text-[#475569] whitespace-nowrap">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] bg-white">
@@ -1093,15 +1081,12 @@ export default function RidershipAnalyticsPage({ spti, filters }) {
                     <td className="px-3 py-2.5 text-right font-mono-num font-semibold text-[#315B91]">
                       {formatPct(c.share_total_pct, 2)}
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap">
-                      <DataStatusBadge status={c.data_status || 'ACTUAL'} compact />
-                    </td>
                   </tr>
                 );
               })}
               {corridorRows.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="px-4 py-6 text-center text-xs text-[#475569]">
+                  <td colSpan={9} className="px-4 py-6 text-center text-xs text-[#475569]">
                     Tidak ada koridor yang cocok dengan pencarian "{corridorSearch}".
                   </td>
                 </tr>
