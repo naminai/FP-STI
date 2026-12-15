@@ -150,3 +150,16 @@ All 9 secondary pages are confirmed code-split into separate lazy chunks. Note t
 
 1. **Vite `index` Bundle Size Advisory (`717.84 kB` raw / `197.43 kB` gzip):** Secondary pages (`9/9`) are properly code-split into lazy chunks, while Recharts remains in the entry bundle because `ExecutiveOverviewPage` renders on first load. Future optimization can configure `manualChunks` in `vite.config.js` to separate `recharts` into its own cacheable vendor chunk.
 2. **Playwright `full_page=True` Resize Interaction with Recharts Animation:** During automated screenshot capture, Playwright's `full_page=True` triggers Chromium `Emulation.setDeviceMetricsOverride`, which fires `ResponsiveContainer` resize handlers on `ExecutiveOverviewPage` and restarts Recharts' default animation mid-capture. Pre-sizing the viewport height before capture produces fully painted screenshots, and all 7 charts render cleanly in interactive browser sessions. Adding `isAnimationActive={false}` on `ExecutiveOverviewPage` charts is an optional future improvement for deterministic headless visual regression snapshots.
+
+
+---
+
+## Revision Verification Update (2026-12-15 13:17 WIB)
+
+Verified post-revision on `feature/surabaya-performance-intelligence` after removing `Data Actual mode`, `ESTIMATED` badges, `Monthly Depreciation`, and `Est. Asset Replacement`, and applying APBD `2022-2027` (`Rp660 M` Ideal 2027), `180` active corridor units (`40` SB + `140` WW across `17` corridors), `Rp5.000/pax` fare revenue, and `BBM + Pemeliharaan` operating cost (`isAnimationActive={false}` across all charts):
+
+- **Validation (`scripts/validate_spti_data.py`)**: Exit `0` (`10` assumption CSVs, `5` estimated CSVs, `31` Surabaya kecamatan, `765+47` stop assets, `180` active corridor units, `Rp5,000/pax` fare, `Fuel+Maint` OPEX, Budget `2022-2027`, 4/4 `public/data/` SHA-256 parity).
+- **Production Build (`vite build`)**: Exit `0` (`5187` modules transformed, `4.81s`, entry `index-BnoeHh0N.js` `682.91 kB` + 9 lazy secondary page chunks).
+- **Playwright E2E (`msedge` headless vs `vite preview`)**: `10/10` pages rendered with `0` console errors, `0` page errors, `0` broken `NaN`/`undefined` values (only intentional text phrase `nol NaN/Infinity` on `Data & Methodology`), `0px` horizontal overflow across `1920x1080`, `1366x768`, `768x1024`, and `390x844`.
+- **Negative UI Assertions**: Verified `"Actual Only"`, `"Monthly Depreciation"`, `"Est. Asset Replacement"`, and `"ESTIMATED"` are absent from `Executive Overview`, `Financial Performance`, and `Asset Management` UI views.
+- **Refreshed Screenshots**: Updated `desktop_1920x1080.png`, `financial_1920x1080.png`, `asset_1920x1080.png`, `scenario_1920x1080.png`, `geospatial_1920x1080.png`, `laptop_1366x768.png`, `tablet_768x1024.png`, and `mobile_390x844.png` under `docs/dashboard/comparison/after/`.

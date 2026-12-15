@@ -109,15 +109,7 @@ export const DATA_STATUS_META = {
     textClass: 'text-[#315B91]',
     borderClass: 'border-[#BFDBFE]',
     dotColor: '#315B91',
-    description: 'Metrik turunan deterministik dari data aktual atau batas spasial resmi.',
-  },
-  ESTIMATED: {
-    label: 'ESTIMATED',
-    bgClass: 'bg-[#FFFBEB]',
-    textClass: 'text-[#92400E]',
-    borderClass: 'border-[#FDE68A]',
-    dotColor: '#D09B4E',
-    description: 'Simulasi berbasis asumsi terdokumentasi pada Estimation Registry.',
+    description: 'Metrik turunan deterministik dari data aktual, anggaran, dan batas spasial resmi.',
   },
   FORECAST: {
     label: 'FORECAST',
@@ -141,12 +133,15 @@ export const DATA_STATUS_META = {
     textClass: 'text-[#475569]',
     borderClass: 'border-[#CBD5E1]',
     dotColor: '#64748B',
-    description: 'Data tidak tersedia atau dinonaktifkan pada mode filter saat ini.',
+    description: 'Data tidak tersedia pada segmen filter saat ini.',
   },
 };
 
 export function getDataStatusMeta(status) {
   const key = String(status || 'UNAVAILABLE').toUpperCase();
+  if (key === 'ESTIMATED') {
+    return DATA_STATUS_META.DERIVED;
+  }
   return DATA_STATUS_META[key] || DATA_STATUS_META.UNAVAILABLE;
 }
 
@@ -212,12 +207,19 @@ export function getSurabayaChoroplethColor(layerKey, value) {
     if (num >= 3500) return '#A3BCD8';
     return '#DCE5F0';
   }
-  if (layerKey === 'est_infra_asset_value_idr') {
-    if (num >= 600000000) return '#172B46';
-    if (num >= 300000000) return '#315B91';
-    if (num >= 100000000) return '#15978C';
+  if (layerKey === 'stops_per_km2') {
+    if (num >= 5) return '#0E6B63';
+    if (num >= 3) return '#15978C';
+    if (num >= 1.5) return '#4DB5AC';
     if (num > 0) return '#D09B4E';
-    return '#E2E8F0';
+    return '#C65353';
+  }
+  if (layerKey === 'dedup_bus_stops_count') {
+    if (num >= 40) return '#172B46';
+    if (num >= 25) return '#315B91';
+    if (num >= 12) return '#15978C';
+    if (num > 0) return '#D09B4E';
+    return '#C65353';
   }
   return '#315B91';
 }

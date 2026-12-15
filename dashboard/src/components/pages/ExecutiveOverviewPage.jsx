@@ -8,24 +8,20 @@ import {
   ComposedChart,
   Legend,
   Line,
-  Pie,
-  PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import {
-  Bus,
   CaretRight,
   ChartBar,
   CheckCircle,
-  Eye,
   Info,
   MapTrifold,
   SlidersHorizontal,
   TrendUp,
-  WarningCircle,
 } from '@phosphor-icons/react';
 import { DataStatusBadge, SptiKpiCard } from '../SptiKpiCard.jsx';
 import {
@@ -44,39 +40,13 @@ import {
   generateDynamicInsights,
   getFilteredFleetItems,
   getFilteredRidershipSeries,
-  getScenarioKeySuffix,
   resolveEffectiveService,
 } from '../../utils/sptiCalc.js';
-
-const FLEET_COLORS = ['#315B91', '#15978C', '#D09B4E', '#172B46'];
-const COST_COLORS = ['#172B46', '#315B91', '#15978C', '#D09B4E', '#64748B', '#94A3B8'];
-
-function MaskedSectionNotice({ title, onEnableEstimated }) {
-  return (
-    <div className="h-[280px] flex flex-col items-center justify-center text-center px-4 bg-[#F8FAFC] rounded-lg border border-dashed border-[#CBD5E1]">
-      <WarningCircle size={28} weight="bold" className="text-[#D09B4E] mb-2" aria-hidden="true" />
-      <p className="text-sm font-semibold text-[#172B46] mb-1">
-        {title} Disembunyikan pada Mode Actual Only
-      </p>
-      <p className="text-xs text-[#475569] max-w-md mb-3">
-        Komponen biaya, pendapatan, dan simulasi armada berbasis asumsi Estimation Registry. Aktifkan mode Actual + Estimated untuk melihat analisis ini.
-      </p>
-      <button
-        type="button"
-        onClick={onEnableEstimated}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#315B91] text-white text-xs font-semibold hover:bg-[#172B46] transition-colors"
-      >
-        <Eye size={14} weight="bold" aria-hidden="true" />
-        <span>Beralih ke Actual + Estimated</span>
-      </button>
-    </div>
-  );
-}
 
 function CustomTooltip({ active, payload, label, mode = 'number' }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-md text-xs max-w-[260px]">
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-md text-xs max-w-[280px]">
       <div className="font-bold text-[#172B46] mb-1.5">{label}</div>
       <div className="space-y-1 tabular-nums">
         {payload.map((entry) => {
@@ -88,7 +58,10 @@ function CustomTooltip({ active, payload, label, mode = 'number' }) {
               ? formatPct(entry.value, 2)
               : formatInt(entry.value);
           return (
-            <div key={entry.dataKey || entry.name} className="flex items-center justify-between gap-3">
+            <div
+              key={entry.dataKey || entry.name}
+              className="flex items-center justify-between gap-3"
+            >
               <span className="flex items-center gap-1.5 text-[#475569]">
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
@@ -105,19 +78,40 @@ function CustomTooltip({ active, payload, label, mode = 'number' }) {
   );
 }
 
+function CorridorTooltip({ active, payload }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const item = payload[0]?.payload;
+  if (!item) return null;
+  return (
+    <div className="bg-white border border-[#E2E8F0] rounded-lg p-3 shadow-md text-xs max-w-[260px] space-y-1 tabular-nums">
+      <div className="font-bold text-[#172B46]">{item.route_name || item.corridor}</div>
+      <div className="text-[11px] font-semibold text-[#315B91]">{item.service_name}</div>
+      <div className="flex justify-between gap-4 pt-1 border-t border-[#E2E8F0]">
+        <span className="text-[#475569]">Armada Aktif</span>
+        <span className="font-bold text-[#0F172A]">{formatInt(item.active_units)} unit</span>
+      </div>
+      <div className="flex justify-between gap-4">
+        <span className="text-[#475569]">Panjang Rute</span>
+        <span className="font-semibold text-[#0F172A]">{formatDec(item.route_length_km, 2)} km</span>
+      </div>
+      <div className="flex justify-between gap-4">
+        <span className="text-[#475569]">Boardings (Nov 2026)</span>
+        <span className="font-semibold text-[#0F172A]">
+          {item.latest_boardings !== null && item.latest_boardings !== undefined
+            ? formatInt(item.latest_boardings)
+            : 'N/A'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function ExecutiveOverviewPage({
   spti,
   filters,
-  setFilters,
   onNavigatePage,
 }) {
-  const isActualOnly = filters.dataMode === 'actual_only';
   const effectiveService = resolveEffectiveService(filters);
-  const scenarioSuffix = getScenarioKeySuffix(filters.scenario);
-
-  const enableEstimated = () => {
-    setFilters((prev) => ({ ...prev, dataMode: 'actual_estimated' }));
-  };
 
   const ridershipSeries = useMemo(
     () => getFilteredRidershipSeries(spti, filters),
@@ -154,18 +148,28 @@ export default function ExecutiveOverviewPage({
     [spti, filters]
   );
 
-  const fleetReplacementValue = useMemo(() => {
-    const key = `replacement_value_${scenarioSuffix}`;
-    return filteredFleetItems.reduce(
-      (sum, item) => sum + Number(item[key] ?? item.replacement_value_base_idr ?? 0),
-      0
-    );
-  }, [filteredFleetItems, scenarioSuffix]);
-
-  const fleetBaselineQty = useMemo(
-    () => filteredFleetItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0),
+  const activeFleetFallback = useMemo(
+    () =>
+      filteredFleetItems.reduce(
+        (sum, item) => sum + Number(item.active_quantity_2026 ?? item.quantity ?? 0),
+        0
+      ),
     [filteredFleetItems]
   );
+
+  const corridorsMeta = spti?.active_fleet_corridors || {};
+  const corridorItems = useMemo(() => {
+    const items = Array.isArray(corridorsMeta.items) ? corridorsMeta.items : [];
+    if (effectiveService === 'Semua') return items;
+    return items.filter((item) => item.service_name === effectiveService);
+  }, [corridorsMeta.items, effectiveService]);
+
+  const budgetAnnual = useMemo(
+    () => (Array.isArray(spti?.budget_allocation?.annual) ? spti.budget_allocation.annual : []),
+    [spti]
+  );
+  const budgetSummary = spti?.budget_allocation?.summary || {};
+  const stopSummary = spti?.stop_points_summary || {};
 
   const ridershipForecastSeries = useMemo(() => {
     const tailActual = ridershipSeries.slice(-24).map((r) => ({
@@ -176,8 +180,7 @@ export default function ExecutiveOverviewPage({
       upper_95: null,
     }));
 
-    const showForecast =
-      filters.year === 'Semua' || filters.year === '2026';
+    const showForecast = filters.year === 'Semua' || filters.year === '2026';
 
     if (!showForecast || !spti?.forecasting?.services) {
       return tailActual;
@@ -228,52 +231,15 @@ export default function ExecutiveOverviewPage({
     }));
   }, [ridershipSeries]);
 
-  const costStructureData = useMemo(() => {
-    if (!latestAgg) return [];
-    const raw = [
-      { name: 'Kru & Pengemudi', value: latestAgg.driver_crew_cost_idr },
-      { name: 'BBM (Solar/Bensin)', value: latestAgg.fuel_cost_idr },
-      { name: 'Pemeliharaan Armada', value: latestAgg.maintenance_cost_idr },
-      { name: 'Asuransi & Kebersihan', value: latestAgg.insurance_admin_clean_idr },
-      { name: 'Overhead & Ticketing', value: latestAgg.overhead_ticketing_idr },
-      { name: 'Pemeliharaan Halte', value: latestAgg.infra_maint_idr },
-    ];
-    const total = raw.reduce((s, x) => s + x.value, 0);
-    return raw.map((x) => ({
-      ...x,
-      pct: total > 0 ? (x.value / total) * 100 : 0,
-    }));
-  }, [latestAgg]);
-
-  const assetPortfolioBars = useMemo(() => {
-    const items = Array.isArray(spti?.asset_register?.items) ? spti.asset_register.items : [];
-    const groups = new Map();
-    for (const item of items) {
-      if (
-        filters.service !== 'Semua' &&
-        item.asset_group === 'Rolling Stock' &&
-        item.service_name !== filters.service
-      ) {
-        continue;
-      }
-      if (
-        filters.vehicleType !== 'Semua' &&
-        item.asset_group === 'Rolling Stock' &&
-        item.asset_name !== filters.vehicleType
-      ) {
-        continue;
-      }
-      const key = item.asset_group || 'Lainnya';
-      const valKey = `replacement_value_${scenarioSuffix}`;
-      const val = Number(item[valKey] ?? item.replacement_value_base_idr ?? 0);
-      groups.set(key, (groups.get(key) || 0) + val);
+  const latestCostSplit = useMemo(() => {
+    if (!latestAgg || !latestAgg.operating_cost_idr) {
+      return { fuelPct: 0, maintPct: 0 };
     }
-    return Array.from(groups.entries()).map(([group, value]) => ({
-      group,
-      value_idr: value,
-      value_miliar: Number((value / 1e9).toFixed(2)),
-    }));
-  }, [spti, filters.service, filters.vehicleType, scenarioSuffix]);
+    return {
+      fuelPct: (latestAgg.fuel_cost_idr / latestAgg.operating_cost_idr) * 100,
+      maintPct: (latestAgg.maintenance_cost_idr / latestAgg.operating_cost_idr) * 100,
+    };
+  }, [latestAgg]);
 
   const productivityRows = useMemo(() => {
     if (!latestAgg) return [];
@@ -283,16 +249,17 @@ export default function ExecutiveOverviewPage({
 
     const rows = latestFinByService.map((f) => {
       const op = latestOpByService.find((o) => o.service_name === f.service_name);
+      const opCost = Number(f.operating_cost_idr ?? f.cash_opex_idr ?? 0);
       return {
         service_name: f.service_name,
         total_fleet: f.total_fleet,
         active_fleet: f.active_fleet,
-        availability_pct: op?.availability_pct ?? 0,
+        corridors_active: op?.corridors_active ?? (f.service_name === 'Suroboyo Bus' ? 4 : 13),
         total_trips: f.total_trips,
-        vehicle_km: f.vehicle_km,
         pax_per_trip: op?.pax_per_trip ?? 0,
         pax_per_vehicle_day: op?.pax_per_vehicle_day ?? 0,
         opex_per_pax_idr: f.opex_per_pax_idr,
+        operating_cost_idr: opCost,
         farebox_recovery_pct: f.farebox_recovery_pct,
       };
     });
@@ -302,34 +269,44 @@ export default function ExecutiveOverviewPage({
         service_name: 'Gabungan Layanan',
         total_fleet: latestAgg.total_fleet,
         active_fleet: latestAgg.active_fleet,
-        availability_pct: latestAgg.availability_pct,
+        corridors_active: corridorsMeta.corridors_count || 17,
         total_trips: latestAgg.total_trips,
-        vehicle_km: latestAgg.vehicle_km,
         pax_per_trip: latestAgg.pax_per_trip,
         pax_per_vehicle_day: latestAgg.pax_per_vehicle_day,
         opex_per_pax_idr: latestAgg.opex_per_pax_idr,
+        operating_cost_idr: latestAgg.operating_cost_idr,
         farebox_recovery_pct: latestAgg.farebox_recovery_pct,
       });
     }
     return rows;
-  }, [latestAgg, finRows, opRows]);
+  }, [latestAgg, finRows, opRows, corridorsMeta.corridors_count]);
 
   const insights = useMemo(
     () => generateDynamicInsights(spti, filters, monthlyAgg, ridershipSeries),
     [spti, filters, monthlyAgg, ridershipSeries]
   );
 
-  const assetSummary = spti?.asset_register?.summary || {};
-  const grandTotalReplacement =
-    filters.scenario === 'low'
-      ? assetSummary.grand_total_replacement_low_idr
-      : filters.scenario === 'high'
-      ? assetSummary.grand_total_replacement_high_idr
-      : assetSummary.grand_total_replacement_base_idr;
-
   const latestYmLabel = latestRidership
     ? formatYearMonthLabel(latestRidership.year_month)
     : 'N/A';
+
+  const activeFleetDisplay =
+    effectiveService === 'Semua' && filters.vehicleType === 'Semua' && !latestAgg
+      ? corridorsMeta.total_active || 180
+      : latestAgg?.active_fleet ?? activeFleetFallback;
+
+  const activeFleetSub = useMemo(() => {
+    if (effectiveService === 'Suroboyo Bus') {
+      return `4 koridor R1/R2/R4/R5 (${formatInt(latestAgg?.total_fleet ?? 65)} terdaftar)`;
+    }
+    if (effectiveService === 'WiraWiri Suroboyo') {
+      return `13 koridor FD 02 s.d. FD 14`;
+    }
+    if (latestAgg && latestAgg.year_month !== '2026-11') {
+      return `Periode ${formatYearMonthLabel(latestAgg.year_month)} | ${formatInt(latestAgg.total_fleet)} terdaftar`;
+    }
+    return `${formatInt(corridorsMeta.suroboyo_bus_active || 40)} Suroboyo Bus · ${formatInt(corridorsMeta.wirawiri_active || 140)} WiraWiri`;
+  }, [effectiveService, latestAgg, corridorsMeta]);
 
   return (
     <div className="space-y-6">
@@ -346,79 +323,63 @@ export default function ExecutiveOverviewPage({
           />
 
           <SptiKpiCard
-            label="Fleet Inventory (Terdaftar)"
-            value={formatInt(latestAgg?.total_fleet ?? fleetBaselineQty)}
-            subValue={
-              latestAgg
-                ? `Aktif: ${formatInt(latestAgg.active_fleet)} unit (${formatDec(latestAgg.availability_pct, 1)}%)`
-                : `Baseline ${formatInt(fleetBaselineQty)} unit`
-            }
-            dataStatus="ESTIMATED"
+            label="Armada Aktif Operasional"
+            value={`${formatInt(activeFleetDisplay)} unit`}
+            subValue={activeFleetSub}
+            dataStatus="DERIVED"
             accentColor="#172B46"
-            masked={isActualOnly}
-            onEnableEstimated={enableEstimated}
           />
 
           <SptiKpiCard
-            label="Est. Fare Revenue (Bulanan)"
+            label="Fare Revenue (Rp5.000/pax)"
             value={latestAgg ? formatIdrCompact(latestAgg.fare_revenue_idr) : 'N/A'}
             subValue={
               latestAgg
-                ? `Rev/Pax: ${formatIdrFull(latestAgg.revenue_per_pax_idr)}`
+                ? `Tarif ${formatIdrFull(latestAgg.revenue_per_pax_idr)}/pax | ${formatYearMonthLabel(latestAgg.year_month)}`
                 : undefined
             }
-            dataStatus="ESTIMATED"
+            dataStatus="DERIVED"
             accentColor="#15978C"
-            masked={isActualOnly}
-            onEnableEstimated={enableEstimated}
           />
 
           <SptiKpiCard
-            label="Est. Cash OPEX (Bulanan)"
-            value={latestAgg ? formatIdrCompact(latestAgg.cash_opex_idr) : 'N/A'}
+            label="Operating Cost (BBM & Pemeliharaan)"
+            value={latestAgg ? formatIdrCompact(latestAgg.operating_cost_idr) : 'N/A'}
             subValue={
               latestAgg
-                ? `Economic Cost: ${formatIdrCompact(latestAgg.total_economic_cost_idr)}`
+                ? `BBM ${formatIdrCompact(latestAgg.fuel_cost_idr)} · Maint ${formatIdrCompact(latestAgg.maintenance_cost_idr)}`
                 : undefined
             }
-            dataStatus="ESTIMATED"
+            dataStatus="DERIVED"
             accentColor="#C65353"
-            masked={isActualOnly}
-            onEnableEstimated={enableEstimated}
           />
 
           <SptiKpiCard
-            label="Est. Asset Replacement (Armada)"
-            value={formatIdrCompact(fleetReplacementValue)}
-            subValue={
-              filters.service === 'Semua' && filters.vehicleType === 'Semua'
-                ? `Total Ekosistem (+Support+Halte): ${formatIdrCompact(grandTotalReplacement)}`
-                : `${formatInt(fleetBaselineQty)} unit pada filter aktif`
-            }
-            dataStatus="ESTIMATED"
+            label="Titik Pemberhentian Surabaya"
+            value={`${formatInt(stopSummary.total_physical_sites || 765)} lokasi fisik`}
+            subValue={`${formatInt(stopSummary.premium || 18)} Premium · ${formatInt(stopSummary.standard || 183)} Standar · ${formatInt(stopSummary.simple || 564)} Sederhana (${formatInt(stopSummary.raw_osm_points || 1038)} OSM)`}
+            dataStatus="DERIVED"
             accentColor="#D09B4E"
-            masked={isActualOnly}
-            onEnableEstimated={enableEstimated}
           />
 
           <SptiKpiCard
             label="Farebox Recovery Ratio"
             value={latestAgg ? formatPct(latestAgg.farebox_recovery_pct, 2) : 'N/A'}
-            subValue="Fare Revenue / Cash OPEX"
+            subValue="Fare Revenue / Operating Cost"
             deltaLabel={
               latestAgg
-                ? latestAgg.farebox_recovery_pct >= 60
-                  ? 'Recovery > 60%'
+                ? latestAgg.farebox_recovery_pct >= 100
+                  ? 'Surplus BBM+Maint'
+                  : latestAgg.farebox_recovery_pct >= 60
+                  ? 'Recovery >= 60%'
                   : 'Recovery < 60%'
                 : undefined
             }
             deltaDirection={
               latestAgg && latestAgg.farebox_recovery_pct >= 60 ? 'up' : 'down'
             }
-            dataStatus="ESTIMATED"
+            dataStatus="DERIVED"
             accentColor="#315B91"
-            masked={isActualOnly}
-            onEnableEstimated={enableEstimated}
           />
         </div>
       </section>
@@ -429,7 +390,7 @@ export default function ExecutiveOverviewPage({
             variant="compact"
             label="MoM Growth"
             value={momPct !== null ? formatPct(momPct, 2, true) : 'N/A'}
-            subValue={`vs bulan sebelumnya`}
+            subValue="vs bulan sebelumnya"
             dataStatus="DERIVED"
             accentColor={momPct >= 0 ? '#15978C' : '#C65353'}
           />
@@ -443,51 +404,35 @@ export default function ExecutiveOverviewPage({
           />
           <SptiKpiCard
             variant="compact"
-            label="Pax / Vehicle / Day"
+            label="Pax / Armada Aktif / Hari"
             value={latestAgg ? formatDec(latestAgg.pax_per_vehicle_day, 1) : 'N/A'}
             subValue={latestAgg ? `${formatDec(latestAgg.pax_per_trip, 1)} pax/rit` : undefined}
-            dataStatus="ESTIMATED"
+            dataStatus="DERIVED"
             accentColor="#315B91"
-            masked={isActualOnly}
-            onEnableEstimated={enableEstimated}
           />
           <SptiKpiCard
             variant="compact"
-            label="Cash OPEX / Pax"
+            label="Subsidi Cost / Penumpang"
             value={latestAgg ? formatIdrFull(latestAgg.opex_per_pax_idr) : 'N/A'}
-            subValue={
-              latestAgg
-                ? `Gap/Pax: ${formatIdrFull(latestAgg.funding_gap_per_pax_idr)}`
-                : undefined
-            }
-            dataStatus="ESTIMATED"
+            subValue="BBM + Pemeliharaan / Pax"
+            dataStatus="DERIVED"
             accentColor="#172B46"
-            masked={isActualOnly}
-            onEnableEstimated={enableEstimated}
           />
           <SptiKpiCard
             variant="compact"
-            label="Monthly Funding Gap"
-            value={latestAgg ? formatIdrCompact(latestAgg.cash_funding_gap_idr) : 'N/A'}
-            subValue={
-              latestAgg
-                ? `Econ Gap: ${formatIdrCompact(latestAgg.economic_funding_gap_idr)}`
-                : undefined
-            }
-            dataStatus="ESTIMATED"
-            accentColor="#C65353"
-            masked={isActualOnly}
-            onEnableEstimated={enableEstimated}
+            label="Alokasi Anggaran 2026"
+            value={formatIdrCompact(budgetSummary.year_2026_est_idr)}
+            subValue={`${formatIdrCompact(budgetSummary.monthly_2026_idr)}/bulan`}
+            dataStatus="DERIVED"
+            accentColor="#315B91"
           />
           <SptiKpiCard
             variant="compact"
-            label="Monthly Depreciation"
-            value={latestAgg ? formatIdrCompact(latestAgg.depreciation_idr) : 'N/A'}
-            subValue="Straight-line 10% residu"
-            dataStatus="ESTIMATED"
+            label="Rencana Anggaran 2027"
+            value={formatIdrCompact(budgetSummary.plan_2027_idr, 1)}
+            subValue={`+${formatDec(budgetSummary.yoy_2027_pct, 1)}% | Ideal ${formatIdrCompact(budgetSummary.ideal_2027_idr, 0)}`}
+            dataStatus="DERIVED"
             accentColor="#D09B4E"
-            masked={isActualOnly}
-            onEnableEstimated={enableEstimated}
           />
         </div>
       </section>
@@ -510,7 +455,10 @@ export default function ExecutiveOverviewPage({
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={ridershipForecastSeries} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
+              <ComposedChart
+                data={ridershipForecastSeries}
+                margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis dataKey="year_month" tick={{ fontSize: 11, fill: '#475569' }} />
                 <YAxis
@@ -527,6 +475,7 @@ export default function ExecutiveOverviewPage({
                   fill="#315B91"
                   fillOpacity={0.12}
                   connectNulls
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -535,6 +484,7 @@ export default function ExecutiveOverviewPage({
                   stroke="#315B91"
                   strokeWidth={2.5}
                   dot={false}
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -544,6 +494,7 @@ export default function ExecutiveOverviewPage({
                   strokeWidth={2.5}
                   strokeDasharray="5 4"
                   dot={{ r: 3 }}
+                  isAnimationActive={false}
                 />
               </ComposedChart>
             </ResponsiveContainer>
@@ -554,7 +505,7 @@ export default function ExecutiveOverviewPage({
           <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
               <h2 className="text-sm font-bold text-[#172B46]">
-                Service Performance (Suroboyo Bus vs WiraWiri Suroboyo)
+                Service Performance (Suroboyo Bus vs WiraWiri)
               </h2>
               <p className="text-xs text-[#475569]">
                 Perbandingan boardings bulanan 18 bulan terakhir tanpa imputasi sintetis
@@ -564,7 +515,10 @@ export default function ExecutiveOverviewPage({
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={serviceComparisonSeries} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
+              <BarChart
+                data={serviceComparisonSeries}
+                margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis dataKey="year_month" tick={{ fontSize: 11, fill: '#475569' }} />
                 <YAxis
@@ -573,8 +527,20 @@ export default function ExecutiveOverviewPage({
                 />
                 <Tooltip content={<CustomTooltip mode="number" />} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="suroboyo_bus" name="Suroboyo Bus" fill="#315B91" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="wirawiri" name="WiraWiri Suroboyo" fill="#15978C" radius={[3, 3, 0, 0]} />
+                <Bar
+                  dataKey="suroboyo_bus"
+                  name="Suroboyo Bus"
+                  fill="#315B91"
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="wirawiri"
+                  name="WiraWiri Suroboyo"
+                  fill="#15978C"
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -586,114 +552,106 @@ export default function ExecutiveOverviewPage({
           <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
               <h2 className="text-sm font-bold text-[#172B46]">
-                Revenue vs Operating Cost ({filters.scenario.toUpperCase()})
+                Alokasi Dana Anggaran Pemkot Surabaya (2022-2027 vs Ideal Rp660 M)
               </h2>
               <p className="text-xs text-[#475569]">
-                Pendapatan tiket estimasi dibandingkan Cash OPEX &amp; Total Economic Cost
+                Rencana 2027 Rp378,0 M (+2,7% vs 2026) baru memenuhi 57,27% kebutuhan ideal Rp660 M/tahun
               </p>
             </div>
-            <DataStatusBadge status="ESTIMATED" compact />
+            <DataStatusBadge status="DERIVED" compact />
           </div>
-          {isActualOnly ? (
-            <MaskedSectionNotice title="Grafik Revenue vs OPEX" onEnableEstimated={enableEstimated} />
-          ) : (
-            <div className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={monthlyAgg.slice(-18)} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="year_month" tick={{ fontSize: 11, fill: '#475569' }} />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: '#475569' }}
-                    tickFormatter={(v) => `${formatDec(v / 1e9, 1)}M`}
-                  />
-                  <Tooltip content={<CustomTooltip mode="idr" />} />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <Bar dataKey="fare_revenue_idr" name="Est. Fare Revenue" fill="#15978C" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="cash_opex_idr" name="Est. Cash OPEX" fill="#C65353" radius={[3, 3, 0, 0]} />
-                  <Line
-                    type="monotone"
-                    dataKey="total_economic_cost_idr"
-                    name="Total Economic Cost"
-                    stroke="#D09B4E"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+          <div className="h-[300px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart
+                data={budgetAnnual}
+                margin={{ top: 12, right: 16, left: 4, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#475569' }} />
+                <YAxis
+                  domain={[0, 720000000000]}
+                  tick={{ fontSize: 11, fill: '#475569' }}
+                  tickFormatter={(v) => `Rp${Math.round(v / 1e9)}M`}
+                />
+                <Tooltip content={<CustomTooltip mode="idr" />} />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <ReferenceLine
+                  y={budgetSummary.ideal_2027_idr || 660000000000}
+                  stroke="#C65353"
+                  strokeDasharray="5 4"
+                  strokeWidth={2}
+                />
+                <Bar
+                  dataKey="allocated_budget_idr"
+                  name="Alokasi Anggaran APBD"
+                  fill="#315B91"
+                  radius={[4, 4, 0, 0]}
+                  isAnimationActive={false}
+                >
+                  {budgetAnnual.map((entry) => (
+                    <Cell
+                      key={entry.year}
+                      fill={entry.year >= 2026 ? '#15978C' : '#315B91'}
+                    />
+                  ))}
+                </Bar>
+                <Line
+                  type="monotone"
+                  dataKey="ideal_budget_idr"
+                  name="Kebutuhan Ideal (Rp660 M)"
+                  stroke="#C65353"
+                  strokeWidth={2}
+                  strokeDasharray="5 4"
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         <div className="spti-card p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
               <h2 className="text-sm font-bold text-[#172B46]">
-                Fleet Composition (65 / 89 / 18 / 19)
+                Fare Revenue vs Operating Cost (BBM &amp; Pemeliharaan)
               </h2>
               <p className="text-xs text-[#475569]">
-                Komposisi baseline 191 unit armada Suroboyo Bus &amp; WiraWiri Suroboyo
+                Pendapatan tiket Rp5.000/pax dibandingkan biaya subsidi langsung BBM &amp; pemeliharaan ({(filters.scenario || 'base').toUpperCase()})
               </p>
             </div>
-            <DataStatusBadge status="ESTIMATED" compact />
+            <DataStatusBadge status="DERIVED" compact />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <div className="md:col-span-6 h-[260px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={filteredFleetItems}
-                    dataKey="quantity"
-                    nameKey="vehicle_type"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={56}
-                    outerRadius={92}
-                    paddingAngle={2}
-                  >
-                    {filteredFleetItems.map((entry, idx) => (
-                      <Cell
-                        key={entry.category_id}
-                        fill={FLEET_COLORS[idx % FLEET_COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(val, name) => [`${formatInt(val)} unit`, name]}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="md:col-span-6 space-y-2.5">
-              {filteredFleetItems.map((item, idx) => {
-                const share =
-                  fleetBaselineQty > 0 ? (item.quantity / fleetBaselineQty) * 100 : 0;
-                return (
-                  <div
-                    key={item.category_id}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0] text-xs"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: FLEET_COLORS[idx % FLEET_COLORS.length] }}
-                      />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-[#172B46] truncate">
-                          {item.vehicle_type}
-                        </div>
-                        <div className="text-[11px] text-[#475569] truncate">
-                          {item.service_name}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-right tabular-nums shrink-0">
-                      <div className="font-bold text-[#0F172A]">{formatInt(item.quantity)} unit</div>
-                      <div className="text-[11px] text-[#475569]">{formatDec(share, 1)}%</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          <div className="h-[300px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={monthlyAgg.slice(-18)}
+                margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="year_month" tick={{ fontSize: 11, fill: '#475569' }} />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#475569' }}
+                  tickFormatter={(v) => `${formatDec(v / 1e9, 1)}M`}
+                />
+                <Tooltip content={<CustomTooltip mode="idr" />} />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar
+                  dataKey="fare_revenue_idr"
+                  name="Fare Revenue (Rp5.000/pax)"
+                  fill="#15978C"
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="operating_cost_idr"
+                  name="Operating Cost (BBM & Pemeliharaan)"
+                  fill="#C65353"
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
+                />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </div>
       </section>
@@ -703,80 +661,97 @@ export default function ExecutiveOverviewPage({
           <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
               <h2 className="text-sm font-bold text-[#172B46]">
-                Cash OPEX Cost Structure ({latestAgg ? formatYearMonthLabel(latestAgg.year_month) : 'N/A'})
+                Armada Aktif per Koridor (17 Koridor = 180 Unit)
               </h2>
               <p className="text-xs text-[#475569]">
-                Komposisi komponen biaya operasional tunai bulanan
+                Biru: Suroboyo Bus (40 unit di 4 koridor) | Teal: WiraWiri Suroboyo (140 unit di 13 koridor)
               </p>
             </div>
-            <DataStatusBadge status="ESTIMATED" compact />
+            <DataStatusBadge status="DERIVED" compact />
           </div>
-          {isActualOnly ? (
-            <MaskedSectionNotice title="Struktur Biaya Operasional" onEnableEstimated={enableEstimated} />
-          ) : (
-            <div className="h-[290px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={costStructureData}
-                  layout="vertical"
-                  margin={{ top: 6, right: 20, left: 10, bottom: 0 }}
+          <div className="h-[300px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={corridorItems}
+                margin={{ top: 8, right: 12, left: 0, bottom: 18 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis
+                  dataKey="corridor"
+                  tick={{ fontSize: 10, fill: '#475569' }}
+                  interval={0}
+                  angle={-28}
+                  textAnchor="end"
+                  height={44}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#475569' }}
+                  allowDecimals={false}
+                />
+                <Tooltip content={<CorridorTooltip />} />
+                <Bar
+                  dataKey="active_units"
+                  name="Unit Aktif"
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis
-                    type="number"
-                    tick={{ fontSize: 11, fill: '#475569' }}
-                    tickFormatter={(v) => formatIdrCompact(v, 1)}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={145}
-                    tick={{ fontSize: 11, fill: '#0F172A' }}
-                  />
-                  <Tooltip content={<CustomTooltip mode="idr" />} />
-                  <Bar dataKey="value" name="Biaya Bulanan" radius={[0, 4, 4, 0]}>
-                    {costStructureData.map((entry, idx) => (
-                      <Cell key={entry.name} fill={COST_COLORS[idx % COST_COLORS.length]} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+                  {corridorItems.map((entry) => (
+                    <Cell
+                      key={entry.corridor}
+                      fill={entry.service_name === 'Suroboyo Bus' ? '#315B91' : '#15978C'}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         <div className="spti-card p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
               <h2 className="text-sm font-bold text-[#172B46]">
-                Monthly Funding Gap Trend (Cash vs Economic Gap)
+                Struktur Biaya Subsidi (BBM vs Pemeliharaan)
               </h2>
               <p className="text-xs text-[#475569]">
-                Selisih antara estimasi pendapatan tiket dan biaya operasional maupun biaya ekonomi
+                Komposisi bulanan biaya operasional subsidi langsung 12 bulan terakhir ({latestAgg ? formatYearMonthLabel(latestAgg.year_month) : 'N/A'}: BBM {formatDec(latestCostSplit.fuelPct, 1)}% | Maint {formatDec(latestCostSplit.maintPct, 1)}%)
               </p>
             </div>
-            <DataStatusBadge status="ESTIMATED" compact />
+            <DataStatusBadge status="DERIVED" compact />
           </div>
-          {isActualOnly ? (
-            <MaskedSectionNotice title="Tren Funding Gap" onEnableEstimated={enableEstimated} />
-          ) : (
-            <div className="h-[290px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={monthlyAgg.slice(-18)} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="year_month" tick={{ fontSize: 11, fill: '#475569' }} />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: '#475569' }}
-                    tickFormatter={(v) => `${formatDec(v / 1e9, 1)}M`}
-                  />
-                  <Tooltip content={<CustomTooltip mode="idr" />} />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <Bar dataKey="cash_funding_gap_idr" name="Cash Funding Gap" fill="#C65353" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="economic_funding_gap_idr" name="Economic Funding Gap" fill="#D09B4E" radius={[3, 3, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+          <div className="h-[300px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={monthlyAgg.slice(-12)}
+                margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="year_month" tick={{ fontSize: 11, fill: '#475569' }} />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#475569' }}
+                  tickFormatter={(v) => `${formatDec(v / 1e9, 1)}M`}
+                />
+                <Tooltip content={<CustomTooltip mode="idr" />} />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar
+                  dataKey="fuel_cost_idr"
+                  stackId="opcost"
+                  name="Subsidi BBM"
+                  fill="#315B91"
+                  radius={[0, 0, 0, 0]}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="maintenance_cost_idr"
+                  stackId="opcost"
+                  name="Pemeliharaan Armada"
+                  fill="#D09B4E"
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </section>
 
@@ -785,47 +760,44 @@ export default function ExecutiveOverviewPage({
           <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
               <h2 className="text-sm font-bold text-[#172B46]">
-                Asset Portfolio Replacement Value
+                Tren Defisit Operasional (Operating Cost - Fare Revenue)
               </h2>
               <p className="text-xs text-[#475569]">
-                Perbandingan nilai penggantian armada, dukungan onboard, dan 765 titik halte
+                Nilai positif menunjukkan defisit BBM+Pemeliharaan; nilai negatif berarti Fare Revenue melampaui biaya BBM+Pemeliharaan
               </p>
             </div>
-            <DataStatusBadge status="ESTIMATED" compact />
+            <DataStatusBadge status="DERIVED" compact />
           </div>
-          {isActualOnly ? (
-            <MaskedSectionNotice title="Portofolio Aset" onEnableEstimated={enableEstimated} />
-          ) : (
-            <div className="h-[260px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={assetPortfolioBars}
-                  layout="vertical"
-                  margin={{ top: 6, right: 20, left: 10, bottom: 0 }}
+          <div className="h-[270px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={monthlyAgg.slice(-18)}
+                margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="year_month" tick={{ fontSize: 10, fill: '#475569' }} />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#475569' }}
+                  tickFormatter={(v) => `${formatDec(v / 1e9, 1)}M`}
+                />
+                <Tooltip content={<CustomTooltip mode="idr" />} />
+                <ReferenceLine y={0} stroke="#64748B" strokeWidth={1.5} />
+                <Bar
+                  dataKey="funding_gap_idr"
+                  name="Selisih (Operating Cost - Fare Revenue)"
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis
-                    type="number"
-                    tick={{ fontSize: 11, fill: '#475569' }}
-                    tickFormatter={(v) => `Rp${formatDec(v, 0)}M`}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="group"
-                    width={125}
-                    tick={{ fontSize: 11, fill: '#0F172A' }}
-                  />
-                  <Tooltip
-                    formatter={(val, name, props) => [
-                      formatIdrCompact(props.payload.value_idr),
-                      'Nilai Penggantian',
-                    ]}
-                  />
-                  <Bar dataKey="value_miliar" name="Nilai Penggantian (Miliar)" fill="#315B91" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+                  {monthlyAgg.slice(-18).map((entry) => (
+                    <Cell
+                      key={entry.year_month}
+                      fill={entry.funding_gap_idr > 0 ? '#C65353' : '#15978C'}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         <div className="xl:col-span-7 spti-card p-4 sm:p-5 overflow-hidden">
@@ -835,56 +807,52 @@ export default function ExecutiveOverviewPage({
                 Operational Productivity Matrix ({latestAgg ? formatYearMonthLabel(latestAgg.year_month) : 'N/A'})
               </h2>
               <p className="text-xs text-[#475569]">
-                Ringkasan produktivitas armada dan biaya per penumpang antar layanan
+                Ringkasan produktivitas armada aktif, koridor, dan biaya subsidi BBM+Pemeliharaan per penumpang
               </p>
             </div>
-            <DataStatusBadge status="ESTIMATED" compact />
+            <DataStatusBadge status="DERIVED" compact />
           </div>
-          {isActualOnly ? (
-            <MaskedSectionNotice title="Tabel Produktivitas Operasional" onEnableEstimated={enableEstimated} />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-[#E2E8F0] text-[#475569] text-left">
-                    <th className="py-2 pr-3 font-semibold">Layanan</th>
-                    <th className="py-2 px-2 text-right font-semibold">Aktif/Total</th>
-                    <th className="py-2 px-2 text-right font-semibold">Avail.</th>
-                    <th className="py-2 px-2 text-right font-semibold">Trips</th>
-                    <th className="py-2 px-2 text-right font-semibold">Pax/Trip</th>
-                    <th className="py-2 px-2 text-right font-semibold">Pax/Veh/Day</th>
-                    <th className="py-2 px-2 text-right font-semibold">OPEX/Pax</th>
-                    <th className="py-2 pl-2 text-right font-semibold">Recovery</th>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] text-[#475569] text-left">
+                  <th className="py-2 pr-3 font-semibold">Layanan</th>
+                  <th className="py-2 px-2 text-right font-semibold">Aktif / Terdaftar</th>
+                  <th className="py-2 px-2 text-right font-semibold">Koridor</th>
+                  <th className="py-2 px-2 text-right font-semibold">Trips</th>
+                  <th className="py-2 px-2 text-right font-semibold">Pax/Trip</th>
+                  <th className="py-2 px-2 text-right font-semibold">Pax/Unit/Hari</th>
+                  <th className="py-2 px-2 text-right font-semibold">Cost/Pax</th>
+                  <th className="py-2 pl-2 text-right font-semibold">Recovery</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0] tabular-nums">
+                {productivityRows.map((row) => (
+                  <tr
+                    key={row.service_name}
+                    className={
+                      row.service_name === 'Gabungan Layanan'
+                        ? 'bg-[#F4F6F9] font-semibold text-[#172B46]'
+                        : 'text-[#0F172A]'
+                    }
+                  >
+                    <td className="py-2.5 pr-3 font-semibold">{row.service_name}</td>
+                    <td className="py-2.5 px-2 text-right">
+                      {formatInt(row.active_fleet)} / {formatInt(row.total_fleet)}
+                    </td>
+                    <td className="py-2.5 px-2 text-right">{formatInt(row.corridors_active)}</td>
+                    <td className="py-2.5 px-2 text-right">{formatInt(row.total_trips)}</td>
+                    <td className="py-2.5 px-2 text-right">{formatDec(row.pax_per_trip, 1)}</td>
+                    <td className="py-2.5 px-2 text-right">{formatDec(row.pax_per_vehicle_day, 1)}</td>
+                    <td className="py-2.5 px-2 text-right">{formatIdrFull(row.opex_per_pax_idr)}</td>
+                    <td className="py-2.5 pl-2 text-right font-semibold text-[#315B91]">
+                      {formatDec(row.farebox_recovery_pct, 2)}%
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E2E8F0] tabular-nums">
-                  {productivityRows.map((row) => (
-                    <tr
-                      key={row.service_name}
-                      className={
-                        row.service_name === 'Gabungan Layanan'
-                          ? 'bg-[#F4F6F9] font-semibold text-[#172B46]'
-                          : 'text-[#0F172A]'
-                      }
-                    >
-                      <td className="py-2.5 pr-3 font-semibold">{row.service_name}</td>
-                      <td className="py-2.5 px-2 text-right">
-                        {formatInt(row.active_fleet)} / {formatInt(row.total_fleet)}
-                      </td>
-                      <td className="py-2.5 px-2 text-right">{formatDec(row.availability_pct, 1)}%</td>
-                      <td className="py-2.5 px-2 text-right">{formatInt(row.total_trips)}</td>
-                      <td className="py-2.5 px-2 text-right">{formatDec(row.pax_per_trip, 1)}</td>
-                      <td className="py-2.5 px-2 text-right">{formatDec(row.pax_per_vehicle_day, 1)}</td>
-                      <td className="py-2.5 px-2 text-right">{formatIdrFull(row.opex_per_pax_idr)}</td>
-                      <td className="py-2.5 pl-2 text-right font-semibold text-[#315B91]">
-                        {formatDec(row.farebox_recovery_pct, 2)}%
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex flex-wrap gap-2">
             <button

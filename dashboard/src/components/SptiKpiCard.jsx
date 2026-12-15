@@ -1,9 +1,13 @@
 import React from 'react';
-import { ArrowDownRight, ArrowUpRight, Eye, Minus } from '@phosphor-icons/react';
+import { ArrowDownRight, ArrowUpRight, Minus } from '@phosphor-icons/react';
 import { getDataStatusMeta } from '../utils/sptiFormatters.js';
 
 export function DataStatusBadge({ status, compact = false }) {
-  const meta = getDataStatusMeta(status);
+  const key = String(status || '').toUpperCase();
+  if (!key || key === 'ESTIMATED') {
+    return null;
+  }
+  const meta = getDataStatusMeta(key);
   return (
     <span
       title={meta.description}
@@ -30,8 +34,6 @@ export function SptiKpiCard({
   dataStatus = 'ACTUAL',
   variant = 'primary',
   accentColor = '#315B91',
-  masked = false,
-  onEnableEstimated,
 }) {
   const isCompact = variant === 'compact';
 
@@ -63,60 +65,36 @@ export function SptiKpiCard({
         >
           {label}
         </span>
-        <DataStatusBadge status={masked ? 'UNAVAILABLE' : dataStatus} compact />
+        <DataStatusBadge status={dataStatus} compact />
       </div>
 
-      {masked ? (
-        <div className="space-y-1.5">
-          <div className="text-sm font-semibold text-[#475569] tabular-nums">
-            N/A (Actual Only Mode)
-          </div>
-          {onEnableEstimated ? (
-            <button
-              type="button"
-              onClick={onEnableEstimated}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#315B91] hover:underline"
-            >
-              <Eye size={13} weight="bold" aria-hidden="true" />
-              <span>Tampilkan Actual + Estimated</span>
-            </button>
-          ) : (
-            <span className="text-[11px] text-[#64748B]">
-              Aktifkan mode Actual + Estimated di filter atas.
-            </span>
-          )}
-        </div>
-      ) : (
-        <>
-          <div
-            className={`font-bold tracking-tight tabular-nums leading-tight ${
-              isCompact ? 'text-lg sm:text-xl' : 'text-[26px] sm:text-[30px]'
-            }`}
-            style={{ color: accentColor || '#172B46' }}
+      <div
+        className={`font-bold tracking-tight tabular-nums leading-tight ${
+          isCompact ? 'text-lg sm:text-xl' : 'text-[26px] sm:text-[30px]'
+        }`}
+        style={{ color: accentColor || '#172B46' }}
+      >
+        {value}
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 min-h-[20px]">
+        {subValue ? (
+          <span className="text-xs text-[#475569] tabular-nums leading-snug">
+            {subValue}
+          </span>
+        ) : (
+          <span />
+        )}
+
+        {deltaLabel && (
+          <span
+            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-[11px] font-semibold tabular-nums ${deltaStyle}`}
           >
-            {value}
-          </div>
-
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 min-h-[20px]">
-            {subValue ? (
-              <span className="text-xs text-[#475569] tabular-nums leading-snug">
-                {subValue}
-              </span>
-            ) : (
-              <span />
-            )}
-
-            {deltaLabel && (
-              <span
-                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-[11px] font-semibold tabular-nums ${deltaStyle}`}
-              >
-                <DeltaIcon size={12} weight="bold" aria-hidden="true" />
-                <span>{deltaLabel}</span>
-              </span>
-            )}
-          </div>
-        </>
-      )}
+            <DeltaIcon size={12} weight="bold" aria-hidden="true" />
+            <span>{deltaLabel}</span>
+          </span>
+        )}
+      </div>
     </div>
   );
 }

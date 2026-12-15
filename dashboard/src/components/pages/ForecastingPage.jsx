@@ -414,6 +414,7 @@ export default function ForecastingPage({
                 label={{ value: 'Batas Aktual', position: 'top', fontSize: 10, fill: '#5B21B6' }}
               />
               <Area
+                isAnimationActive={false}
                 type="monotone"
                 dataKey="ci95"
                 name="Interval Prediksi 95%"
@@ -423,6 +424,7 @@ export default function ForecastingPage({
                 connectNulls={false}
               />
               <Area
+                isAnimationActive={false}
                 type="monotone"
                 dataKey="ci80"
                 name="Interval Prediksi 80%"
@@ -432,6 +434,7 @@ export default function ForecastingPage({
                 connectNulls={false}
               />
               <Line
+                isAnimationActive={false}
                 type="monotone"
                 dataKey="actual"
                 name="Ridership Aktual"
@@ -441,6 +444,7 @@ export default function ForecastingPage({
                 connectNulls={false}
               />
               <Line
+                isAnimationActive={false}
                 type="monotone"
                 dataKey="backtest"
                 name="Prediksi Backtest"
@@ -451,6 +455,7 @@ export default function ForecastingPage({
                 connectNulls={false}
               />
               <Line
+                isAnimationActive={false}
                 type="monotone"
                 dataKey="forecast"
                 name={`Forecast (${svcForecast.winner_model})`}
@@ -631,6 +636,7 @@ export default function ForecastingPage({
               <ReferenceLine yAxisId="z" y={2} stroke="#D09B4E" strokeDasharray="3 3" />
               <ReferenceLine yAxisId="z" y={-2} stroke="#C65353" strokeDasharray="3 3" />
               <Bar
+                isAnimationActive={false}
                 yAxisId="z"
                 dataKey="z_score"
                 name="Rolling Z-Score"
@@ -638,6 +644,7 @@ export default function ForecastingPage({
                 fillOpacity={0.55}
               />
               <Line
+                isAnimationActive={false}
                 yAxisId="pax"
                 type="monotone"
                 dataKey="rolling_mean_12m"
@@ -648,6 +655,7 @@ export default function ForecastingPage({
                 dot={false}
               />
               <Line
+                isAnimationActive={false}
                 yAxisId="pax"
                 type="monotone"
                 dataKey="passengers"

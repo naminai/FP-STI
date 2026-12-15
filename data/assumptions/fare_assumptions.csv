@@ -1,7 +1,7 @@
 service_name,scenario,general_tariff_idr,student_tariff_idr,general_share_pct,student_share_pct,free_integration_share_pct,effective_fare_idr,source_basis,data_status,notes
-Suroboyo Bus,low,5000,2500,56.0,24.0,20.0,3400,Perwali Tarif Surabaya & asumsi proporsi pengguna gratis/integrasi tinggi,ESTIMATED,"Tarif umum Rp5.000 + pelajar Rp2.500 + gratis lansia/integrasi 2 jam"
-Suroboyo Bus,base,5000,2500,65.0,24.0,11.0,3850,Perwali Tarif Surabaya & baseline skenario campuran tarif efektif,ESTIMATED,"Tarif efektif baseline Rp3.850 per boarding"
-Suroboyo Bus,high,5000,2500,75.0,20.0,5.0,4250,Perwali Tarif Surabaya & asumsi proporsi tarif umum lebih tinggi,ESTIMATED,"Tarif efektif optimis Rp4.250 per boarding"
-WiraWiri Suroboyo,low,5000,2500,53.0,24.0,23.0,3250,Perwali Tarif Surabaya & asumsi proporsi transfer gratis 2 jam tinggi,ESTIMATED,"Feeder lebih banyak menerima penumpang transfer integrasi 2 jam"
-WiraWiri Suroboyo,base,5000,2500,63.0,24.0,13.0,3750,Perwali Tarif Surabaya & baseline skenario campuran tarif efektif,ESTIMATED,"Tarif efektif baseline Rp3.750 per boarding"
-WiraWiri Suroboyo,high,5000,2500,73.0,20.0,7.0,4150,Perwali Tarif Surabaya & asumsi proporsi tarif umum lebih tinggi,ESTIMATED,"Tarif efektif optimis Rp4.150 per boarding"
+Suroboyo Bus,low,5000,2500,65.0,24.0,11.0,3850,Perwali Tarif Surabaya & sensitivitas proporsi pelajar/integrasi 2 jam,SCENARIO,"Tarif efektif konservatif Rp3.850 per boarding"
+Suroboyo Bus,base,5000,2500,100.0,0.0,0.0,5000,Perwali Tarif Surabaya (Tarif Dasar Operasional Rp5.000/pax),DERIVED,"Tarif dasar operasional Rp5.000 per penumpang (832.447 pax -> Rp4,16 M/bln pada 2026-11)"
+Suroboyo Bus,high,5000,2500,100.0,0.0,0.0,5000,Perwali Tarif Surabaya (Tarif Umum Penuh Rp5.000/pax),SCENARIO,"Tarif umum penuh Rp5.000 per boarding"
+WiraWiri Suroboyo,low,5000,2500,63.0,24.0,13.0,3750,Perwali Tarif Surabaya & sensitivitas proporsi transfer gratis 2 jam,SCENARIO,"Tarif efektif konservatif Rp3.750 per boarding"
+WiraWiri Suroboyo,base,5000,2500,100.0,0.0,0.0,5000,Perwali Tarif Surabaya (Tarif Dasar Operasional Rp5.000/pax),DERIVED,"Tarif dasar operasional Rp5.000 per penumpang untuk seluruh layanan"
+WiraWiri Suroboyo,high,5000,2500,100.0,0.0,0.0,5000,Perwali Tarif Surabaya (Tarif Umum Penuh Rp5.000/pax),SCENARIO,"Tarif umum penuh Rp5.000 per boarding"

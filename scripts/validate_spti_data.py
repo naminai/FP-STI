@@ -1,19 +1,21 @@
 """Comprehensive validator for Surabaya Public Transport Intelligence (SPTI) outputs.
 
 Validates:
-  1. Existence and schema of all 8 assumption CSVs, 5 estimated CSVs,
+  1. Existence and schema of all 10 assumption CSVs, 5 estimated CSVs,
      3 metadata CSVs, and docs/data_sources/data_access_log.csv.
   2. Strict Kota Surabaya 31-kecamatan geographic & KPI isolation
      (pop = 3,003,860, area = 334.50 km2, zero Sidoarjo/Gresik leakage).
-  3. Infrastructure audit parity (765 deduplicated physical sites + 10 railway
+  3. Infrastructure audit parity (765 deduplicated physical sites: 18/183/564 + 10 railway
      stations + 37 Trans Jatim Context Only stops with est_asset_value_idr=0).
-  4. Exact owner fleet & valuation baseline (191 vehicles, Rp168,050,000,000
-     base replacement, Rp16,273,125,000/yr vehicle straight-line depreciation).
+  4. Exact owner registered fleet baseline (191 vehicles) & 2026 active corridor allocation
+     (180 active units across 17 corridors: 40 Suroboyo Bus + 140 WiraWiri Suroboyo).
   5. Exact accounting & operational formula parity across all 438 rows of
-     spti_operational_monthly.csv and spti_financial_monthly.csv.
-  6. Forecasting & anomaly outputs trained strictly on ACTUAL ridership
+     spti_operational_monthly.csv and spti_financial_monthly.csv
+     (Operating Cost = fuel_cost_idr + maintenance_cost_idr ONLY; Base Fare = Rp5,000/pax).
+  6. Budget allocation 2022-2027 & 2027 Ideal Rp660B checks.
+  7. Forecasting & anomaly outputs trained strictly on ACTUAL ridership
      (SB 104m, WW 42m, holdout 2026-06..2026-11, forecast 2026-12..2027-05).
-  7. Byte-for-byte SHA-256 parity between data/processed/ and dashboard/public/data/,
+  8. Byte-for-byte SHA-256 parity between data/processed/ and dashboard/public/data/,
      strict JSON validity (no NaN/Infinity), and zero forbidden strings.
 """
 
@@ -63,6 +65,8 @@ def main() -> int:
         ASSUMP_DIR / "operating_assumptions.csv",
         ASSUMP_DIR / "fuel_assumptions.csv",
         ASSUMP_DIR / "maintenance_assumptions.csv",
+        ASSUMP_DIR / "budget_allocation.csv",
+        ASSUMP_DIR / "active_fleet_corridors.csv",
         ESTIMATED_DIR / "spti_operational_monthly.csv",
         ESTIMATED_DIR / "spti_financial_monthly.csv",
         ESTIMATED_DIR / "spti_asset_register.csv",
@@ -181,40 +185,61 @@ def main() -> int:
         if not math.isclose(float(row["fare_revenue_idr"]), rev_exp, abs_tol=0.05):
             errors.append(f"Row {idx} fare_revenue_idr mismatch")
             break
-        cost_sum = (
-            float(row["fuel_cost_idr"])
-            + float(row["driver_crew_cost_idr"])
-            + float(row["maintenance_cost_idr"])
-            + float(row["insurance_admin_clean_idr"])
-            + float(row["overhead_ticketing_idr"])
-            + float(row["infra_maint_idr"])
-        )
-        if not math.isclose(float(row["cash_opex_idr"]), cost_sum, abs_tol=0.1):
-            errors.append(f"Row {idx} cash_opex_idr != sum of itemized costs")
+        for zero_col in (
+            "driver_crew_cost_idr",
+            "insurance_admin_clean_idr",
+            "overhead_ticketing_idr",
+            "infra_maint_idr",
+            "depreciation_idr",
+        ):
+            if not math.isclose(float(row[zero_col]), 0.0, abs_tol=1e-6):
+                errors.append(f"Row {idx} {zero_col} expected 0.0, got {row[zero_col]}")
+                break
+        cost_sum = float(row["fuel_cost_idr"]) + float(row["maintenance_cost_idr"])
+        if not math.isclose(float(row["operating_cost_idr"]), cost_sum, abs_tol=0.1):
+            errors.append(f"Row {idx} operating_cost_idr != fuel_cost_idr + maintenance_cost_idr")
+            break
+        if not math.isclose(float(row["cash_opex_idr"]), float(row["operating_cost_idr"]), abs_tol=0.1):
+            errors.append(f"Row {idx} cash_opex_idr != operating_cost_idr")
             break
         if not math.isclose(
             float(row["total_economic_cost_idr"]),
-            float(row["cash_opex_idr"]) + float(row["depreciation_idr"]),
+            float(row["operating_cost_idr"]),
             abs_tol=0.1,
         ):
             errors.append(f"Row {idx} total_economic_cost_idr mismatch")
             break
-        if not math.isclose(
-            float(row["cash_funding_gap_idr"]),
-            float(row["cash_opex_idr"]) - float(row["fare_revenue_idr"]),
-            abs_tol=0.1,
+        gap_exp = float(row["operating_cost_idr"]) - float(row["fare_revenue_idr"])
+        if not math.isclose(float(row["funding_gap_idr"]), gap_exp, abs_tol=0.1) or not math.isclose(
+            float(row["cash_funding_gap_idr"]), gap_exp, abs_tol=0.1
         ):
-            errors.append(f"Row {idx} cash_funding_gap_idr mismatch")
+            errors.append(f"Row {idx} funding_gap_idr mismatch")
             break
 
-    # Verify fleet history never forces 191 vehicles back to 2018
+    # Verify 2026-11 Base exact fare revenue & 180 active fleet (40 SB + 140 WW)
+    fin_base_2611 = fin_df[(fin_df["year_month"] == "2026-11") & (fin_df["scenario"] == "base")]
+    if not math.isclose(float(fin_base_2611["fare_revenue_idr"].sum()), 4_162_235_000.0, abs_tol=1.0):
+        errors.append(f"2026-11 Base fare_revenue_idr mismatch: {fin_base_2611['fare_revenue_idr'].sum()} != 4162235000")
+    op_base_2611 = op_df[(op_df["year_month"] == "2026-11") & (op_df["scenario"] == "base")]
+    sb_act_2611 = int(op_base_2611.loc[op_base_2611["service_name"] == "Suroboyo Bus", "active_fleet"].sum())
+    ww_act_2611 = int(op_base_2611.loc[op_base_2611["service_name"] == "WiraWiri Suroboyo", "active_fleet"].sum())
+    if sb_act_2611 != 40 or ww_act_2611 != 140 or (sb_act_2611 + ww_act_2611) != 180:
+        errors.append(f"2026-11 Base active_fleet mismatch: SB={sb_act_2611}, WW={ww_act_2611} (expected 40 + 140 = 180)")
+
+    # Verify active_fleet_corridors.csv
+    afc_df = pd.read_csv(ASSUMP_DIR / "active_fleet_corridors.csv")
+    if len(afc_df) != 17 or int(afc_df["active_units"].sum()) != 180:
+        errors.append(f"active_fleet_corridors.csv expected 17 corridors / 180 units, got {len(afc_df)} / {afc_df['active_units'].sum()}")
+
+    # Verify fleet history never forces 191/205 vehicles back to 2018
     fh_df = pd.read_csv(ASSUMP_DIR / "fleet_history.csv")
     sb_2018_04 = int(fh_df.loc[(fh_df["service_name"] == "Suroboyo Bus") & (fh_df["year_month"] == "2018-04"), "total_fleet"].iloc[0])
     if sb_2018_04 >= 191 or sb_2018_04 > 15:
         errors.append(f"Historical fleet ramp invalid for 2018-04: {sb_2018_04}")
-    tot_2026_11 = int(fh_df.loc[fh_df["year_month"] == "2026-11", "total_fleet"].sum())
-    if tot_2026_11 != 191:
-        errors.append(f"2026-11 combined fleet mismatch: {tot_2026_11} != 191")
+    sb_2026_11 = int(fh_df.loc[(fh_df["service_name"] == "Suroboyo Bus") & (fh_df["year_month"] == "2026-11"), "total_fleet"].iloc[0])
+    ww_2026_11 = int(fh_df.loc[(fh_df["service_name"] == "WiraWiri Suroboyo") & (fh_df["year_month"] == "2026-11"), "total_fleet"].iloc[0])
+    if sb_2026_11 != 65 or ww_2026_11 != 140:
+        errors.append(f"2026-11 fleet_history mismatch: SB={sb_2026_11} (expected 65), WW={ww_2026_11} (expected 140)")
 
     # 7. Forecasting checks
     fc_df = pd.read_csv(ESTIMATED_DIR / "spti_ridership_forecast.csv")
@@ -234,6 +259,9 @@ def main() -> int:
         "ridership_monthly",
         "ridership_annual",
         "ridership_corridors",
+        "budget_allocation",
+        "active_fleet_corridors",
+        "stop_points_summary",
         "fleet_baseline",
         "fleet_history_monthly",
         "operational_monthly",
@@ -248,6 +276,25 @@ def main() -> int:
     missing_json = [k for k in required_json_keys if k not in spti]
     if missing_json:
         errors.append(f"spti_dashboard_data.json missing keys: {missing_json}")
+
+    # Validate new JSON structures
+    ba = spti.get("budget_allocation", {})
+    ba_sum = ba.get("summary", {})
+    if len(ba.get("annual", [])) != 6 or ba_sum.get("plan_2027_idr") != 378_000_000_000.0 or ba_sum.get("ideal_2027_idr") != 660_000_000_000.0:
+        errors.append("budget_allocation JSON summary/annual validation failed")
+    afc = spti.get("active_fleet_corridors", {})
+    if afc.get("total_active") != 180 or afc.get("suroboyo_bus_active") != 40 or afc.get("wirawiri_active") != 140 or afc.get("corridors_count") != 17:
+        errors.append("active_fleet_corridors JSON totals mismatch")
+    sps = spti.get("stop_points_summary", {})
+    if sps != {
+        "total_physical_sites": 765,
+        "raw_osm_points": 1038,
+        "premium": 18,
+        "standard": 183,
+        "simple": 564,
+        "railway_stations_context": 10,
+    }:
+        errors.append(f"stop_points_summary mismatch: {sps}")
 
     # 9. Forbidden strings scan across SPTI artifacts
     pju_tok = "p" + "j" + "u"
@@ -270,9 +317,10 @@ def main() -> int:
         return 1
 
     print(
-        "SPTI VALIDATION PASSED: 0 errors across 8 assumption CSVs, 5 estimated CSVs, "
-        "31 Surabaya kecamatan (3,003,860 pop), 765+47 stop assets, 191 vehicles (Rp168,050,000,000), "
-        "438 op/fin rows, 6m holdout+forecast, and byte-for-byte public/data parity."
+        "SPTI VALIDATION PASSED: 0 errors across 10 assumption CSVs, 5 estimated CSVs, "
+        "31 Surabaya kecamatan (3,003,860 pop), 765+47 stop assets, 180 active corridor units (40 SB + 140 WW), "
+        "Base Fare Rp5,000/pax, Fuel+Maint OpCost, Budget 2022-2027 vs Rp660B ideal, 438 op/fin rows, "
+        "6m holdout+forecast, and byte-for-byte public/data parity."
     )
     return 0
 

@@ -4,7 +4,6 @@ import {
   Funnel,
   Info,
   List,
-  Warning,
   X,
 } from '@phosphor-icons/react';
 import { formatTimestampWib } from '../utils/sptiFormatters.js';
@@ -42,16 +41,10 @@ const SERVICE_OPTIONS = [
 
 const VEHICLE_TYPE_OPTIONS = [
   { value: 'Semua', label: 'Semua Tipe Armada' },
-  { value: 'Large Bus', label: 'Large Bus (65)' },
-  { value: 'Daihatsu Gran Max', label: 'Daihatsu Gran Max (89)' },
-  { value: 'Toyota HiAce', label: 'Toyota HiAce (18)' },
-  { value: 'Microbus', label: 'Microbus (19)' },
-];
-
-const DATA_MODE_OPTIONS = [
-  { value: 'actual_only', label: 'Actual Only' },
-  { value: 'actual_estimated', label: 'Actual + Estimated' },
-  { value: 'scenario', label: 'Scenario Simulation' },
+  { value: 'Large Bus', label: 'Large Bus (40 aktif / 65 unit)' },
+  { value: 'Daihatsu Gran Max', label: 'Daihatsu Gran Max (99 aktif)' },
+  { value: 'Toyota HiAce', label: 'Toyota HiAce (20 aktif)' },
+  { value: 'Microbus', label: 'Microbus (21 aktif)' },
 ];
 
 const SCENARIO_OPTIONS = [
@@ -102,7 +95,6 @@ export function SptiTopBar({
   }
 
   const showVehicleGranularityNotice = filters.vehicleType !== 'Semua';
-  const showActualOnlyNotice = filters.dataMode === 'actual_only';
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0]">
@@ -131,59 +123,27 @@ export function SptiTopBar({
             <div
               className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F4F6F9] p-0.5"
               role="group"
-              aria-label="Mode visibilitas data"
+              aria-label="Pilih skenario asumsi"
             >
-              {DATA_MODE_OPTIONS.map((opt) => {
-                const active = filters.dataMode === opt.value;
+              {SCENARIO_OPTIONS.map((sc) => {
+                const active = (filters.scenario || 'base') === sc.value;
                 return (
                   <button
-                    key={opt.value}
+                    key={sc.value}
                     type="button"
-                    onClick={() => {
-                      updateFilter('dataMode', opt.value);
-                      if (opt.value === 'scenario' && onNavigatePage) {
-                        onNavigatePage('scenario');
-                      }
-                    }}
+                    onClick={() => updateFilter('scenario', sc.value)}
                     aria-pressed={active}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-[#172B46] text-white shadow-sm'
+                        ? 'bg-[#315B91] text-white'
                         : 'text-[#475569] hover:text-[#172B46]'
                     }`}
                   >
-                    {opt.label}
+                    {sc.label}
                   </button>
                 );
               })}
             </div>
-
-            {filters.dataMode !== 'actual_only' && (
-              <div
-                className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F4F6F9] p-0.5"
-                role="group"
-                aria-label="Pilih skenario asumsi"
-              >
-                {SCENARIO_OPTIONS.map((sc) => {
-                  const active = filters.scenario === sc.value;
-                  return (
-                    <button
-                      key={sc.value}
-                      type="button"
-                      onClick={() => updateFilter('scenario', sc.value)}
-                      aria-pressed={active}
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                        active
-                          ? 'bg-[#315B91] text-white'
-                          : 'text-[#475569] hover:text-[#172B46]'
-                      }`}
-                    >
-                      {sc.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
 
             <button
               type="button"
@@ -278,7 +238,7 @@ export function SptiTopBar({
           )}
         </div>
 
-        {(activeChips.length > 0 || showVehicleGranularityNotice || showActualOnlyNotice) && (
+        {(activeChips.length > 0 || showVehicleGranularityNotice) && (
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             {activeChips.map((chip) => (
               <span
@@ -302,15 +262,6 @@ export function SptiTopBar({
                 <Info size={13} weight="bold" className="shrink-0" aria-hidden="true" />
                 <span>
                   Ridership resmi hanya tersedia per layanan (Suroboyo Bus / WiraWiri), bukan per tipe armada individual.
-                </span>
-              </span>
-            )}
-
-            {showActualOnlyNotice && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F1F5F9] border border-[#CBD5E1] text-[#172B46] font-medium">
-                <Warning size={13} weight="bold" className="text-[#D09B4E] shrink-0" aria-hidden="true" />
-                <span>
-                  Mode Actual Only aktif: KPI operasional, finansial, dan valuasi aset berbasis estimasi disembunyikan.
                 </span>
               </span>
             )}

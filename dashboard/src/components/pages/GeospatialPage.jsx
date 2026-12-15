@@ -15,8 +15,6 @@ import {
 import { DataStatusBadge } from '../SptiKpiCard.jsx';
 import {
   formatDec,
-  formatIdrCompact,
-  formatIdrFull,
   formatInt,
   getSurabayaChoroplethColor,
   getSurabayaTierMeta,
@@ -84,15 +82,27 @@ const CHOROPLETH_LAYERS = [
     ],
   },
   {
-    key: 'est_infra_asset_value_idr',
-    label: 'Nilai Aset Halte (Rp)',
-    status: 'ESTIMATED',
+    key: 'stops_per_km2',
+    label: 'Kepadatan Halte (/km2)',
+    status: 'DERIVED',
     legend: [
-      { color: '#172B46', label: '>= Rp600 jt' },
-      { color: '#315B91', label: 'Rp300 jt s.d. Rp599 jt' },
-      { color: '#15978C', label: 'Rp100 jt s.d. Rp299 jt' },
-      { color: '#D09B4E', label: '< Rp100 jt' },
-      { color: '#E2E8F0', label: 'Rp0' },
+      { color: '#0E6B63', label: '>= 5,0 titik/km2' },
+      { color: '#15978C', label: '3,0 s.d. 4,99' },
+      { color: '#4DB5AC', label: '1,5 s.d. 2,99' },
+      { color: '#D09B4E', label: '0,1 s.d. 1,49' },
+      { color: '#C65353', label: '0 titik/km2' },
+    ],
+  },
+  {
+    key: 'dedup_bus_stops_count',
+    label: 'Jumlah Titik Pemberhentian',
+    status: 'DERIVED',
+    legend: [
+      { color: '#172B46', label: '>= 40 titik' },
+      { color: '#315B91', label: '25 s.d. 39 titik' },
+      { color: '#15978C', label: '12 s.d. 24 titik' },
+      { color: '#D09B4E', label: '1 s.d. 11 titik' },
+      { color: '#C65353', label: '0 titik' },
     ],
   },
 ];
@@ -154,7 +164,6 @@ export default function GeospatialPage({
   const stopsLayerRef = useRef(null);
   const canvasRendererRef = useRef(null);
 
-  const isActualOnly = filters.dataMode === 'actual_only';
   const districts = useMemo(
     () => (Array.isArray(spti?.surabaya_districts) ? spti.surabaya_districts : []),
     [spti]
@@ -321,10 +330,10 @@ export default function GeospatialPage({
         const code = p.bps_region_code;
         const val = p[activeLayer];
         const formatted =
-          activeLayer === 'est_infra_asset_value_idr'
-            ? isActualOnly
-              ? 'N/A (Actual Only)'
-              : formatIdrCompact(val)
+          activeLayer === 'stops_per_km2'
+            ? `${formatDec(val, 2)} titik/km2`
+            : activeLayer === 'dedup_bus_stops_count'
+            ? `${formatInt(val)} titik`
             : activeLayer === 'population_density'
             ? `${formatInt(val)} jiwa/km2`
             : activeLayer === 'bus_400m_area_pct'
@@ -353,7 +362,6 @@ export default function GeospatialPage({
     activeLayer,
     activeLayerMeta.label,
     filters.districtCode,
-    isActualOnly,
   ]);
 
   useEffect(() => {
@@ -475,34 +483,32 @@ export default function GeospatialPage({
         fillOpacity: 0.9,
       });
 
-      const isContext = p.asset_category === 'Context Only';
-      const valText = isContext
-        ? 'Rp0 (Context Only)'
-        : isActualOnly
-        ? 'N/A (Actual Only Mode)'
-        : formatIdrFull(p.est_asset_value_idr);
-
-      const lifeText =
-        p.useful_life_years && Number(p.useful_life_years) > 0
-          ? `${p.useful_life_years} tahun`
-          : 'Context Only';
+      const categoryLabel =
+        st === 'railway_station'
+          ? 'Stasiun KAI (Konteks)'
+          : st === 'trans_jatim'
+          ? 'Halte Trans Jatim (Konteks)'
+          : 'Titik Pemberhentian Surabaya';
 
       marker.bindPopup(
         `<div style="min-width:220px;font-family:'Inter',sans-serif;">
           <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:${style.color};margin-bottom:2px;">
-            ${escapeHtml(p.asset_category || 'Infrastructure Asset')}
+            ${escapeHtml(categoryLabel)}
           </div>
           <div style="font-size:13px;font-weight:700;color:#172B46;margin-bottom:6px;">
             ${escapeHtml(p.stop_name || 'Titik Tanpa Nama')}
           </div>
           <div style="font-size:12px;color:#0F172A;line-height:1.5;">
-            <div><span style="color:#475569;">Asset Class:</span> <strong>${escapeHtml(p.asset_class || 'N/A')}</strong></div>
-            <div><span style="color:#475569;">Est. Replacement Value:</span> <strong>${escapeHtml(valText)}</strong></div>
-            <div><span style="color:#475569;">Useful Life:</span> <strong>${escapeHtml(lifeText)}</strong></div>
-            <div><span style="color:#475569;">Kecamatan:</span> ${escapeHtml(p.district || 'N/A')}</div>
+            <div><span style="color:#475569;">Klasifikasi:</span> <strong>${escapeHtml(p.asset_class || 'N/A')}</strong></div>
+            <div><span style="color:#475569;">Kecamatan:</span> <strong>${escapeHtml(p.district || 'N/A')}</strong></div>
             ${
               p.dedup_count > 1
                 ? `<div><span style="color:#475569;">Titik OSM Tergabung (35m):</span> ${escapeHtml(p.dedup_count)}</div>`
+                : ''
+            }
+            ${
+              p.osm_tags
+                ? `<div style="margin-top:3px;font-size:11px;color:#475569;">OSM: ${escapeHtml(p.osm_tags)}</div>`
                 : ''
             }
           </div>
@@ -517,7 +523,6 @@ export default function GeospatialPage({
     showContextTransJatim,
     showContextRail,
     filteredCodeSet,
-    isActualOnly,
   ]);
 
   const zoomToSelected = () => {
@@ -612,7 +617,7 @@ export default function GeospatialPage({
               <div className="flex items-center gap-2">
                 <MapTrifold size={18} weight="bold" className="text-[#315B91]" />
                 <h2 className="text-sm font-bold text-[#172B46]">
-                  Peta Spasial &amp; Aset Halte Kota Surabaya
+                  Peta Spasial, 17 Koridor &amp; Titik Pemberhentian Surabaya
                 </h2>
               </div>
               <DataStatusBadge status={activeLayerMeta.status} compact />
@@ -652,7 +657,7 @@ export default function GeospatialPage({
               >
                 <Bus size={14} weight="bold" />
                 <span>
-                  Halte Aset ({formatInt(stopCounts.premium + stopCounts.standar + stopCounts.sederhana)})
+                  Titik Pemberhentian ({formatInt(stopCounts.premium + stopCounts.standar + stopCounts.sederhana)})
                 </span>
               </button>
 
@@ -667,7 +672,7 @@ export default function GeospatialPage({
                 }`}
               >
                 <Stack size={14} weight="bold" />
-                <span>Rute Trayek ({formatInt(visibleRoutes.length)})</span>
+                <span>Koridor Aktif ({formatInt(visibleRoutes.length)})</span>
               </button>
 
               <button
@@ -879,7 +884,7 @@ export default function GeospatialPage({
                     <dd className="text-right font-semibold text-[#15978C]">
                       {formatDec(selectedDistrict.bus_400m_area_pct, 2)}%
                     </dd>
-                    <dt className="text-[#475569]">Est. Populasi 400m</dt>
+                    <dt className="text-[#475569]">Populasi Tercakup 400m</dt>
                     <dd className="text-right font-semibold">
                       {formatInt(selectedDistrict.est_pop_400m)} jiwa
                     </dd>
@@ -887,7 +892,7 @@ export default function GeospatialPage({
                 </div>
 
                 <div>
-                  <h4 className="font-bold text-[#172B46] mb-1.5">Audit Aset Halte Kecamatan</h4>
+                  <h4 className="font-bold text-[#172B46] mb-1.5">Audit Titik Pemberhentian Kecamatan</h4>
                   <dl className="grid grid-cols-2 gap-y-1.5 border-t border-[#E2E8F0] pt-1.5 tabular-nums">
                     <dt className="text-[#475569]">Halte Premium</dt>
                     <dd className="text-right font-semibold">{formatInt(selectedDistrict.halte_premium_count)}</dd>
@@ -895,11 +900,13 @@ export default function GeospatialPage({
                     <dd className="text-right font-semibold">{formatInt(selectedDistrict.halte_standar_count)}</dd>
                     <dt className="text-[#475569]">Bus Stop Sederhana</dt>
                     <dd className="text-right font-semibold">{formatInt(selectedDistrict.bus_stop_sederhana_count)}</dd>
-                    <dt className="text-[#475569]">Est. Nilai Infrastruktur</dt>
+                    <dt className="text-[#475569]">Total Titik Fisik</dt>
                     <dd className="text-right font-bold text-[#315B91]">
-                      {isActualOnly
-                        ? 'N/A (Actual Only)'
-                        : formatIdrCompact(selectedDistrict.est_infra_asset_value_idr)}
+                      {formatInt(selectedDistrict.dedup_bus_stops_count)} lokasi
+                    </dd>
+                    <dt className="text-[#475569]">Kepadatan Halte</dt>
+                    <dd className="text-right font-semibold">
+                      {formatDec(selectedDistrict.stops_per_km2, 2)} /km2
                     </dd>
                     <dt className="text-[#475569]">Koridor SB/WW</dt>
                     <dd className="text-right font-semibold">
@@ -918,6 +925,27 @@ export default function GeospatialPage({
                 <p className="text-xs text-[#475569]">
                   Klik salah satu poligon dari 31 kecamatan atau pilih dari daftar prioritas gap tertinggi di bawah ini.
                 </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs tabular-nums">
+                <div className="p-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
+                  <div className="text-[11px] text-[#475569]">Titik Pemberhentian</div>
+                  <div className="text-base font-bold text-[#172B46] mt-0.5">
+                    {formatInt(spti?.stop_points_summary?.total_physical_sites || 765)} lokasi
+                  </div>
+                  <div className="text-[10px] text-[#475569]">
+                    {formatInt(stopCounts.premium)} Prem · {formatInt(stopCounts.standar)} Std · {formatInt(stopCounts.sederhana)} Sed
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-lg bg-[#F4F6F9] border border-[#E2E8F0]">
+                  <div className="text-[11px] text-[#475569]">17 Koridor Aktif</div>
+                  <div className="text-base font-bold text-[#315B91] mt-0.5">
+                    {formatInt(spti?.active_fleet_corridors?.total_active || 180)} unit
+                  </div>
+                  <div className="text-[10px] text-[#475569]">
+                    {formatInt(spti?.active_fleet_corridors?.suroboyo_bus_active || 40)} SB · {formatInt(spti?.active_fleet_corridors?.wirawiri_active || 140)} WW
+                  </div>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -956,7 +984,7 @@ export default function GeospatialPage({
               <div className="p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[11px] text-[#92400E] flex items-start gap-2">
                 <Info size={14} weight="bold" className="shrink-0 mt-0.5" />
                 <span>
-                  10 Stasiun KAI dan 37 titik Trans Jatim ditampilkan hanya sebagai konteks integrasi moda dan tidak dihitung dalam valuasi aset Pemkot Surabaya.
+                  10 Stasiun KAI dan 37 titik Trans Jatim ditampilkan sebagai konteks integrasi antarmoda di luar 765 titik pemberhentian Suroboyo Bus &amp; WiraWiri.
                 </span>
               </div>
             </div>

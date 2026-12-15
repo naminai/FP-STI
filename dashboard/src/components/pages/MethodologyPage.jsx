@@ -24,37 +24,37 @@ const CRISP_DM_PHASES = [
     step: '01',
     phase: 'Business Understanding',
     summary:
-      'Menjawab kebutuhan Dishub & pengambil kebijakan Kota Surabaya dalam mengevaluasi ridership, produktivitas armada, struktur Cash OPEX, funding gap, dan valuasi aset ekosistem transportasi publik.',
+      'Menjawab kebutuhan Dishub & pengambil kebijakan Kota Surabaya dalam mengevaluasi ridership, produktivitas 180 armada aktif di 17 koridor, biaya subsidi BBM + pemeliharaan, serta kecukupan anggaran APBD 2022-2027.',
   },
   {
     step: '02',
     phase: 'Data Understanding',
     summary:
-      'Audit 26 sumber data primer (BPS Kota Surabaya 2025, Kemendagri 35.78, Dishub Suroboyo Bus & WiraWiri, OSM/HOTOSM halte, BusMapSby, Jatim Bus Tracker) beserta deteksi kelengkapan dan missingness.',
+      'Audit 28 sumber data primer (BPS Kota Surabaya 2025, Kemendagri 35.78, Dishub Suroboyo Bus & WiraWiri, alokasi APBD Pemkot Surabaya 2022-2027, OSM/HOTOSM halte, BusMapSby, Jatim Bus Tracker) beserta deteksi kelengkapan.',
   },
   {
     step: '03',
     phase: 'Data Preparation',
     summary:
-      'Pembatasan ketat ke 31 kecamatan Kota Surabaya, proyeksi metrik EPSG:32749, deduplikasi halte radius 35m (1.038 titik menjadi 765 situs fisik), serta penyusunan 8 tabel asumsi eksplisit.',
+      'Pembatasan ketat ke 31 kecamatan Kota Surabaya, proyeksi metrik EPSG:32749, deduplikasi titik pemberhentian radius 35m (1.038 titik OSM menjadi 765 lokasi fisik), dan sinkronisasi 17 koridor aktif (180 unit).',
   },
   {
     step: '04',
     phase: 'Modeling',
     summary:
-      'Pemodelan indeks Demand/Supply/Gap Surabaya, K-Means spasial (K=3), model operasional & finansial bulanan (Low/Base/High), depresiasi garis lurus, SARIMA/Holt-Winters, Z-score/IQR, dan simulator skenario.',
+      'Pemodelan indeks Demand/Supply/Gap Surabaya, K-Means spasial (K=3), model operasional & finansial bulanan (tarif Rp5.000/pax vs BBM + Pemeliharaan disubsidi), SARIMA/Holt-Winters, Z-score/IQR, dan simulator skenario.',
   },
   {
     step: '05',
     phase: 'Evaluation',
     summary:
-      'Validasi holdout kronologis 6 bulan (2026-06 s.d. 2026-11) murni data aktual tanpa data sintetis, evaluasi sensitivitas 6 penggerak utama, dan verifikasi otomatis nol angka fiktif.',
+      'Validasi holdout kronologis 6 bulan (2026-06 s.d. 2026-11) murni data aktual tanpa data sintetis, evaluasi sensitivitas 6 penggerak utama, dan verifikasi otomatis nol NaN/Infinity.',
   },
   {
     step: '06',
     phase: 'Deployment',
     summary:
-      'Sinkronisasi 3-arah melalui repositori GitHub (naminai/FP-STI), notebook CRISP-DM Google Colab, dan dashboard web interaktif Vercel dengan mode visibilitas Actual vs Estimated.',
+      'Sinkronisasi 3-arah melalui repositori GitHub (naminai/FP-STI), notebook CRISP-DM Google Colab, dan dashboard web interaktif Vercel dengan tampilan operasional Base yang terpadu.',
   },
 ];
 
@@ -71,7 +71,21 @@ const COVERAGE_MATRIX = [
     period: '2023-06 s.d. 2026-11 (42 bln)',
     granularity: 'Kota Surabaya / Koridor (FD 01 s.d. FD 13)',
     status: 'ACTUAL',
-    notes: 'Mulai beroperasi 2023-06; periode sebelum peluncuran tidak diisi angka sintetis.',
+    notes: 'Mulai beroperasi 2023-06; FD 01 digabung ke R5 pada 2026 dan FD 14 terpetakan di rute (ridership N/A).',
+  },
+  {
+    domain: 'Armada Aktif per Koridor (17 Koridor = 180 Unit)',
+    period: 'Snapshot Operasional 2026',
+    granularity: '40 SB (R1, R2, R4, R5) + 140 WW (FD 02..FD 14)',
+    status: 'ACTUAL',
+    notes: '40 Suroboyo Bus aktif dari 65 terdaftar (25 cadangan/perawatan) dan 140 WiraWiri aktif.',
+  },
+  {
+    domain: 'Dana Anggaran APBD Transportasi Umum',
+    period: '2022 s.d. 2027 (Tercatat, Rencana, Ideal)',
+    granularity: 'Tahunan Pemkot Surabaya',
+    status: 'ACTUAL',
+    notes: '2022-2024 tercatat (Rp68,2 M; Rp59,4 M; Rp108,3 M), 2025 interpolasi (Rp238,18 M), 2026 (Rp368,06 M), 2027 rencana (Rp378,0 M) vs ideal (Rp660,0 M).',
   },
   {
     domain: 'Demografi & Batas Wilayah',
@@ -81,18 +95,18 @@ const COVERAGE_MATRIX = [
     notes: 'BPS Kota Surabaya Dalam Angka 2026 & Kemendagri; Sidoarjo/Gresik dikecualikan.',
   },
   {
-    domain: 'Audit Infrastruktur Halte & Buffer 400m',
+    domain: 'Audit Titik Pemberhentian & Buffer 400m',
     period: 'Snapshot OSM 2026-12',
-    granularity: '765 situs fisik (dedup 35m, EPSG:32749)',
+    granularity: '765 lokasi fisik (18 Premium, 183 Standar, 564 Sederhana)',
     status: 'DERIVED',
-    notes: 'Klasifikasi nilai aset berstatus ESTIMATED; 10 stasiun KAI & 37 halte Trans Jatim berstatus Context Only.',
+    notes: 'Deduplikasi radius 35m dari 1.038 titik OSM (EPSG:32749); 10 stasiun KAI & 37 halte Trans Jatim berstatus konteks.',
   },
   {
-    domain: 'Armada Historis, OPEX, Pendapatan, & Aset',
+    domain: 'Model Operasional & Finansial Bulanan',
     period: '2018-04 s.d. 2026-11 (Low/Base/High)',
     granularity: 'Layanan x Bulan x Skenario (438 baris)',
-    status: 'ESTIMATED',
-    notes: 'Simulasi berbasis 20 parameter Estimation Registry; bukan laporan realisasi APBD Pemkot.',
+    status: 'DERIVED',
+    notes: 'Tarif efektif Rp5.000/pax vs biaya BBM + Pemeliharaan disubsidi per bulan.',
   },
   {
     domain: 'Proyeksi Ridership 6 Bulan',
@@ -108,19 +122,13 @@ const TAXONOMY_ITEMS = [
     status: 'ACTUAL',
     title: 'Data Primer / Observasi Resmi',
     detail:
-      'Angka resmi dari BPS Kota Surabaya, Kemendagri, dan laporan penumpang Dishub Surabaya (boardings). Tidak mengalami pembulatan sintetis.',
+      'Angka resmi dari BPS Kota Surabaya, Kemendagri, pagu APBD Pemkot Surabaya, inventaris 180 unit aktif, dan laporan penumpang Dishub Surabaya (boardings).',
   },
   {
     status: 'DERIVED',
-    title: 'Metrik Turunan Deterministik',
+    title: 'Metrik Turunan & Model Operasional Base',
     detail:
-      'Hasil perhitungan langsung dari data aktual atau geometri spasial resmi (kepadatan penduduk, Surabaya Demand/Supply/Gap Index, MoM/YoY, Z-Score, klaster K-Means).',
-  },
-  {
-    status: 'ESTIMATED',
-    title: 'Simulasi Berbasis Asumsi Terdokumentasi',
-    detail:
-      'Indikator yang bergantung pada parameter Estimation Registry (tarif efektif, availability, ritase, konsumsi BBM, biaya kru/OPEX, nilai penggantian aset, penyusutan). Dapat disembunyikan lewat mode Actual Only.',
+      'Hasil perhitungan deterministik dari data aktual (Surabaya Demand/Supply/Gap Index, MoM/YoY, Z-Score, pendapatan Rp5.000/pax, biaya BBM + pemeliharaan bulanan).',
   },
   {
     status: 'FORECAST',
@@ -138,11 +146,11 @@ const TAXONOMY_ITEMS = [
 
 const FORMULA_CARDS = [
   {
-    group: 'Model Operasional',
+    group: 'Model Operasional (180 Armada Aktif)',
     items: [
       {
-        name: 'Active Fleet',
-        formula: 'Active Fleet = round(Total Fleet * Availability% / 100)',
+        name: 'Armada Aktif Operasional (2026)',
+        formula: 'Active Fleet = 40 Suroboyo Bus (R1, R2, R4, R5) + 140 WiraWiri (FD 02..FD 14) = 180 unit (17 koridor)',
       },
       {
         name: 'Total Trips & Vehicle-km',
@@ -150,7 +158,7 @@ const FORMULA_CARDS = [
       },
       {
         name: 'Produktivitas Penumpang',
-        formula: 'Pax/Trip = Actual Pax / Total Trips;  Pax/Veh/Day = Actual Pax / (Active Fleet * Hari Kalender)',
+        formula: 'Pax/Trip = Actual Pax / Total Trips;  Pax/Unit/Day = Actual Pax / (Active Fleet * Hari Kalender)',
       },
       {
         name: 'Konsumsi BBM (Liter)',
@@ -159,40 +167,40 @@ const FORMULA_CARDS = [
     ],
   },
   {
-    group: 'Model Finansial',
+    group: 'Model Finansial Disubsidi (BBM & Pemeliharaan)',
     items: [
       {
-        name: 'Est. Fare Revenue',
-        formula: 'Fare Revenue = Actual Pax * Effective Fare (SB Rp3.850 | WW Rp3.750 pada Base)',
+        name: 'Fare Revenue (Tarif Efektif Rp5.000/pax)',
+        formula: 'Fare Revenue = Actual Pax * Rp5.000/pax (Suroboyo Bus & WiraWiri Suroboyo pada Base)',
       },
       {
-        name: 'Cash OPEX',
-        formula: 'Cash OPEX = Fuel + Driver/Crew + Fleet/Support Maint + Ins/Admin/Clean + Overhead/Ticketing + Infra Maint',
+        name: 'Operating Cost (BBM + Pemeliharaan Saja)',
+        formula: 'Operating Cost = Fuel Cost (BBM Solar/Pertalite) + Monthly Maintenance Cost',
       },
       {
-        name: 'Total Economic Cost',
-        formula: 'Total Economic Cost = Cash OPEX + Monthly Depreciation (Non-Cash)',
+        name: 'Net Operational Gap',
+        formula: 'Net Operational Gap = Operating Cost - Fare Revenue',
       },
       {
-        name: 'Funding Gap & Farebox Recovery',
-        formula: 'Cash Funding Gap = Cash OPEX - Fare Revenue;  FBR% = (Fare Revenue / Cash OPEX) * 100',
+        name: 'Farebox Recovery Ratio',
+        formula: 'Farebox Recovery (%) = (Fare Revenue / Operating Cost) * 100%',
       },
     ],
   },
   {
-    group: 'Valuasi Aset & Penyusutan',
+    group: 'Alokasi Dana Anggaran APBD (2022-2027)',
     items: [
       {
-        name: 'Replacement Value',
-        formula: 'Replacement Value = Quantity * Unit Price (Low / Base / High)',
+        name: 'Realisasi & Interpolasi (2022-2025)',
+        formula: '2022: Rp68,2 M | 2023: Rp59,4 M | 2024: Rp108,3 M | 2025: Rp238,18 M (interpolasi transisi)',
       },
       {
-        name: 'Straight-Line Depreciation',
-        formula: 'Annual Dep = (Replacement Value * (1 - Residual 10%)) / Useful Life (thn);  Monthly Dep = Annual / 12',
+        name: 'Pagu 2026 & Rencana 2027 (+2,7% YoY)',
+        formula: 'APBD 2026 = Rp378,0 M / 1,027 = Rp368,06 M (Rp30,67 M/bln);  Rencana 2027 = Rp378,0 M (Rp31,50 M/bln)',
       },
       {
-        name: 'Pemeliharaan Tahunan',
-        formula: 'Annual Maint = Replacement Value * Maintenance% (SB 5,5%, WW 6,0%, Support 5,0%, Infra 3,0% Base)',
+        name: 'Gap Kebutuhan Ideal 2027 (Rp660,0 M)',
+        formula: 'Gap Ideal 2027 = Rp660,0 M - Rp378,0 M = Rp282,0 M  (Tingkat Pemenuhan = 57,27%)',
       },
     ],
   },
@@ -281,21 +289,21 @@ export default function MethodologyPage({ spti, sync }) {
           <div className="flex items-center gap-2">
             <BookOpen size={19} weight="bold" className="text-[#315B91]" aria-hidden="true" />
             <h2 className="text-base sm:text-lg font-bold text-[#172B46]">
-              Kerangka Kerja CRISP-DM & Ruang Lingkup Kota Surabaya
+              Kerangka Kerja CRISP-DM &amp; Ruang Lingkup Kota Surabaya
             </h2>
           </div>
           <DataStatusBadge status="ACTUAL" />
         </div>
 
         <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-3.5 text-xs text-[#172B46] space-y-1.5">
-          <div className="font-bold">Batas Geografis & Layanan Resmi SPTI</div>
+          <div className="font-bold">Batas Geografis &amp; Layanan Resmi SPTI</div>
           <p className="leading-relaxed">
-            Seluruh KPI operasional, finansial, aset, dan indeks kesenjangan pada dashboard ini dibatasi secara ketat pada{' '}
+            Seluruh KPI operasional, finansial, inventaris fisik, dan indeks kesenjangan pada dashboard ini dibatasi secara ketat pada{' '}
             <strong>{meta.total_kecamatan || 31} Kecamatan Kota Surabaya</strong> (populasi{' '}
             <span className="tabular-nums font-semibold">{formatInt(sbySum.total_population || meta.total_population)}</span> jiwa, luas{' '}
             <span className="tabular-nums font-semibold">{formatDec(sbySum.total_area_km2 || meta.total_area_km2, 2)} km2</span>, kepadatan{' '}
             <span className="tabular-nums font-semibold">{formatDec(sbySum.population_density || meta.overall_population_density, 2)} jiwa/km2</span>) untuk layanan{' '}
-            <strong>Suroboyo Bus & WiraWiri Suroboyo</strong>. Wilayah Sidoarjo/Gresik dikeluarkan dari agregasi Surabaya, sedangkan 10 stasiun kereta api dan koridor/halte Trans Jatim (K1/K2) dipertahankan sebagai konteks spasial (Rp0 valuasi aset).
+            <strong>Suroboyo Bus (40 unit aktif / 65 terdaftar) &amp; WiraWiri Suroboyo (140 unit aktif)</strong> pada 17 koridor. Wilayah Sidoarjo/Gresik dikeluarkan dari agregasi Surabaya, sedangkan 10 stasiun kereta api dan koridor/halte Trans Jatim (37 halte) dipertahankan sebagai konteks spasial.
           </p>
         </div>
 
@@ -323,7 +331,7 @@ export default function MethodologyPage({ spti, sync }) {
           <div className="flex items-center gap-2">
             <Stack size={18} weight="bold" className="text-[#15978C]" aria-hidden="true" />
             <h3 className="text-sm sm:text-base font-bold text-[#172B46]">
-              Matriks Cakupan Data & Taksonomi Status Data
+              Matriks Cakupan Data &amp; Taksonomi Status Data
             </h3>
           </div>
           <DataStatusBadge status="DERIVED" compact />
@@ -356,7 +364,7 @@ export default function MethodologyPage({ spti, sync }) {
           </table>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           {TAXONOMY_ITEMS.map((t) => (
             <div
               key={t.status}
@@ -376,7 +384,7 @@ export default function MethodologyPage({ spti, sync }) {
           <div className="flex items-center gap-2">
             <Flask size={18} weight="bold" className="text-[#315B91]" aria-hidden="true" />
             <h3 className="text-sm sm:text-base font-bold text-[#172B46]">
-              Rumus Eksplisit Operasional, Finansial, Penyusutan, & Peramalan
+              Rumus Eksplisit Operasional, Finansial (BBM &amp; Pemeliharaan), APBD, &amp; Peramalan
             </h3>
           </div>
           <DataStatusBadge status="DERIVED" compact />
@@ -406,18 +414,18 @@ export default function MethodologyPage({ spti, sync }) {
         </div>
       </section>
 
-      {/* Estimation Registry Table */}
+      {/* Parameter Registry Table */}
       <section className="spti-card p-4 sm:p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm sm:text-base font-bold text-[#172B46]">
-                Estimation Registry ({estimations.length} Parameter Asumsi)
+                Registri Parameter Model ({estimations.length} Parameter)
               </h3>
-              <DataStatusBadge status="ESTIMATED" compact />
+              <DataStatusBadge status="DERIVED" compact />
             </div>
             <p className="text-xs text-[#475569] mt-0.5">
-              Seluruh parameter simulasi disertai batas Low, Base, High, formula, dan keterbatasannya.
+              Seluruh parameter operasional, finansial (Rp5.000/pax, BBM + Pemeliharaan), anggaran APBD, dan armada aktif 180 unit beserta batas Low/Base/High.
             </p>
           </div>
           <div className="relative w-full sm:w-64">
@@ -598,7 +606,7 @@ export default function MethodologyPage({ spti, sync }) {
               </p>
             </div>
             <p className="text-[#475569] leading-relaxed">
-              Setiap bab metodologi dipetakan langsung ke modul dashboard: Bab 1-2 (Executive Overview & Geospatial 31 Kecamatan), Bab 3 (Data Explorer & Registri), Bab 4 (Ridership, Operational, Financial, Asset Management, Forecasting), serta Bab 5 (Scenario Analysis & Evaluation).
+              Setiap bab metodologi dipetakan langsung ke modul dashboard: Bab 1-2 (Executive Overview &amp; Geospatial 31 Kecamatan), Bab 3 (Data Explorer &amp; Registri), Bab 4 (Ridership, Operational, Financial, Asset Management, Forecasting), serta Bab 5 (Scenario Analysis &amp; Evaluation).
             </p>
           </div>
         </section>

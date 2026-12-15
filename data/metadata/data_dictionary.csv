@@ -1,108 +1,110 @@
 dataset_name,column_name,data_type,nullable,data_status,formula_or_definition
-spti_operational_monthly.csv,service_name,str,false,ESTIMATED,Kolom service_name pada spti_operational_monthly.csv
-spti_operational_monthly.csv,year_month,str,false,ESTIMATED,Kolom year_month pada spti_operational_monthly.csv
-spti_operational_monthly.csv,year,int64,false,ESTIMATED,Kolom year pada spti_operational_monthly.csv
-spti_operational_monthly.csv,month_num,int64,false,ESTIMATED,Kolom month_num pada spti_operational_monthly.csv
-spti_operational_monthly.csv,calendar_days,int64,false,ESTIMATED,Kolom calendar_days pada spti_operational_monthly.csv
-spti_operational_monthly.csv,scenario,str,false,ESTIMATED,Kolom scenario pada spti_operational_monthly.csv
+spti_operational_monthly.csv,service_name,str,false,DERIVED,Kolom service_name pada spti_operational_monthly.csv
+spti_operational_monthly.csv,year_month,str,false,DERIVED,Kolom year_month pada spti_operational_monthly.csv
+spti_operational_monthly.csv,year,int64,false,DERIVED,Kolom year pada spti_operational_monthly.csv
+spti_operational_monthly.csv,month_num,int64,false,DERIVED,Kolom month_num pada spti_operational_monthly.csv
+spti_operational_monthly.csv,calendar_days,int64,false,DERIVED,Kolom calendar_days pada spti_operational_monthly.csv
+spti_operational_monthly.csv,scenario,str,false,DERIVED,Kolom scenario pada spti_operational_monthly.csv
 spti_operational_monthly.csv,actual_passengers,float64,true,ACTUAL,Jumlah boarding aktual bulanan dari Dishub Surabaya
-spti_operational_monthly.csv,corridors_active,int64,false,ESTIMATED,Kolom corridors_active pada spti_operational_monthly.csv
-spti_operational_monthly.csv,total_fleet,int64,false,ESTIMATED,Kolom total_fleet pada spti_operational_monthly.csv
-spti_operational_monthly.csv,active_fleet,int64,false,ESTIMATED,round(total_fleet * availability_pct / 100)
-spti_operational_monthly.csv,standby_fleet,int64,false,ESTIMATED,Kolom standby_fleet pada spti_operational_monthly.csv
-spti_operational_monthly.csv,maintenance_fleet,int64,false,ESTIMATED,Kolom maintenance_fleet pada spti_operational_monthly.csv
-spti_operational_monthly.csv,availability_pct,float64,false,ESTIMATED,Kolom availability_pct pada spti_operational_monthly.csv
-spti_operational_monthly.csv,trips_per_active_veh_day,float64,false,ESTIMATED,Kolom trips_per_active_veh_day pada spti_operational_monthly.csv
-spti_operational_monthly.csv,total_trips,int64,false,ESTIMATED,Kolom total_trips pada spti_operational_monthly.csv
-spti_operational_monthly.csv,avg_trip_distance_km,float64,false,ESTIMATED,Kolom avg_trip_distance_km pada spti_operational_monthly.csv
-spti_operational_monthly.csv,vehicle_km,float64,false,ESTIMATED,total_trips * avg_trip_distance_km
-spti_operational_monthly.csv,pax_per_trip,float64,false,ESTIMATED,actual_passengers / total_trips
-spti_operational_monthly.csv,pax_per_vehicle_day,float64,false,ESTIMATED,actual_passengers / (active_fleet * calendar_days)
-spti_operational_monthly.csv,fuel_liters,float64,false,ESTIMATED,Sum(vehicle_km_by_type / fuel_efficiency_km_per_liter)
-spti_operational_monthly.csv,fuel_efficiency_km_per_liter,float64,false,ESTIMATED,Kolom fuel_efficiency_km_per_liter pada spti_operational_monthly.csv
-spti_operational_monthly.csv,data_status,str,false,ESTIMATED,Kolom data_status pada spti_operational_monthly.csv
-spti_financial_monthly.csv,service_name,str,false,ESTIMATED,Kolom service_name pada spti_financial_monthly.csv
-spti_financial_monthly.csv,year_month,str,false,ESTIMATED,Kolom year_month pada spti_financial_monthly.csv
-spti_financial_monthly.csv,year,int64,false,ESTIMATED,Kolom year pada spti_financial_monthly.csv
-spti_financial_monthly.csv,month_num,int64,false,ESTIMATED,Kolom month_num pada spti_financial_monthly.csv
-spti_financial_monthly.csv,scenario,str,false,ESTIMATED,Kolom scenario pada spti_financial_monthly.csv
-spti_financial_monthly.csv,actual_passengers,float64,true,ESTIMATED,Kolom actual_passengers pada spti_financial_monthly.csv
-spti_financial_monthly.csv,total_fleet,int64,false,ESTIMATED,Kolom total_fleet pada spti_financial_monthly.csv
-spti_financial_monthly.csv,active_fleet,int64,false,ESTIMATED,Kolom active_fleet pada spti_financial_monthly.csv
-spti_financial_monthly.csv,vehicle_km,float64,false,ESTIMATED,Kolom vehicle_km pada spti_financial_monthly.csv
-spti_financial_monthly.csv,total_trips,int64,false,ESTIMATED,Kolom total_trips pada spti_financial_monthly.csv
-spti_financial_monthly.csv,effective_fare_idr,float64,false,ESTIMATED,Kolom effective_fare_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,fare_revenue_idr,float64,false,ESTIMATED,actual_passengers * effective_fare_idr
-spti_financial_monthly.csv,fuel_cost_idr,float64,false,ESTIMATED,Kolom fuel_cost_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,driver_crew_cost_idr,float64,false,ESTIMATED,Kolom driver_crew_cost_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,maintenance_cost_idr,float64,false,ESTIMATED,Kolom maintenance_cost_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,insurance_admin_clean_idr,float64,false,ESTIMATED,Kolom insurance_admin_clean_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,overhead_ticketing_idr,float64,false,ESTIMATED,Kolom overhead_ticketing_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,infra_maint_idr,float64,false,ESTIMATED,Kolom infra_maint_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,cash_opex_idr,float64,false,ESTIMATED,fuel + driver_crew + maintenance + insurance_admin_clean + overhead_ticketing + infra_maint
-spti_financial_monthly.csv,depreciation_idr,float64,false,ESTIMATED,Penyusutan garis lurus armada historis + perangkat pendukung + alokasi halte
-spti_financial_monthly.csv,total_economic_cost_idr,float64,false,ESTIMATED,cash_opex_idr + depreciation_idr
-spti_financial_monthly.csv,cash_funding_gap_idr,float64,false,ESTIMATED,cash_opex_idr - fare_revenue_idr
-spti_financial_monthly.csv,economic_funding_gap_idr,float64,false,ESTIMATED,total_economic_cost_idr - fare_revenue_idr
-spti_financial_monthly.csv,farebox_recovery_pct,float64,false,ESTIMATED,(fare_revenue_idr / cash_opex_idr) * 100
-spti_financial_monthly.csv,opex_per_pax_idr,float64,false,ESTIMATED,Kolom opex_per_pax_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,economic_cost_per_pax_idr,float64,false,ESTIMATED,Kolom economic_cost_per_pax_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,revenue_per_pax_idr,float64,false,ESTIMATED,Kolom revenue_per_pax_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,funding_gap_per_pax_idr,float64,false,ESTIMATED,Kolom funding_gap_per_pax_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,cost_per_vkm_idr,float64,false,ESTIMATED,Kolom cost_per_vkm_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,revenue_per_vkm_idr,float64,false,ESTIMATED,Kolom revenue_per_vkm_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,cost_per_trip_idr,float64,false,ESTIMATED,Kolom cost_per_trip_idr pada spti_financial_monthly.csv
-spti_financial_monthly.csv,data_status,str,false,ESTIMATED,Kolom data_status pada spti_financial_monthly.csv
-spti_asset_register.csv,category_id,str,false,ESTIMATED,Kolom category_id pada spti_asset_register.csv
-spti_asset_register.csv,asset_group,str,false,ESTIMATED,Kolom asset_group pada spti_asset_register.csv
-spti_asset_register.csv,service_name,str,false,ESTIMATED,Kolom service_name pada spti_asset_register.csv
-spti_asset_register.csv,asset_class,str,false,ESTIMATED,Kolom asset_class pada spti_asset_register.csv
-spti_asset_register.csv,asset_name,str,false,ESTIMATED,Kolom asset_name pada spti_asset_register.csv
-spti_asset_register.csv,quantity,int64,false,ESTIMATED,Kolom quantity pada spti_asset_register.csv
-spti_asset_register.csv,acquisition_period,str,false,ESTIMATED,Kolom acquisition_period pada spti_asset_register.csv
-spti_asset_register.csv,ownership_status,str,false,ESTIMATED,Kolom ownership_status pada spti_asset_register.csv
-spti_asset_register.csv,operational_status,str,false,ESTIMATED,Kolom operational_status pada spti_asset_register.csv
-spti_asset_register.csv,unit_price_low_idr,float64,false,ESTIMATED,Kolom unit_price_low_idr pada spti_asset_register.csv
-spti_asset_register.csv,unit_price_base_idr,float64,false,ESTIMATED,Kolom unit_price_base_idr pada spti_asset_register.csv
-spti_asset_register.csv,unit_price_high_idr,float64,false,ESTIMATED,Kolom unit_price_high_idr pada spti_asset_register.csv
-spti_asset_register.csv,replacement_value_low_idr,float64,false,ESTIMATED,Kolom replacement_value_low_idr pada spti_asset_register.csv
-spti_asset_register.csv,replacement_value_base_idr,float64,false,ESTIMATED,quantity * unit_price_base_idr
-spti_asset_register.csv,replacement_value_high_idr,float64,false,ESTIMATED,Kolom replacement_value_high_idr pada spti_asset_register.csv
-spti_asset_register.csv,useful_life_years,int64,false,ESTIMATED,Kolom useful_life_years pada spti_asset_register.csv
-spti_asset_register.csv,residual_value_pct,float64,false,ESTIMATED,Kolom residual_value_pct pada spti_asset_register.csv
-spti_asset_register.csv,depreciation_method,str,false,ESTIMATED,Kolom depreciation_method pada spti_asset_register.csv
-spti_asset_register.csv,annual_depreciation_low_idr,float64,false,ESTIMATED,Kolom annual_depreciation_low_idr pada spti_asset_register.csv
-spti_asset_register.csv,annual_depreciation_base_idr,float64,false,ESTIMATED,(replacement_value_base_idr * (1 - residual_value_pct/100)) / useful_life_years
-spti_asset_register.csv,annual_depreciation_high_idr,float64,false,ESTIMATED,Kolom annual_depreciation_high_idr pada spti_asset_register.csv
-spti_asset_register.csv,monthly_depreciation_base_idr,float64,false,ESTIMATED,Kolom monthly_depreciation_base_idr pada spti_asset_register.csv
-spti_asset_register.csv,annual_maintenance_est_low_idr,float64,false,ESTIMATED,Kolom annual_maintenance_est_low_idr pada spti_asset_register.csv
-spti_asset_register.csv,annual_maintenance_est_base_idr,float64,false,ESTIMATED,Kolom annual_maintenance_est_base_idr pada spti_asset_register.csv
-spti_asset_register.csv,annual_maintenance_est_high_idr,float64,false,ESTIMATED,Kolom annual_maintenance_est_high_idr pada spti_asset_register.csv
-spti_asset_register.csv,monthly_maintenance_est_base_idr,float64,false,ESTIMATED,Kolom monthly_maintenance_est_base_idr pada spti_asset_register.csv
-spti_asset_register.csv,source_basis,str,false,ESTIMATED,Kolom source_basis pada spti_asset_register.csv
-spti_asset_register.csv,data_status,str,false,ESTIMATED,Kolom data_status pada spti_asset_register.csv
-spti_infrastructure_assets.csv,site_id,str,false,ESTIMATED,Kolom site_id pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,stop_type,str,false,ESTIMATED,Kolom stop_type pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,category_id,str,false,ESTIMATED,Kolom category_id pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,asset_class,str,false,ESTIMATED,Kolom asset_class pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,asset_category,str,false,ESTIMATED,Kolom asset_category pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,stop_name,str,false,ESTIMATED,Kolom stop_name pada spti_infrastructure_assets.csv
+spti_operational_monthly.csv,corridors_active,int64,false,DERIVED,Kolom corridors_active pada spti_operational_monthly.csv
+spti_operational_monthly.csv,total_fleet,int64,false,DERIVED,Kolom total_fleet pada spti_operational_monthly.csv
+spti_operational_monthly.csv,active_fleet,int64,false,DERIVED,round(total_fleet * availability_pct / 100); 2026 Base = 40 SB + 140 WW = 180 unit aktif
+spti_operational_monthly.csv,standby_fleet,int64,false,DERIVED,Kolom standby_fleet pada spti_operational_monthly.csv
+spti_operational_monthly.csv,maintenance_fleet,int64,false,DERIVED,Kolom maintenance_fleet pada spti_operational_monthly.csv
+spti_operational_monthly.csv,availability_pct,float64,false,DERIVED,Kolom availability_pct pada spti_operational_monthly.csv
+spti_operational_monthly.csv,trips_per_active_veh_day,float64,false,DERIVED,Kolom trips_per_active_veh_day pada spti_operational_monthly.csv
+spti_operational_monthly.csv,total_trips,int64,false,DERIVED,Kolom total_trips pada spti_operational_monthly.csv
+spti_operational_monthly.csv,avg_trip_distance_km,float64,false,DERIVED,Kolom avg_trip_distance_km pada spti_operational_monthly.csv
+spti_operational_monthly.csv,vehicle_km,float64,false,DERIVED,total_trips * avg_trip_distance_km
+spti_operational_monthly.csv,pax_per_trip,float64,false,DERIVED,actual_passengers / total_trips
+spti_operational_monthly.csv,pax_per_vehicle_day,float64,false,DERIVED,actual_passengers / (active_fleet * calendar_days)
+spti_operational_monthly.csv,fuel_liters,float64,false,DERIVED,Sum(vehicle_km_by_type / fuel_efficiency_km_per_liter)
+spti_operational_monthly.csv,fuel_efficiency_km_per_liter,float64,false,DERIVED,Kolom fuel_efficiency_km_per_liter pada spti_operational_monthly.csv
+spti_operational_monthly.csv,data_status,str,false,DERIVED,Kolom data_status pada spti_operational_monthly.csv
+spti_financial_monthly.csv,service_name,str,false,DERIVED,Kolom service_name pada spti_financial_monthly.csv
+spti_financial_monthly.csv,year_month,str,false,DERIVED,Kolom year_month pada spti_financial_monthly.csv
+spti_financial_monthly.csv,year,int64,false,DERIVED,Kolom year pada spti_financial_monthly.csv
+spti_financial_monthly.csv,month_num,int64,false,DERIVED,Kolom month_num pada spti_financial_monthly.csv
+spti_financial_monthly.csv,scenario,str,false,DERIVED,Kolom scenario pada spti_financial_monthly.csv
+spti_financial_monthly.csv,actual_passengers,float64,true,DERIVED,Kolom actual_passengers pada spti_financial_monthly.csv
+spti_financial_monthly.csv,total_fleet,int64,false,DERIVED,Kolom total_fleet pada spti_financial_monthly.csv
+spti_financial_monthly.csv,active_fleet,int64,false,DERIVED,Kolom active_fleet pada spti_financial_monthly.csv
+spti_financial_monthly.csv,vehicle_km,float64,false,DERIVED,Kolom vehicle_km pada spti_financial_monthly.csv
+spti_financial_monthly.csv,total_trips,int64,false,DERIVED,Kolom total_trips pada spti_financial_monthly.csv
+spti_financial_monthly.csv,effective_fare_idr,float64,false,DERIVED,Kolom effective_fare_idr pada spti_financial_monthly.csv
+spti_financial_monthly.csv,fare_revenue_idr,float64,false,DERIVED,actual_passengers * effective_fare_idr (Base Rp5.000/pax)
+spti_financial_monthly.csv,fuel_cost_idr,float64,false,DERIVED,Kolom fuel_cost_idr pada spti_financial_monthly.csv
+spti_financial_monthly.csv,driver_crew_cost_idr,float64,false,DERIVED,0 (tidak dimasukkan dalam ruang lingkup biaya BBM + pemeliharaan)
+spti_financial_monthly.csv,maintenance_cost_idr,float64,false,DERIVED,Kolom maintenance_cost_idr pada spti_financial_monthly.csv
+spti_financial_monthly.csv,insurance_admin_clean_idr,float64,false,DERIVED,0 (tidak dimasukkan dalam ruang lingkup biaya BBM + pemeliharaan)
+spti_financial_monthly.csv,overhead_ticketing_idr,float64,false,DERIVED,0 (tidak dimasukkan dalam ruang lingkup biaya BBM + pemeliharaan)
+spti_financial_monthly.csv,infra_maint_idr,float64,false,DERIVED,0 (tidak dimasukkan dalam ruang lingkup biaya BBM + pemeliharaan)
+spti_financial_monthly.csv,operating_cost_idr,float64,false,DERIVED,fuel_cost_idr + maintenance_cost_idr (BBM bersubsidi & pemeliharaan bulanan saja)
+spti_financial_monthly.csv,cash_opex_idr,float64,false,DERIVED,Alias dari operating_cost_idr = fuel_cost_idr + maintenance_cost_idr
+spti_financial_monthly.csv,depreciation_idr,float64,false,DERIVED,0 (penyusutan dinonaktifkan pada model biaya operasional)
+spti_financial_monthly.csv,total_economic_cost_idr,float64,false,DERIVED,Sama dengan operating_cost_idr (depreciation_idr = 0)
+spti_financial_monthly.csv,funding_gap_idr,float64,false,DERIVED,operating_cost_idr - fare_revenue_idr
+spti_financial_monthly.csv,cash_funding_gap_idr,float64,false,DERIVED,operating_cost_idr - fare_revenue_idr
+spti_financial_monthly.csv,economic_funding_gap_idr,float64,false,DERIVED,operating_cost_idr - fare_revenue_idr
+spti_financial_monthly.csv,farebox_recovery_pct,float64,false,DERIVED,(fare_revenue_idr / operating_cost_idr) * 100
+spti_financial_monthly.csv,opex_per_pax_idr,float64,false,DERIVED,Kolom opex_per_pax_idr pada spti_financial_monthly.csv
+spti_financial_monthly.csv,economic_cost_per_pax_idr,float64,false,DERIVED,Kolom economic_cost_per_pax_idr pada spti_financial_monthly.csv
+spti_financial_monthly.csv,revenue_per_pax_idr,float64,false,DERIVED,Kolom revenue_per_pax_idr pada spti_financial_monthly.csv
+spti_financial_monthly.csv,funding_gap_per_pax_idr,float64,false,DERIVED,Kolom funding_gap_per_pax_idr pada spti_financial_monthly.csv
+spti_financial_monthly.csv,cost_per_vkm_idr,float64,false,DERIVED,Kolom cost_per_vkm_idr pada spti_financial_monthly.csv
+spti_financial_monthly.csv,revenue_per_vkm_idr,float64,false,DERIVED,Kolom revenue_per_vkm_idr pada spti_financial_monthly.csv
+spti_financial_monthly.csv,cost_per_trip_idr,float64,false,DERIVED,Kolom cost_per_trip_idr pada spti_financial_monthly.csv
+spti_financial_monthly.csv,data_status,str,false,DERIVED,Kolom data_status pada spti_financial_monthly.csv
+spti_asset_register.csv,category_id,str,false,DERIVED,Kolom category_id pada spti_asset_register.csv
+spti_asset_register.csv,asset_group,str,false,DERIVED,Kolom asset_group pada spti_asset_register.csv
+spti_asset_register.csv,service_name,str,false,DERIVED,Kolom service_name pada spti_asset_register.csv
+spti_asset_register.csv,asset_class,str,false,DERIVED,Kolom asset_class pada spti_asset_register.csv
+spti_asset_register.csv,asset_name,str,false,DERIVED,Kolom asset_name pada spti_asset_register.csv
+spti_asset_register.csv,quantity,int64,false,DERIVED,Kolom quantity pada spti_asset_register.csv
+spti_asset_register.csv,acquisition_period,str,false,DERIVED,Kolom acquisition_period pada spti_asset_register.csv
+spti_asset_register.csv,ownership_status,str,false,DERIVED,Kolom ownership_status pada spti_asset_register.csv
+spti_asset_register.csv,operational_status,str,false,DERIVED,Kolom operational_status pada spti_asset_register.csv
+spti_asset_register.csv,unit_price_low_idr,float64,false,DERIVED,Kolom unit_price_low_idr pada spti_asset_register.csv
+spti_asset_register.csv,unit_price_base_idr,float64,false,DERIVED,Kolom unit_price_base_idr pada spti_asset_register.csv
+spti_asset_register.csv,unit_price_high_idr,float64,false,DERIVED,Kolom unit_price_high_idr pada spti_asset_register.csv
+spti_asset_register.csv,replacement_value_low_idr,float64,false,DERIVED,Kolom replacement_value_low_idr pada spti_asset_register.csv
+spti_asset_register.csv,replacement_value_base_idr,float64,false,DERIVED,quantity * unit_price_base_idr
+spti_asset_register.csv,replacement_value_high_idr,float64,false,DERIVED,Kolom replacement_value_high_idr pada spti_asset_register.csv
+spti_asset_register.csv,useful_life_years,int64,false,DERIVED,Kolom useful_life_years pada spti_asset_register.csv
+spti_asset_register.csv,residual_value_pct,float64,false,DERIVED,Kolom residual_value_pct pada spti_asset_register.csv
+spti_asset_register.csv,depreciation_method,str,false,DERIVED,Kolom depreciation_method pada spti_asset_register.csv
+spti_asset_register.csv,annual_depreciation_low_idr,float64,false,DERIVED,Kolom annual_depreciation_low_idr pada spti_asset_register.csv
+spti_asset_register.csv,annual_depreciation_base_idr,float64,false,DERIVED,(replacement_value_base_idr * (1 - residual_value_pct/100)) / useful_life_years
+spti_asset_register.csv,annual_depreciation_high_idr,float64,false,DERIVED,Kolom annual_depreciation_high_idr pada spti_asset_register.csv
+spti_asset_register.csv,monthly_depreciation_base_idr,float64,false,DERIVED,Kolom monthly_depreciation_base_idr pada spti_asset_register.csv
+spti_asset_register.csv,annual_maintenance_est_low_idr,float64,false,DERIVED,Kolom annual_maintenance_est_low_idr pada spti_asset_register.csv
+spti_asset_register.csv,annual_maintenance_est_base_idr,float64,false,DERIVED,Kolom annual_maintenance_est_base_idr pada spti_asset_register.csv
+spti_asset_register.csv,annual_maintenance_est_high_idr,float64,false,DERIVED,Kolom annual_maintenance_est_high_idr pada spti_asset_register.csv
+spti_asset_register.csv,monthly_maintenance_est_base_idr,float64,false,DERIVED,Kolom monthly_maintenance_est_base_idr pada spti_asset_register.csv
+spti_asset_register.csv,source_basis,str,false,DERIVED,Kolom source_basis pada spti_asset_register.csv
+spti_asset_register.csv,data_status,str,false,DERIVED,Kolom data_status pada spti_asset_register.csv
+spti_infrastructure_assets.csv,site_id,str,false,DERIVED,Kolom site_id pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,stop_type,str,false,DERIVED,Kolom stop_type pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,category_id,str,false,DERIVED,Kolom category_id pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,asset_class,str,false,DERIVED,Kolom asset_class pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,asset_category,str,false,DERIVED,Kolom asset_category pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,stop_name,str,false,DERIVED,Kolom stop_name pada spti_infrastructure_assets.csv
 spti_infrastructure_assets.csv,dedup_count,int64,false,DERIVED,Jumlah titik OSM mentah yang digabung dalam radius 35m EPSG:32749
-spti_infrastructure_assets.csv,merged_stop_ids,str,false,ESTIMATED,Kolom merged_stop_ids pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,operator,str,true,ESTIMATED,Kolom operator pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,corridor_or_network,str,true,ESTIMATED,Kolom corridor_or_network pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,bps_region_code,str,false,ESTIMATED,Kolom bps_region_code pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,district,str,false,ESTIMATED,Kolom district pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,lat,float64,false,ESTIMATED,Kolom lat pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,lon,float64,false,ESTIMATED,Kolom lon pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,unit_price_low_idr,float64,false,ESTIMATED,Kolom unit_price_low_idr pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,est_asset_value_idr,float64,false,ESTIMATED,Nilai penggantian aset halte base (Rp0 untuk Context Only / Tanpa Bangunan)
-spti_infrastructure_assets.csv,unit_price_high_idr,float64,false,ESTIMATED,Kolom unit_price_high_idr pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,useful_life_years,int64,false,ESTIMATED,Kolom useful_life_years pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,residual_value_pct,float64,false,ESTIMATED,Kolom residual_value_pct pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,annual_depreciation_base_idr,float64,false,ESTIMATED,Kolom annual_depreciation_base_idr pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,data_status,str,false,ESTIMATED,Kolom data_status pada spti_infrastructure_assets.csv
-spti_infrastructure_assets.csv,osm_tags,str,false,ESTIMATED,Kolom osm_tags pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,merged_stop_ids,str,false,DERIVED,Kolom merged_stop_ids pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,operator,str,true,DERIVED,Kolom operator pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,corridor_or_network,str,true,DERIVED,Kolom corridor_or_network pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,bps_region_code,str,false,DERIVED,Kolom bps_region_code pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,district,str,false,DERIVED,Kolom district pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,lat,float64,false,DERIVED,Kolom lat pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,lon,float64,false,DERIVED,Kolom lon pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,unit_price_low_idr,float64,false,DERIVED,Kolom unit_price_low_idr pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,est_asset_value_idr,float64,false,DERIVED,Referensi kelas halte (Rp0 untuk Context Only / Tanpa Bangunan)
+spti_infrastructure_assets.csv,unit_price_high_idr,float64,false,DERIVED,Kolom unit_price_high_idr pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,useful_life_years,int64,false,DERIVED,Kolom useful_life_years pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,residual_value_pct,float64,false,DERIVED,Kolom residual_value_pct pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,annual_depreciation_base_idr,float64,false,DERIVED,Kolom annual_depreciation_base_idr pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,data_status,str,false,DERIVED,Kolom data_status pada spti_infrastructure_assets.csv
+spti_infrastructure_assets.csv,osm_tags,str,false,DERIVED,Kolom osm_tags pada spti_infrastructure_assets.csv
 spti_ridership_forecast.csv,service_name,str,false,FORECAST,Kolom service_name pada spti_ridership_forecast.csv
 spti_ridership_forecast.csv,record_type,str,false,FORECAST,Kolom record_type pada spti_ridership_forecast.csv
 spti_ridership_forecast.csv,model_name,str,false,FORECAST,Kolom model_name pada spti_ridership_forecast.csv

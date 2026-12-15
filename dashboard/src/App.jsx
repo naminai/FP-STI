@@ -23,7 +23,7 @@ const PAGE_META = {
   },
   geospatial: {
     title: 'Geospatial Intelligence',
-    subtitle: 'Analisis spasial 31 kecamatan Kota Surabaya, aset halte terklasifikasi, dan cakupan 400m',
+    subtitle: 'Analisis spasial 31 kecamatan Kota Surabaya, 765 titik pemberhentian, 17 koridor aktif, dan cakupan 400m',
   },
   ridership: {
     title: 'Ridership Analytics',
@@ -31,15 +31,15 @@ const PAGE_META = {
   },
   operational: {
     title: 'Operational Performance',
-    subtitle: 'Utilisasi armada 191 unit, ritase, vehicle-km, dan produktivitas penumpang',
+    subtitle: 'Utilisasi 180 armada aktif di 17 koridor, ritase, vehicle-km, dan produktivitas penumpang',
   },
   financial: {
     title: 'Financial Performance',
-    subtitle: 'Simulasi pendapatan tiket, struktur Cash OPEX, depresiasi non-kas, dan funding gap',
+    subtitle: 'Pendapatan tarif Rp5.000/pax, biaya subsidi BBM & pemeliharaan, serta alokasi anggaran 2022-2027',
   },
   assets: {
-    title: 'Asset Management',
-    subtitle: 'Valuasi biaya penggantian aset armada, perangkat pendukung, dan infrastruktur halte',
+    title: 'Fleet & Stop Inventory',
+    subtitle: 'Inventaris 180 armada aktif di 17 koridor dan audit 765 titik pemberhentian terklasifikasi',
   },
   forecasting: {
     title: 'Forecasting & Anomaly Detection',
@@ -65,7 +65,6 @@ const DEFAULT_FILTERS = {
   dateRange: null,
   service: 'Semua',
   vehicleType: 'Semua',
-  dataMode: 'actual_estimated',
   scenario: 'base',
   districtCode: null,
 };
@@ -85,7 +84,7 @@ function SptiLoadingState() {
           Memuat Surabaya Public Transport Intelligence
         </h1>
         <p className="text-sm text-[#475569] leading-relaxed">
-          Mengambil dataset tervalidasi untuk 31 kecamatan Kota Surabaya, inventaris 191 armada, dan model operasional/finansial.
+          Mengambil dataset tervalidasi untuk 31 kecamatan Kota Surabaya, 180 armada aktif di 17 koridor, serta data operasional dan anggaran.
         </p>
       </div>
     </div>

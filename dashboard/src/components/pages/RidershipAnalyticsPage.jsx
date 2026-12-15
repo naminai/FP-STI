@@ -157,9 +157,9 @@ function RollingTooltip({ active, payload, label }) {
   );
 }
 
-export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
+export default function RidershipAnalyticsPage({ spti, filters }) {
   const activeService = resolveActiveService(filters);
-  const showForecastOverlay = filters.dataMode !== 'actual_only';
+  const showForecastOverlay = true;
   const [corridorServiceFilter, setCorridorServiceFilter] = useState('Semua');
   const [corridorSearch, setCorridorSearch] = useState('');
   const [corridorSortKey, setCorridorSortKey] = useState('total_passengers');
@@ -451,15 +451,6 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <DataStatusBadge status="ACTUAL" />
-          {!showForecastOverlay && setFilters && (
-            <button
-              type="button"
-              onClick={() => setFilters((prev) => ({ ...prev, dataMode: 'actual_estimated' }))}
-              className="px-2.5 py-1.5 rounded-lg bg-[#315B91] text-white text-xs font-semibold hover:bg-[#172B46] transition-colors whitespace-nowrap"
-            >
-              Tampilkan Overlay Forecast
-            </button>
-          )}
         </div>
       </section>
 
@@ -607,6 +598,7 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
 
               {(activeService === 'Semua' || activeService === 'Suroboyo Bus') && (
                 <Line
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="suroboyo_bus_passengers"
                   name="Suroboyo Bus (Aktual)"
@@ -619,6 +611,7 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
 
               {(activeService === 'Semua' || activeService === 'WiraWiri Suroboyo') && (
                 <Line
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="wirawiri_passengers"
                   name="WiraWiri Suroboyo (Aktual)"
@@ -631,6 +624,7 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
 
               {activeService === 'Semua' && (
                 <Line
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="activeValue"
                   name="Total Gabungan (Aktual)"
@@ -643,6 +637,7 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
 
               {showForecastOverlay && (
                 <Line
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="forecastValue"
                   name="Proyeksi SARIMA (2026-12..2027-05)"
@@ -707,6 +702,7 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
                 {(activeService === 'Semua' || activeService === 'Suroboyo Bus') && (
                   <Bar
+                    isAnimationActive={false}
                     dataKey="suroboyo_bus_passengers"
                     name="Suroboyo Bus"
                     fill="#315B91"
@@ -715,6 +711,7 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
                 )}
                 {(activeService === 'Semua' || activeService === 'WiraWiri Suroboyo') && (
                   <Bar
+                    isAnimationActive={false}
                     dataKey="wirawiri_passengers"
                     name="WiraWiri Suroboyo"
                     fill="#15978C"
@@ -753,7 +750,7 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
                   formatter={(v) => [v !== null ? formatPct(v, 2, true) : 'N/A', 'MoM Growth']}
                   labelFormatter={(ym) => formatYearMonthLabel(ym)}
                 />
-                <Bar dataKey="momPct" name="Pertumbuhan MoM (%)">
+                <Bar isAnimationActive={false} dataKey="momPct" name="Pertumbuhan MoM (%)">
                   {operatingFiltered.map((entry) => (
                     <Cell
                       key={`mom-${entry.year_month}`}
@@ -789,12 +786,14 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
                 <Tooltip content={<RollingTooltip />} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
                 <Bar
+                  isAnimationActive={false}
                   dataKey="activeValue"
                   name="Aktual Bulanan"
                   fill="#CBD5E1"
                   radius={[2, 2, 0, 0]}
                 />
                 <Line
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="rolling3m"
                   name="Rolling 3 Bulan"
@@ -804,6 +803,7 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
                   connectNulls={false}
                 />
                 <Line
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="rolling12m"
                   name="Rolling 12 Bulan"
@@ -840,6 +840,7 @@ export default function RidershipAnalyticsPage({ spti, filters, setFilters }) {
                   labelFormatter={(ym) => formatYearMonthLabel(ym)}
                 />
                 <Area
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="cumulativeActive"
                   name="Kumulatif Boardings"

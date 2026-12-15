@@ -30,53 +30,67 @@ const DATASET_SPECS = [
     description: 'Agregat penumpang naik kendaraan bulanan Suroboyo Bus (104 bln) & WiraWiri Suroboyo (42 bln).',
   },
   {
+    id: 'active_fleet_corridors',
+    label: 'Armada Aktif (17 Koridor = 180 Unit)',
+    defaultStatus: 'ACTUAL',
+    sourceNote: 'data/assumptions/active_fleet_corridors.csv & surabaya_routes.geojson',
+    description: 'Distribusi 180 unit armada aktif (40 Suroboyo Bus + 140 WiraWiri) di 17 koridor beserta panjang rute dan boardings.',
+  },
+  {
+    id: 'budget_allocation',
+    label: 'Anggaran APBD (2022-2027)',
+    defaultStatus: 'ACTUAL',
+    sourceNote: 'data/assumptions/budget_allocation.csv (APBD Pemkot Surabaya)',
+    description: 'Alokasi dana anggaran transportasi umum Pemkot Surabaya (2022-2027) dibandingkan kebutuhan ideal Rp660 M.',
+  },
+  {
     id: 'fleet_baseline',
-    label: 'Fleet Inventory Baseline',
-    defaultStatus: 'ESTIMATED',
-    sourceNote: 'data/assumptions/fleet_baseline.csv & asset_prices.csv',
-    description: 'Komposisi 191 unit armada berdasarkan spesifikasi baseline per kategori kendaraan.',
+    label: 'Spesifikasi Armada Baseline',
+    defaultStatus: 'DERIVED',
+    sourceNote: 'data/assumptions/fleet_baseline.csv',
+    description: 'Komposisi tipe armada (Large Bus, Gran Max, HiAce, Microbus), kapasitas kursi, dan efisiensi BBM.',
   },
   {
     id: 'fleet_history',
     label: 'Fleet History Bulanan',
-    defaultStatus: 'ESTIMATED',
+    defaultStatus: 'DERIVED',
     sourceNote: 'data/assumptions/fleet_history.csv',
     description: 'Rekonstruksi ramp-up historis armada bulanan sejak peluncuran layanan (2018-04 s.d. 2026-11).',
   },
   {
     id: 'operational_monthly',
     label: 'Operational Model Bulanan',
-    defaultStatus: 'ESTIMATED',
+    defaultStatus: 'DERIVED',
     sourceNote: 'data/estimated/spti_operational_monthly.csv',
-    description: 'Simulasi armada aktif, ritase, vehicle-km, produktivitas pax/trip, dan konsumsi BBM (Low/Base/High).',
+    description: 'Model armada aktif (180 unit pada 2026), ritase, vehicle-km, produktivitas pax/trip, dan konsumsi BBM (Low/Base/High).',
   },
   {
     id: 'financial_monthly',
     label: 'Financial Model Bulanan',
-    defaultStatus: 'ESTIMATED',
+    defaultStatus: 'DERIVED',
     sourceNote: 'data/estimated/spti_financial_monthly.csv',
-    description: 'Simulasi pendapatan tarif efektif, rincian Cash OPEX, depresiasi, dan funding gap bulanan.',
+    description: 'Model pendapatan tarif Rp5.000/pax, biaya BBM + Pemeliharaan bulanan disubsidi, dan Net Operational Gap.',
   },
   {
     id: 'asset_register',
-    label: 'Asset Register Kategori',
-    defaultStatus: 'ESTIMATED',
+    label: 'Inventaris Fisik Kategori',
+    defaultStatus: 'DERIVED',
     sourceNote: 'data/estimated/spti_asset_register.csv',
-    description: 'Register kategori armada, perangkat pendukung (GPS/CCTV/Ticketing), dan infrastruktur halte.',
+    description: 'Register inventaris fisik armada, perangkat pendukung (GPS/CCTV/Ticketing), dan infrastruktur titik pemberhentian.',
   },
   {
     id: 'infra_assets',
-    label: 'Infrastructure Assets (Surabaya)',
-    defaultStatus: 'ESTIMATED',
+    label: 'Titik Pemberhentian (Surabaya)',
+    defaultStatus: 'DERIVED',
     sourceNote: 'data/processed/surabaya_stops_assets.geojson (Audit OSM 35m)',
-    description: '765 situs halte terdeduplikasi di 31 kecamatan Kota Surabaya beserta 47 simpul konteks (KAI/Trans Jatim).',
+    description: '765 lokasi titik pemberhentian fisik terdeduplikasi di 31 kecamatan Kota Surabaya beserta 47 simpul konteks (KAI/Trans Jatim).',
   },
   {
     id: 'estimation_assumptions',
-    label: 'Estimation Assumptions',
-    defaultStatus: 'ESTIMATED',
+    label: 'Registri Parameter Model',
+    defaultStatus: 'DERIVED',
     sourceNote: 'data/metadata/estimation_registry.csv',
-    description: 'Registri 20 parameter asumsi beserta nilai Low/Base/High, rumus, dan batasan metodologis.',
+    description: 'Registri parameter model (tarif Rp5.000/pax, BBM, pemeliharaan, anggaran APBD, 180 unit aktif) beserta batas Low/Base/High.',
   },
   {
     id: 'forecast_output',
@@ -90,11 +104,16 @@ const DATASET_SPECS = [
     label: 'Source Registry',
     defaultStatus: 'ACTUAL',
     sourceNote: 'data/metadata/source_registry.csv',
-    description: '26 sumber data primer resmi (BPS, Kemendagri, Dishub, OSM/HOTOSM, BusMapSby, Jatim Tracker).',
+    description: 'Sumber data primer resmi (BPS, Kemendagri, Dishub, APBD Pemkot, OSM/HOTOSM, BusMapSby, Jatim Tracker).',
   },
 ];
 
-const STATUS_FILTER_OPTIONS = ['ALL', 'ACTUAL', 'DERIVED', 'ESTIMATED', 'FORECAST'];
+const STATUS_FILTER_OPTIONS = ['ALL', 'ACTUAL', 'DERIVED', 'SCENARIO', 'FORECAST'];
+
+function normalizeStatus(rawStatus, fallback) {
+  const s = String(rawStatus || fallback || 'DERIVED').toUpperCase();
+  return s === 'ESTIMATED' ? 'DERIVED' : s;
+}
 
 function formatCellValue(col, val) {
   if (val === null || val === undefined || val === '') {
@@ -116,7 +135,7 @@ function formatCellValue(col, val) {
   return String(val);
 }
 
-export default function DataExplorerPage({ spti, stopsAssets, filters }) {
+export default function DataExplorerPage({ spti, stopsAssets }) {
   const [datasetId, setDatasetId] = useState('ridership_monthly');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -149,22 +168,123 @@ export default function DataExplorerPage({ spti, stopsAssets, filters }) {
           rolling_3m_avg: r.rolling_3m_avg,
           rolling_12m_avg: r.rolling_12m_avg,
           cumulative_passengers: r.cumulative_passengers,
-          data_status: r.data_status || 'ACTUAL',
+          data_status: normalizeStatus(r.data_status, 'ACTUAL'),
+        }));
+      case 'active_fleet_corridors':
+        return (spti.active_fleet_corridors?.items || []).map((c) => ({
+          corridor: c.corridor,
+          service_name: c.service_name,
+          route_name: c.route_name,
+          active_units: c.active_units,
+          route_length_km: c.route_length_km,
+          latest_month: c.latest_month,
+          latest_boardings: c.latest_boardings,
+          pax_per_unit_day: c.pax_per_unit_day,
+          share_of_active_fleet_pct: c.share_of_active_fleet_pct,
+          ridership_status: c.ridership_status,
+          notes: c.notes,
+          data_status: 'ACTUAL',
+        }));
+      case 'budget_allocation':
+        return (spti.budget_allocation?.annual || []).map((b) => ({
+          year: b.year,
+          allocated_budget_idr: b.allocated_budget_idr,
+          ideal_budget_idr: b.ideal_budget_idr,
+          gap_to_ideal_idr: b.gap_to_ideal_idr,
+          fulfillment_pct: b.fulfillment_pct,
+          yoy_change_pct: b.yoy_change_pct,
+          monthly_budget_idr: b.monthly_budget_idr,
+          budget_basis: b.budget_basis,
+          notes: b.notes,
+          data_status: Number(b.year) <= 2024 ? 'ACTUAL' : 'DERIVED',
         }));
       case 'fleet_baseline':
-        return spti.fleet_baseline?.items || [];
+        return (spti.fleet_baseline?.items || []).map((it) => ({
+          category_id: it.category_id,
+          service_name: it.service_name,
+          asset_class: it.asset_class,
+          vehicle_type: it.vehicle_type,
+          active_quantity_2026: it.active_quantity_2026 ?? it.quantity,
+          registered_quantity: it.quantity,
+          acquisition_period: it.acquisition_period,
+          ownership_status: it.ownership_status,
+          operational_status: it.operational_status,
+          seat_capacity_est: it.seat_capacity_est,
+          crush_capacity_est: it.crush_capacity_est,
+          fuel_type: it.fuel_type,
+          fuel_efficiency_km_per_liter_low: it.fuel_efficiency_km_per_liter_low,
+          fuel_efficiency_km_per_liter_base: it.fuel_efficiency_km_per_liter_base,
+          fuel_efficiency_km_per_liter_high: it.fuel_efficiency_km_per_liter_high,
+          source_basis: it.source_basis,
+          data_status: normalizeStatus(it.data_status, 'DERIVED'),
+        }));
       case 'fleet_history':
-        return spti.fleet_history_monthly || [];
+        return (spti.fleet_history_monthly || []).map((r) => ({
+          ...r,
+          data_status: normalizeStatus(r.data_status, 'DERIVED'),
+        }));
       case 'operational_monthly':
-        return spti.operational_monthly || [];
+        return (spti.operational_monthly || []).map((r) => ({
+          ...r,
+          data_status: normalizeStatus(r.data_status, 'DERIVED'),
+        }));
       case 'financial_monthly':
-        return spti.financial_monthly || [];
+        return (spti.financial_monthly || []).map((r) => ({
+          year_month: r.year_month,
+          service_name: r.service_name,
+          scenario: r.scenario,
+          actual_passengers: r.actual_passengers,
+          total_fleet: r.total_fleet,
+          active_fleet: r.active_fleet,
+          vehicle_km: r.vehicle_km,
+          total_trips: r.total_trips,
+          effective_fare_idr: r.effective_fare_idr,
+          fare_revenue_idr: r.fare_revenue_idr,
+          fuel_cost_idr: r.fuel_cost_idr,
+          maintenance_cost_idr: r.maintenance_cost_idr,
+          operating_cost_idr: r.operating_cost_idr ?? r.cash_opex_idr,
+          funding_gap_idr: r.funding_gap_idr ?? r.cash_funding_gap_idr,
+          farebox_recovery_pct: r.farebox_recovery_pct,
+          opex_per_pax_idr: r.opex_per_pax_idr,
+          revenue_per_pax_idr: r.revenue_per_pax_idr,
+          cost_per_vkm_idr: r.cost_per_vkm_idr,
+          data_status: normalizeStatus(r.data_status, 'DERIVED'),
+        }));
       case 'asset_register':
-        return spti.asset_register?.items || [];
+        return (spti.asset_register?.items || []).map((a) => ({
+          category_id: a.category_id,
+          asset_group: a.asset_group,
+          service_name: a.service_name,
+          asset_class: a.asset_class,
+          asset_name: a.asset_name,
+          quantity: a.quantity,
+          acquisition_period: a.acquisition_period,
+          ownership_status: a.ownership_status,
+          operational_status: a.operational_status,
+          source_basis: a.source_basis,
+          data_status: normalizeStatus(a.data_status, 'DERIVED'),
+        }));
       case 'infra_assets':
-        return (stopsAssets?.features || []).map((f) => f.properties || {});
+        return (stopsAssets?.features || []).map((f) => {
+          const p = f.properties || {};
+          return {
+            stop_id: p.stop_id || p.site_id || p.id,
+            stop_name: p.name || p.stop_name || p.asset_name,
+            asset_class: p.asset_class || p.stop_tier,
+            district_name: p.district_name || p.kecamatan,
+            district_code: p.district_code || p.kode_kec,
+            raw_points_merged: p.raw_points_merged,
+            service_context: p.service_context || p.operator_group,
+            latitude: p.latitude,
+            longitude: p.longitude,
+            data_status: normalizeStatus(p.data_status, 'DERIVED'),
+          };
+        });
       case 'estimation_assumptions':
-        return spti.registries?.estimations || [];
+        return (spti.registries?.estimations || []).map((r) => ({
+          ...r,
+          data_status: normalizeStatus(r.data_status, 'DERIVED'),
+        }));
       case 'forecast_output': {
         const out = [];
         const svcs = spti.forecasting?.services || {};
@@ -181,7 +301,7 @@ export default function DataExplorerPage({ spti, stopsAssets, filters }) {
               upper_80: null,
               lower_95: null,
               upper_95: null,
-              data_status: b.data_status || 'FORECAST',
+              data_status: normalizeStatus(b.data_status, 'FORECAST'),
             });
           }
           for (const fc of svcObj.forecast_series || []) {
@@ -196,7 +316,7 @@ export default function DataExplorerPage({ spti, stopsAssets, filters }) {
               upper_80: fc.upper_80,
               lower_95: fc.lower_95,
               upper_95: fc.upper_95,
-              data_status: fc.data_status || 'FORECAST',
+              data_status: normalizeStatus(fc.data_status, 'FORECAST'),
             });
           }
         }
@@ -205,7 +325,7 @@ export default function DataExplorerPage({ spti, stopsAssets, filters }) {
       case 'source_registry':
         return (spti.registries?.sources || []).map((r) => ({
           ...r,
-          data_status: r.data_status || 'ACTUAL',
+          data_status: normalizeStatus(r.data_status, 'ACTUAL'),
         }));
       default:
         return [];
@@ -237,7 +357,7 @@ export default function DataExplorerPage({ spti, stopsAssets, filters }) {
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return rawRows.filter((row) => {
-      const rowStatus = String(row.data_status || activeSpec.defaultStatus).toUpperCase();
+      const rowStatus = normalizeStatus(row.data_status, activeSpec.defaultStatus);
       if (statusFilter !== 'ALL' && rowStatus !== statusFilter) {
         return false;
       }
@@ -331,15 +451,9 @@ export default function DataExplorerPage({ spti, stopsAssets, filters }) {
           <div className="flex items-center gap-2">
             <Database size={18} weight="bold" className="text-[#315B91]" aria-hidden="true" />
             <h2 className="text-sm sm:text-base font-bold text-[#172B46]">
-              Penjelajah 10 Dataset Resmi & Simulasi SPTI
+              Penjelajah 12 Dataset Resmi &amp; Model SPTI
             </h2>
           </div>
-          {filters?.dataMode === 'actual_only' &&
-            activeSpec.defaultStatus === 'ESTIMATED' && (
-              <span className="text-[11px] text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-1 rounded-md font-medium">
-                Catatan: Dataset ini bertipe ESTIMATED untuk audit transparansi (meski mode global Actual Only aktif).
-              </span>
-            )}
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -586,7 +700,7 @@ export default function DataExplorerPage({ spti, stopsAssets, filters }) {
                       if (col === 'data_status' && rawVal) {
                         return (
                           <td key={col} className="px-3 py-2 whitespace-nowrap">
-                            <DataStatusBadge status={rawVal} compact />
+                            <DataStatusBadge status={normalizeStatus(rawVal, 'DERIVED')} compact />
                           </td>
                         );
                       }

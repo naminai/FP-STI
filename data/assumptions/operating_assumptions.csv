@@ -1,7 +1,7 @@
 service_name,scenario,availability_pct,standby_share_of_inactive_pct,trips_per_active_veh_day,avg_trip_distance_km,driver_crew_cost_per_veh_month_idr,insurance_admin_clean_per_veh_month_idr,overhead_ticketing_pct_of_direct_opex,source_basis,data_status,notes
-Suroboyo Bus,low,80.0,50.0,7.0,22.0,11000000,1500000,6.0,Standar operasi bus kota & penyesuaian UMK Surabaya,ESTIMATED,"Skenario rendah (availability 80%, ritase 7/hari, biaya kru konservatif)"
-Suroboyo Bus,base,85.0,50.0,8.0,22.0,13500000,2000000,8.0,Standar operasi bus kota & penyesuaian UMK Surabaya 2 shift,ESTIMATED,"Skenario baseline (availability 85%, ritase 8/hari, rata-rata 22 km/trip)"
-Suroboyo Bus,high,90.0,50.0,9.0,22.0,16000000,2500000,10.0,Standar operasi bus kota & skenario intensitas/biaya tinggi,ESTIMATED,"Skenario tinggi (availability 90%, ritase 9/hari, biaya kru penuh)"
-WiraWiri Suroboyo,low,82.0,50.0,10.0,14.5,8500000,800000,6.0,Standar operasi feeder kota & penyesuaian UMK Surabaya,ESTIMATED,"Skenario rendah (availability 82%, ritase 10/hari)"
-WiraWiri Suroboyo,base,88.0,50.0,12.0,14.5,10000000,1100000,8.0,Standar operasi feeder kota & penyesuaian UMK Surabaya 2 shift,ESTIMATED,"Skenario baseline (availability 88%, ritase 12/hari, rata-rata 14.5 km/trip)"
-WiraWiri Suroboyo,high,92.0,50.0,14.0,14.5,12000000,1400000,10.0,Standar operasi feeder kota & skenario intensitas/biaya tinggi,ESTIMATED,"Skenario tinggi (availability 92%, ritase 14/hari, biaya kru penuh)"
+Suroboyo Bus,low,55.38,50.0,7.0,22.0,0,0,0.0,Standar operasi bus kota (36 aktif dari 65 terdaftar; biaya hanya BBM & pemeliharaan),SCENARIO,"Skenario rendah (availability 55,38%, ritase 7/hari)"
+Suroboyo Bus,base,61.54,50.0,8.0,22.0,0,0,0.0,Alokasi operasional koridor 2026 (40 aktif dari 65 terdaftar; 25 cadangan/perawatan),DERIVED,"Baseline operasional 2026 (40 unit aktif pada R1/R2/R4/R5, ritase 8/hari, 22 km/trip; biaya BBM & pemeliharaan saja)"
+Suroboyo Bus,high,69.23,50.0,9.0,22.0,0,0,0.0,Standar operasi bus kota intensitas tinggi (45 aktif dari 65 terdaftar),SCENARIO,"Skenario tinggi (availability 69,23%, ritase 9/hari)"
+WiraWiri Suroboyo,low,90.0,50.0,10.0,14.5,0,0,0.0,Standar operasi feeder kota (126 aktif dari 140 unit koridor; biaya hanya BBM & pemeliharaan),SCENARIO,"Skenario rendah (availability 90%, ritase 10/hari)"
+WiraWiri Suroboyo,base,100.0,50.0,12.0,14.5,0,0,0.0,Alokasi operasional koridor 2026 FD 02-FD 14 (140 unit aktif operasional; biaya BBM & pemeliharaan saja),DERIVED,"Baseline operasional 2026 (140 unit aktif pada FD 02-FD 14, ritase 12/hari, 14.5 km/trip)"
+WiraWiri Suroboyo,high,100.0,50.0,14.0,14.5,0,0,0.0,"Standar operasi feeder intensitas tinggi (140 aktif penuh, ritase 14/hari)",SCENARIO,"Skenario tinggi (availability 100%, ritase 14/hari)"

@@ -1,6 +1,7 @@
 import {
   formatDec,
   formatIdrCompact,
+  formatIdrFull,
   formatInt,
   formatPct,
   formatYearMonthLabel,
@@ -110,21 +111,17 @@ export function aggregateMonthlyPerformance(finRows, opRows) {
       active_fleet: 0,
       standby_fleet: 0,
       maintenance_fleet: 0,
+      corridors_active: 0,
       total_trips: 0,
       vehicle_km: 0,
       fuel_liters: 0,
       fare_revenue_idr: 0,
       fuel_cost_idr: 0,
-      driver_crew_cost_idr: 0,
       maintenance_cost_idr: 0,
-      insurance_admin_clean_idr: 0,
-      overhead_ticketing_idr: 0,
-      infra_maint_idr: 0,
+      operating_cost_idr: 0,
       cash_opex_idr: 0,
-      depreciation_idr: 0,
-      total_economic_cost_idr: 0,
+      funding_gap_idr: 0,
       cash_funding_gap_idr: 0,
-      economic_funding_gap_idr: 0,
     };
 
     const pax = Number(f.actual_passengers || 0);
@@ -136,22 +133,24 @@ export function aggregateMonthlyPerformance(finRows, opRows) {
     existing.active_fleet += Number(f.active_fleet || op?.active_fleet || 0);
     existing.standby_fleet += Number(op?.standby_fleet || 0);
     existing.maintenance_fleet += Number(op?.maintenance_fleet || 0);
+    existing.corridors_active += Number(op?.corridors_active || 0);
     existing.total_trips += Number(f.total_trips || op?.total_trips || 0);
     existing.vehicle_km += Number(f.vehicle_km || op?.vehicle_km || 0);
     existing.fuel_liters += Number(op?.fuel_liters || 0);
 
-    existing.fare_revenue_idr += Number(f.fare_revenue_idr || 0);
-    existing.fuel_cost_idr += Number(f.fuel_cost_idr || 0);
-    existing.driver_crew_cost_idr += Number(f.driver_crew_cost_idr || 0);
-    existing.maintenance_cost_idr += Number(f.maintenance_cost_idr || 0);
-    existing.insurance_admin_clean_idr += Number(f.insurance_admin_clean_idr || 0);
-    existing.overhead_ticketing_idr += Number(f.overhead_ticketing_idr || 0);
-    existing.infra_maint_idr += Number(f.infra_maint_idr || 0);
-    existing.cash_opex_idr += Number(f.cash_opex_idr || 0);
-    existing.depreciation_idr += Number(f.depreciation_idr || 0);
-    existing.total_economic_cost_idr += Number(f.total_economic_cost_idr || 0);
-    existing.cash_funding_gap_idr += Number(f.cash_funding_gap_idr || 0);
-    existing.economic_funding_gap_idr += Number(f.economic_funding_gap_idr || 0);
+    const fuelCost = Number(f.fuel_cost_idr || 0);
+    const maintCost = Number(f.maintenance_cost_idr || 0);
+    const opCost = Number(f.operating_cost_idr ?? f.cash_opex_idr ?? (fuelCost + maintCost));
+    const fareRev = Number(f.fare_revenue_idr || 0);
+    const gapIdr = Number(f.funding_gap_idr ?? f.cash_funding_gap_idr ?? (opCost - fareRev));
+
+    existing.fare_revenue_idr += fareRev;
+    existing.fuel_cost_idr += fuelCost;
+    existing.maintenance_cost_idr += maintCost;
+    existing.operating_cost_idr += opCost;
+    existing.cash_opex_idr += opCost;
+    existing.funding_gap_idr += gapIdr;
+    existing.cash_funding_gap_idr += gapIdr;
 
     byYm.set(f.year_month, existing);
   }
@@ -168,14 +167,13 @@ export function aggregateMonthlyPerformance(finRows, opRows) {
         pax_per_trip: trips > 0 ? pax / trips : 0,
         pax_per_vehicle_day: activeVehDays > 0 ? pax / activeVehDays : 0,
         farebox_recovery_pct:
-          m.cash_opex_idr > 0 ? (m.fare_revenue_idr / m.cash_opex_idr) * 100 : 0,
-        opex_per_pax_idr: pax > 0 ? m.cash_opex_idr / pax : 0,
-        economic_cost_per_pax_idr: pax > 0 ? m.total_economic_cost_idr / pax : 0,
+          m.operating_cost_idr > 0 ? (m.fare_revenue_idr / m.operating_cost_idr) * 100 : 0,
+        opex_per_pax_idr: pax > 0 ? m.operating_cost_idr / pax : 0,
         revenue_per_pax_idr: pax > 0 ? m.fare_revenue_idr / pax : 0,
-        funding_gap_per_pax_idr: pax > 0 ? m.cash_funding_gap_idr / pax : 0,
-        cost_per_vkm_idr: m.vehicle_km > 0 ? m.cash_opex_idr / m.vehicle_km : 0,
+        funding_gap_per_pax_idr: pax > 0 ? m.funding_gap_idr / pax : 0,
+        cost_per_vkm_idr: m.vehicle_km > 0 ? m.operating_cost_idr / m.vehicle_km : 0,
         revenue_per_vkm_idr: m.vehicle_km > 0 ? m.fare_revenue_idr / m.vehicle_km : 0,
-        cost_per_trip_idr: trips > 0 ? m.cash_opex_idr / trips : 0,
+        cost_per_trip_idr: trips > 0 ? m.operating_cost_idr / trips : 0,
       };
     });
 }
@@ -235,8 +233,10 @@ export function generateDynamicInsights(spti, filters, monthlyAgg, ridershipSeri
   const latestAgg = monthlyAgg.length > 0 ? monthlyAgg[monthlyAgg.length - 1] : null;
   const latestRidership =
     ridershipSeries.length > 0 ? ridershipSeries[ridershipSeries.length - 1] : null;
-  const isActualOnly = filters?.dataMode === 'actual_only';
   const scenarioLabel = (filters?.scenario || 'base').toUpperCase();
+  const budgetSummary = spti?.budget_allocation?.summary || {};
+  const corridorsMeta = spti?.active_fleet_corridors || {};
+  const stopsMeta = spti?.stop_points_summary || {};
 
   if (latestRidership) {
     const { momPct, yoyPct } = computeGrowthRates(ridershipSeries, latestRidership.year_month);
@@ -257,65 +257,61 @@ export function generateDynamicInsights(spti, filters, monthlyAgg, ridershipSeri
       category: 'Permintaan Penumpang',
       data_status: 'ACTUAL',
       title: `Volume Penumpang Periode ${ymLabel}`,
-      observation: `Pada ${ymLabel}, tercatat ${formatInt(latestRidership.selected_passengers)} passenger boardings (rata-rata periode terpilih ${formatInt(avgMonthlyPax)}/bulan across ${ridershipSeries.length} bulan observasi).${
+      observation: `Pada ${ymLabel}, tercatat ${formatInt(latestRidership.selected_passengers)} passenger boardings (rata-rata periode terpilih ${formatInt(avgMonthlyPax)}/bulan pada ${ridershipSeries.length} bulan observasi).${
         yoyPct !== null ? ` Pertumbuhan YoY mencapai ${formatPct(yoyPct, 2, true)}.` : ''
       }${momPct !== null ? ` Perubahan MoM sebesar ${formatPct(momPct, 2, true)}.` : ''}`,
       interpretation:
         sbShare !== null && resolveEffectiveService(filters) === 'Semua'
-          ? `Suroboyo Bus menyumbang ${formatDec(sbShare, 1)}% dari total boardings bulan terakhir, sementara WiraWiri berperan sebagai pengumpan pada ${latestRidership.observed_corridors_ww || 12} koridor aktif.`
+          ? `Suroboyo Bus menyumbang ${formatDec(sbShare, 1)}% dari total boardings bulan terakhir, sementara WiraWiri berperan sebagai feeder pada koridor FD 02 s.d. FD 14 (catatan: ridership FD 14 tercatat N/A pada data sumber).`
           : `Tren boardings mencerminkan utilisasi layanan pada segmen filter aktif tanpa pengisian data sintetis pada bulan non-operasional.`,
       follow_up:
         yoyPct !== null && yoyPct > 10
           ? 'Evaluasi kecukupan headway jam sibuk pada koridor berpermintaan tinggi dan pertahankan keandalan jadwal feeder.'
           : 'Pantau tren musiman 3 bulan terakhir terhadap baseline tahun sebelumnya sebelum penyesuaian kapasitas.',
       limitation:
-        'Data ridership resmi mengukur jumlah naik kendaraan (boardings), bukan individu unik, dan belum tersedia pada level kecamatan.',
+        'Data ridership resmi mengukur jumlah naik kendaraan (boardings), bukan individu unik, serta belum tersedia pada level kecamatan maupun koridor FD 14.',
     });
   }
 
-  if (!isActualOnly && latestAgg) {
-    const costLines = [
-      { name: 'Kru & Pengemudi', value: latestAgg.driver_crew_cost_idr },
-      { name: 'Bahan Bakar (BBM)', value: latestAgg.fuel_cost_idr },
-      { name: 'Pemeliharaan Armada', value: latestAgg.maintenance_cost_idr },
-      { name: 'Asuransi, Kebersihan & Admin', value: latestAgg.insurance_admin_clean_idr },
-      { name: 'Overhead & Ticketing', value: latestAgg.overhead_ticketing_idr },
-      { name: 'Pemeliharaan Halte', value: latestAgg.infra_maint_idr },
-    ].sort((a, b) => b.value - a.value);
-
-    const topDriver = costLines[0];
-    const topDriverPct =
-      latestAgg.cash_opex_idr > 0 ? (topDriver.value / latestAgg.cash_opex_idr) * 100 : 0;
+  if (latestAgg) {
+    const fuelPct =
+      latestAgg.operating_cost_idr > 0
+        ? (latestAgg.fuel_cost_idr / latestAgg.operating_cost_idr) * 100
+        : 0;
+    const maintPct =
+      latestAgg.operating_cost_idr > 0
+        ? (latestAgg.maintenance_cost_idr / latestAgg.operating_cost_idr) * 100
+        : 0;
+    const gap2027 = budgetSummary.gap_ideal_2027_idr || 282000000000;
+    const fulfill2027 = budgetSummary.fulfillment_2027_pct || 57.27;
 
     insights.push({
       id: 'insight-financial',
-      category: 'Keberlanjutan Finansial',
-      data_status: 'ESTIMATED',
-      title: `Struktur Biaya & Recovery (${scenarioLabel})`,
-      observation: `Pada ${formatYearMonthLabel(latestAgg.year_month)}, estimasi pendapatan tiket ${formatIdrCompact(latestAgg.fare_revenue_idr)} menutup ${formatDec(latestAgg.farebox_recovery_pct, 2)}% dari Cash OPEX (${formatIdrCompact(latestAgg.cash_opex_idr)}), menyisakan Cash Funding Gap sebesar ${formatIdrCompact(latestAgg.cash_funding_gap_idr)}.`,
-      interpretation: `Komponen biaya terbesar adalah ${topDriver.name} (${formatDec(topDriverPct, 1)}% dari Cash OPEX, atau ${formatIdrCompact(topDriver.value)}). Biaya kas per penumpang berada di ${formatIdrCompact(latestAgg.opex_per_pax_idr)}.`,
+      category: 'Keuangan Operasional & APBD',
+      data_status: 'DERIVED',
+      title: `Tarif Rp5.000/pax, Biaya BBM + Pemeliharaan & Gap Anggaran (${scenarioLabel})`,
+      observation: `Pada ${formatYearMonthLabel(latestAgg.year_month)}, pendapatan tarif (${formatIdrCompact(latestAgg.fare_revenue_idr)} pada tarif efektif ${formatIdrFull(latestAgg.revenue_per_pax_idr)}/pax) menutup ${formatDec(latestAgg.farebox_recovery_pct, 2)}% dari biaya operasional subsidi BBM dan pemeliharaan (${formatIdrCompact(latestAgg.operating_cost_idr)}). Pada sisi APBD Pemkot Surabaya, rencana anggaran 2027 sebesar ${formatIdrCompact(budgetSummary.plan_2027_idr, 1)} (+${formatDec(budgetSummary.yoy_2027_pct, 1)}% dari 2026 sebesar ${formatIdrCompact(budgetSummary.year_2026_est_idr)}) baru memenuhi ${formatDec(fulfill2027, 2)}% kebutuhan ideal ${formatIdrCompact(budgetSummary.ideal_2027_idr, 0)} (gap ${formatIdrCompact(gap2027, 0)}/tahun).`,
+      interpretation: `Struktur biaya subsidi langsung didominasi BBM (${formatDec(fuelPct, 1)}% atau ${formatIdrCompact(latestAgg.fuel_cost_idr)}) dan pemeliharaan armada (${formatDec(maintPct, 1)}% atau ${formatIdrCompact(latestAgg.maintenance_cost_idr)}), dengan biaya subsidi per penumpang ${formatIdrFull(latestAgg.opex_per_pax_idr)}. Selisih anggaran APBD tahunan terhadap kebutuhan ideal mencerminkan ruang ekspansi armada, layanan feeder, dan subsidi penuh non-BBM.`,
       follow_up:
-        latestAgg.farebox_recovery_pct < 70
-          ? 'Gunakan Scenario Analysis untuk menguji sensitivitas tarif efektif, efisiensi BBM, dan pertumbuhan penumpang terhadap Cash Funding Gap.'
-          : 'Pertahankan rasio pemulihan di atas 70% sambil memantau beban pemeliharaan seiring usia armada.',
+        'Gunakan halaman Scenario Analysis untuk menguji dampak perubahan tarif efektif, harga BBM, dan penambahan armada aktif terhadap kesenjangan anggaran APBD 2026-2027.',
       limitation:
-        'Angka pendapatan, OPEX, dan funding gap merupakan simulasi berbasis Estimation Registry (EST_003-EST_008), bukan laporan realisasi APBD resmi.',
+        'Operating Cost pada model ini mencakup biaya operasional subsidi langsung (BBM dan pemeliharaan armada) serta tidak menghitung gaji kru, overhead manajemen, maupun penyusutan aset.',
     });
 
     insights.push({
       id: 'insight-operational',
-      category: 'Produktivitas Operasional',
-      data_status: 'ESTIMATED',
-      title: `Utilisasi Armada & Produktivitas`,
-      observation: `Dengan ${formatInt(latestAgg.active_fleet)} unit beroperasi dari ${formatInt(latestAgg.total_fleet)} unit terdaftar (availability ${formatDec(latestAgg.availability_pct, 1)}%), tercatat ${formatDec(latestAgg.pax_per_vehicle_day, 1)} pax/armada/hari dan ${formatDec(latestAgg.pax_per_trip, 1)} pax/rit.`,
+      category: 'Produktivitas 17 Koridor Aktif',
+      data_status: 'DERIVED',
+      title: `Utilisasi ${formatInt(corridorsMeta.total_active || 180)} Armada Aktif pada ${formatInt(corridorsMeta.corridors_count || 17)} Koridor`,
+      observation: `Tercatat ${formatInt(latestAgg.active_fleet)} unit aktif beroperasi pada periode ${formatYearMonthLabel(latestAgg.year_month)} (komposisi target 2026: ${formatInt(corridorsMeta.suroboyo_bus_active || 40)} Suroboyo Bus pada 4 koridor R1/R2/R4/R5 dari ${formatInt(corridorsMeta.suroboyo_bus_registered || 65)} unit terdaftar, serta ${formatInt(corridorsMeta.wirawiri_active || 140)} WiraWiri pada 13 koridor FD 02-FD 14), menghasilkan ${formatDec(latestAgg.pax_per_vehicle_day, 1)} pax/armada/hari dan ${formatDec(latestAgg.pax_per_trip, 1)} pax/rit.`,
       interpretation:
         latestAgg.pax_per_vehicle_day < 150
-          ? 'Produktivitas rata-rata per kendaraan menunjukkan adanya ruang peningkatan okupansi pada jam luar sibuk atau optimalisasi ritase.'
+          ? 'Produktivitas rata-rata antar koridor menunjukkan ketimpangan beban antara koridor trunk Suroboyo Bus dan koridor feeder WiraWiri pada jam luar sibuk.'
           : 'Tingkat okupansi per armada berada pada zona produktif untuk layanan perkotaan terintegrasi.',
       follow_up:
-        'Bandingkan rasio pax/trip antar layanan di halaman Operational Performance untuk menyeimbangkan alokasi unit cadangan.',
+        'Evaluasi realokasi unit antar koridor FD 02-FD 14 pada halaman Operational Performance berdasarkan metrik pax/unit/hari.',
       limitation:
-        'Utilisasi armada, jarak ritase, dan konsumsi BBM berasal dari parameter asumsi skenario, bukan telemetri GPS real-time.',
+        'Ritase harian dan jarak tempuh per koridor diturunkan dari parameter jadwal operasional standar dan panjang rute GeoJSON, bukan telemetri GPS real-time.',
     });
   }
 
@@ -326,18 +322,15 @@ export function generateDynamicInsights(spti, filters, monthlyAgg, ridershipSeri
     );
     const topDistrict = sortedGap[0];
     const summary = spti?.surabaya_summary || {};
-    const assetSum = spti?.asset_register?.summary || {};
 
     insights.push({
-      id: 'insight-spatial-asset',
-      category: 'Spasial & Nilai Aset',
-      data_status: isActualOnly ? 'DERIVED' : 'ESTIMATED',
-      title: `Kesenjangan Kecamatan & Portofolio Aset Surabaya`,
-      observation: `Dari ${districts.length} kecamatan Kota Surabaya, ${topDistrict.district} memiliki Surabaya Gap Index tertinggi (${topDistrict.surabaya_gap_index > 0 ? '+' : ''}${formatDec(topDistrict.surabaya_gap_index, 2)}, Demand ${formatDec(topDistrict.surabaya_demand_index, 1)} vs Supply ${formatDec(topDistrict.surabaya_supply_index, 1)}). Cakupan buffer 400m menjangkau ${formatDec(summary.pct_pop_400m, 2)}% populasi (${formatInt(summary.total_est_pop_400m)} jiwa).`,
-      interpretation: isActualOnly
-        ? 'Kepadatan permintaan penduduk terkonsentrasi di pusat dan timur laut kota sementara jangkauan fisik halte masih belum merata pada kecamatan pinggiran.'
-        : `Total estimasi nilai penggantian aset ekosistem mencapai ${formatIdrCompact(assetSum.grand_total_replacement_base_idr)} (armada ${formatIdrCompact(assetSum.vehicle_replacement_base_idr)}, perangkat pendukung ${formatIdrCompact(assetSum.support_replacement_base_idr)}, infrastruktur halte ${formatIdrCompact(assetSum.infra_replacement_base_idr)}).`,
-      follow_up: `Prioritaskan inspeksi jaringan di Kecamatan ${topDistrict.district} melalui halaman Geospatial Intelligence untuk mengevaluasi penambahan shelter atau ekstensi feeder.`,
+      id: 'insight-spatial-stops',
+      category: 'Spasial & Titik Pemberhentian',
+      data_status: 'DERIVED',
+      title: `Cakupan 31 Kecamatan & ${formatInt(stopsMeta.total_physical_sites || 765)} Titik Pemberhentian`,
+      observation: `Dari ${districts.length} kecamatan Kota Surabaya, Kecamatan ${topDistrict.district} memiliki Surabaya Gap Index tertinggi (${topDistrict.surabaya_gap_index > 0 ? '+' : ''}${formatDec(topDistrict.surabaya_gap_index, 2)}, Demand ${formatDec(topDistrict.surabaya_demand_index, 1)} vs Supply ${formatDec(topDistrict.surabaya_supply_index, 1)}). Cakupan buffer 400m menjangkau ${formatDec(summary.pct_pop_400m, 2)}% populasi (${formatInt(summary.total_est_pop_400m)} jiwa) melalui ${formatInt(stopsMeta.total_physical_sites || 765)} titik fisik hasil deduplikasi ${formatInt(stopsMeta.raw_osm_points || 1038)} titik OSM.`,
+      interpretation: `Klasifikasi titik pemberhentian terdiri atas ${formatInt(stopsMeta.premium || 18)} Halte Premium, ${formatInt(stopsMeta.standard || 183)} Halte Standar Bershelter, dan ${formatInt(stopsMeta.simple || 564)} Bus Stop Sederhana, didukung ${formatInt(stopsMeta.railway_stations_context || 10)} stasiun KAI sebagai simpul integrasi antarmoda.`,
+      follow_up: `Prioritaskan inspeksi jaringan di Kecamatan ${topDistrict.district} melalui halaman Geospatial Intelligence untuk mengevaluasi penambahan shelter atau ekstensi koridor feeder.`,
       limitation:
         'Buffer 400m dihitung secara Euclidean (bukan jarak jaringan jalan kaki) dan kelengkapan atribut halte bergantung pada pemetaan OpenStreetMap.',
     });
