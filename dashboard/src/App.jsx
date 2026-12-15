@@ -1,195 +1,229 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { useDashboardData } from './hooks/useDashboardData.js';
-import { ErrorState, LoadingState } from './components/StateViews.jsx';
-import { HeaderNav } from './components/HeaderNav.jsx';
-import { KpiHeroStrip } from './components/KpiHeroStrip.jsx';
-import { FilterBar } from './components/FilterBar.jsx';
-import { TabMapView } from './components/TabMapView.jsx';
-import { TabComparisonView } from './components/TabComparisonView.jsx';
-import { TabDataRidershipView } from './components/TabDataRidershipView.jsx';
-import { TabSourcesView } from './components/TabSourcesView.jsx';
-import { formatTimestampWib } from './utils/formatters.js';
+import React, { Suspense, lazy, useCallback, useState } from 'react';
+import { ArrowCounterClockwise, CircleNotch, WarningCircle } from '@phosphor-icons/react';
+import { useSptiData } from './hooks/useSptiData.js';
+import { SptiSidebar } from './components/SptiSidebar.jsx';
+import { SptiTopBar } from './components/SptiTopBar.jsx';
+import ExecutiveOverviewPage from './components/pages/ExecutiveOverviewPage.jsx';
+import { formatTimestampWib } from './utils/sptiFormatters.js';
+
+const GeospatialPage = lazy(() => import('./components/pages/GeospatialPage.jsx'));
+const RidershipAnalyticsPage = lazy(() => import('./components/pages/RidershipAnalyticsPage.jsx'));
+const OperationalPerformancePage = lazy(() => import('./components/pages/OperationalPerformancePage.jsx'));
+const AssetManagementPage = lazy(() => import('./components/pages/AssetManagementPage.jsx'));
+const ForecastingPage = lazy(() => import('./components/pages/ForecastingPage.jsx'));
+const ScenarioAnalysisPage = lazy(() => import('./components/pages/ScenarioAnalysisPage.jsx'));
+
+const PAGE_META = {
+  overview: {
+    title: 'Executive Overview',
+    subtitle: 'Ringkasan kinerja operasional, finansial, ridership, dan aset transportasi publik Kota Surabaya',
+  },
+  geospatial: {
+    title: 'Geospatial Intelligence',
+    subtitle: 'Analisis spasial 31 kecamatan Kota Surabaya, 765 titik pemberhentian, 18 trayek Surabaya, dan cakupan 400m',
+  },
+  ridership: {
+    title: 'Ridership Analytics',
+    subtitle: 'Analisis boardings aktual Suroboyo Bus & WiraWiri Suroboyo pada 17 koridor aktif',
+  },
+  operational: {
+    title: 'Operational Performance',
+    subtitle: 'Utilisasi 180 armada aktif di 17 koridor, ritase, vehicle-km, dan produktivitas penumpang',
+  },
+  assets: {
+    title: 'Fleet & Stop Inventory',
+    subtitle: 'Inventaris 180 armada aktif (4.293 pax kapasitas) dan 765 titik pemberhentian terklasifikasi',
+  },
+  forecasting: {
+    title: 'Forecasting & Anomaly Detection',
+    subtitle: 'Evaluasi backtest holdout 6 bulan, proyeksi 2026-12..2027-05, dan deteksi anomali historis',
+  },
+  scenario: {
+    title: 'Scenario Analysis',
+    subtitle: 'Simulator kapasitas armada, proyeksi ridership berbasis okupansi, dan kecukupan anggaran tahunan',
+  },
+};
+
+const DEFAULT_FILTERS = {
+  year: 'Semua',
+  month: 'Semua',
+  dateRange: null,
+  service: 'Semua',
+  vehicleType: 'Semua',
+  scenario: 'base',
+  districtCode: null,
+};
+
+function SptiLoadingState() {
+  return (
+    <div
+      className="min-h-screen bg-[#F4F6F9] flex items-center justify-center p-6"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="max-w-md w-full spti-card p-8 text-center">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#315B91] mb-4">
+          <CircleNotch size={24} weight="bold" className="animate-spin" aria-hidden="true" />
+        </div>
+        <h1 className="text-lg font-bold text-[#172B46] mb-2">
+          Memuat Surabaya Public Transport Intelligence
+        </h1>
+        <p className="text-sm text-[#475569] leading-relaxed">
+          Mengambil dataset tervalidasi untuk 31 kecamatan Kota Surabaya, 180 armada aktif di 17 koridor, serta data operasional dan anggaran.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function SptiErrorState({ message, onRetry }) {
+  return (
+    <div
+      className="min-h-screen bg-[#F4F6F9] flex items-center justify-center p-6"
+      role="alert"
+    >
+      <div className="max-w-lg w-full spti-card border-[#FECACA] p-8">
+        <div className="flex items-start gap-4">
+          <div className="shrink-0 w-11 h-11 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#C65353]">
+            <WarningCircle size={24} weight="fill" aria-hidden="true" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-lg font-bold text-[#172B46] mb-1">
+              Gagal Memuat Dataset SPTI
+            </h1>
+            <p className="text-sm text-[#475569] mb-4 break-words">
+              {message || 'Berkas JSON/GeoJSON SPTI tidak dapat diakses dari ./data/.'}
+            </p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-[#315B91] text-white text-sm font-semibold hover:bg-[#172B46] transition-colors"
+            >
+              <ArrowCounterClockwise size={16} weight="bold" aria-hidden="true" />
+              <span>Coba Muat Ulang</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PageSuspenseFallback() {
+  return (
+    <div className="spti-card p-10 flex items-center justify-center gap-3 text-sm font-medium text-[#475569]">
+      <CircleNotch size={20} weight="bold" className="animate-spin text-[#315B91]" />
+      <span>Memuat modul halaman...</span>
+    </div>
+  );
+}
 
 export default function App() {
   const {
     status,
     isRefreshing,
-    data,
+    spti,
     boundaries,
-    stops,
+    stopsAssets,
     routes,
     sync,
-    autoSync,
-    setAutoSync,
     refreshNow,
-    error,
     retry,
-  } = useDashboardData();
+    error,
+  } = useSptiData();
 
-  const [activeTab, setActiveTab] = useState('map');
-  const [selectedRegency, setSelectedRegency] = useState('Semua');
-  const [selectedTier, setSelectedTier] = useState('Semua');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCode, setSelectedCode] = useState(null);
-
-  const regencyOptions = useMemo(() => {
-    if (!data?.regency_summary) return [];
-    return data.regency_summary.map((r) => r.regency_city);
-  }, [data]);
-
-  const tierOptions = useMemo(() => {
-    if (!data?.kecamatan) return [];
-    const seen = new Set();
-    for (const k of data.kecamatan) {
-      if (k.priority_tier) seen.add(k.priority_tier);
-    }
-    const order = ['Prioritas Tinggi', 'Prioritas Menengah', 'Relatif Terlayani'];
-    return Array.from(seen).sort((a, b) => {
-      const ia = order.indexOf(a);
-      const ib = order.indexOf(b);
-      if (ia === -1 && ib === -1) return a.localeCompare(b, 'id');
-      if (ia === -1) return 1;
-      if (ib === -1) return -1;
-      return ia - ib;
-    });
-  }, [data]);
-
-  const filteredKecamatan = useMemo(() => {
-    if (!data?.kecamatan) return [];
-    const q = searchQuery.trim().toLowerCase();
-    return data.kecamatan.filter((k) => {
-      if (selectedRegency !== 'Semua' && k.regency_city !== selectedRegency) {
-        return false;
-      }
-      if (selectedTier !== 'Semua' && k.priority_tier !== selectedTier) {
-        return false;
-      }
-      if (q) {
-        const matchDistrict = (k.district || '').toLowerCase().includes(q);
-        const matchRegency = (k.regency_city || '').toLowerCase().includes(q);
-        const matchCode = (k.bps_region_code || '').toLowerCase().includes(q);
-        if (!matchDistrict && !matchRegency && !matchCode) return false;
-      }
-      return true;
-    });
-  }, [data, selectedRegency, selectedTier, searchQuery]);
-
-  const isFiltered =
-    selectedRegency !== 'Semua' || selectedTier !== 'Semua' || searchQuery.trim() !== '';
+  const [activePage, setActivePage] = useState('overview');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
   const handleResetFilters = useCallback(() => {
-    setSelectedRegency('Semua');
-    setSelectedTier('Semua');
-    setSearchQuery('');
+    setFilters(DEFAULT_FILTERS);
   }, []);
 
-  const handleInspectOnMap = useCallback((bpsCode) => {
-    setSelectedCode(bpsCode);
-    setActiveTab('map');
+  const handleNavigatePage = useCallback((pageId) => {
+    setActivePage(pageId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleInspectDistrict = useCallback((districtCode) => {
+    setFilters((prev) => ({ ...prev, districtCode: districtCode || null }));
+    setActivePage('geospatial');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   if (status === 'loading') {
-    return <LoadingState />;
+    return <SptiLoadingState />;
   }
 
-  if (status === 'error' || !data || !boundaries || !stops) {
-    return <ErrorState message={error} onRetry={retry} />;
+  if (status === 'error' || !spti || !boundaries || !stopsAssets) {
+    return <SptiErrorState message={error} onRetry={retry} />;
   }
+
+  const pageMeta = PAGE_META[activePage] || PAGE_META.overview;
+  const sharedPageProps = {
+    spti,
+    boundaries,
+    stopsAssets,
+    routes,
+    sync,
+    filters,
+    setFilters,
+    onNavigatePage: handleNavigatePage,
+    onInspectDistrict: handleInspectDistrict,
+  };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden">
-      <HeaderNav
-        metadata={data.metadata}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        sync={sync}
-        isRefreshing={isRefreshing}
-        autoSync={autoSync}
-        onToggleAutoSync={() => setAutoSync((v) => !v)}
-        onRefresh={refreshNow}
+    <div className="min-h-screen flex bg-[#F4F6F9] text-[#0F172A]">
+      <SptiSidebar
+        activePage={activePage}
+        onSelectPage={handleNavigatePage}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        latestPeriod={spti.metadata?.ridership_latest_month}
       />
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
-        <KpiHeroStrip
-          kpis={data.kpis}
-          kecamatan={data.kecamatan}
-          filteredCount={filteredKecamatan.length}
-          isFiltered={isFiltered}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <SptiTopBar
+          pageTitle={pageMeta.title}
+          pageSubtitle={pageMeta.subtitle}
+          filters={filters}
+          setFilters={setFilters}
+          onResetFilters={handleResetFilters}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onRefresh={refreshNow}
+          isRefreshing={isRefreshing}
+          metadata={spti.metadata}
+          onNavigatePage={handleNavigatePage}
         />
 
-        {activeTab !== 'sources' && (
-          <FilterBar
-            regencyOptions={regencyOptions}
-            tierOptions={tierOptions}
-            selectedRegency={selectedRegency}
-            onRegencyChange={setSelectedRegency}
-            selectedTier={selectedTier}
-            onTierChange={setSelectedTier}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            filteredCount={filteredKecamatan.length}
-            totalCount={data.kpis.total_kecamatan}
-            onReset={handleResetFilters}
-          />
-        )}
+        <main className="flex-1 px-4 sm:px-6 py-5 max-w-[1440px] w-full mx-auto">
+          <Suspense fallback={<PageSuspenseFallback />}>
+            {activePage === 'overview' && <ExecutiveOverviewPage {...sharedPageProps} />}
+            {activePage === 'geospatial' && <GeospatialPage {...sharedPageProps} />}
+            {activePage === 'ridership' && <RidershipAnalyticsPage {...sharedPageProps} />}
+            {activePage === 'operational' && <OperationalPerformancePage {...sharedPageProps} />}
+            {activePage === 'assets' && <AssetManagementPage {...sharedPageProps} />}
+            {activePage === 'forecasting' && <ForecastingPage {...sharedPageProps} />}
+            {activePage === 'scenario' && <ScenarioAnalysisPage {...sharedPageProps} />}
+          </Suspense>
+        </main>
 
-        {activeTab === 'map' && (
-          <TabMapView
-            boundaries={boundaries}
-            stops={stops}
-            routes={routes}
-            filteredKecamatan={filteredKecamatan}
-            allKecamatan={data.kecamatan}
-            selectedCode={selectedCode}
-            onSelectCode={setSelectedCode}
-            onResetFilters={handleResetFilters}
-          />
-        )}
-
-        {activeTab === 'comparison' && (
-          <TabComparisonView
-            regencySummary={data.regency_summary}
-            kpis={data.kpis}
-            metadata={data.metadata}
-            crispDmModel={data.crisp_dm_model}
-            filteredKecamatan={filteredKecamatan}
-            onInspectOnMap={handleInspectOnMap}
-            onResetFilters={handleResetFilters}
-          />
-        )}
-
-        {activeTab === 'data' && (
-          <TabDataRidershipView
-            filteredKecamatan={filteredKecamatan}
-            ridershipAnnual={data.ridership_annual}
-            ridershipMonthly={data.ridership_monthly}
-            onInspectOnMap={handleInspectOnMap}
-            onResetFilters={handleResetFilters}
-          />
-        )}
-
-        {activeTab === 'sources' && (
-          <TabSourcesView
-            metadata={data.metadata}
-            kecamatan={data.kecamatan}
-            sync={sync}
-            crispDmModel={data.crisp_dm_model}
-          />
-        )}
-      </main>
-
-      <footer className="bg-white border-t border-[#E2E8F0] mt-8">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#475569]">
-          <div>
-            {data.metadata.project_title} ({data.metadata.geographic_scope})
+        <footer className="bg-white border-t border-[#E2E8F0] mt-6">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#475569]">
+            <div>
+              Surabaya Public Transport Intelligence | Kota Surabaya (31 Kecamatan) | Suroboyo Bus &amp; WiraWiri Suroboyo
+            </div>
+            <div className="tabular-nums">
+              {spti.metadata?.crs_storage || 'EPSG:4326'} /{' '}
+              {spti.metadata?.crs_metric_calculation || 'EPSG:32749'} |{' '}
+              {formatTimestampWib(spti.metadata?.generated_at_wib || spti.metadata?.generated_at_utc)}
+            </div>
           </div>
-          <div className="font-mono-num">
-            {data.metadata.crs_storage} / {data.metadata.crs_metric_calculation} |{' '}
-            {formatTimestampWib(data.metadata.generated_at_wib || data.metadata.generated_at_utc)}
-          </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
     </div>
   );
 }

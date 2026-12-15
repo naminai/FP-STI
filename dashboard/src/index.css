@@ -1,31 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --spti-navy: #172B46;
+  --spti-blue: #315B91;
+  --spti-teal: #15978C;
+  --spti-amber: #D09B4E;
+  --spti-red: #C65353;
+  --spti-bg: #F4F6F9;
+  --spti-surface: #FFFFFF;
+  --spti-border: #E2E8F0;
+  --spti-ink: #0F172A;
+  --spti-muted: #475569;
+  --spti-radius: 10px;
+}
+
 @layer base {
   html {
-    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
-    background-color: #F8FAFC;
+    font-family: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    background-color: #F4F6F9;
     color: #0F172A;
   }
 
   body {
     margin: 0;
     overflow-x: hidden;
-    background-color: #F8FAFC;
+    background-color: #F4F6F9;
     color: #0F172A;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   h1,
   h2,
-  h3 {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  h3,
+  h4 {
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.01em;
   }
 
   *:focus-visible {
-    outline: 2px solid #1D4ED8;
+    outline: 2px solid #315B91;
     outline-offset: 2px;
   }
+}
+
+.spti-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
 }
 
 .font-mono-num {
@@ -37,17 +62,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Leaflet overrides aligned with Civic Transit Telemetry palette */
+/* Leaflet overrides aligned with SPTI Section 17 palette */
 .leaflet-container {
-  background-color: #F1F5F9;
-  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  background-color: #EEF2F6;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   z-index: 1;
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid #E2E8F0;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 18px rgba(23, 43, 70, 0.1);
   color: #0F172A;
   padding: 0;
 }
@@ -63,7 +88,7 @@
 }
 
 .leaflet-control-zoom a {
-  color: #0F172A !important;
+  color: #172B46 !important;
   background-color: #FFFFFF !important;
   border-color: #E2E8F0 !important;
   min-width: 36px;
@@ -72,5 +97,5 @@
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: #F1F5F9 !important;
+  background-color: #F4F6F9 !important;
 }
